@@ -1,4 +1,5 @@
 import { verifyBreadcrumbParagraphLeading } from "./behavior/breadcrumb-paragraph.ts";
+import { verifyCompactSurfaceContext } from "./behavior/compact-surface-context.ts";
 import { verifyDrawerElevation } from "./behavior/drawer-elevation.ts";
 import { verifyProseLinkAlignment } from "./behavior/prose-link-alignment.ts";
 import fs from "node:fs/promises";
@@ -8729,6 +8730,7 @@ async function main(): Promise<void> {
     await verifyDrawerElevation(origin);
     await verifyProseLinkAlignment(origin);
     await verifyBreadcrumbParagraphLeading(origin);
+    await verifyCompactSurfaceContext(origin);
     await verifyNativeNumberStepper(origin);
     await verifySideNavigationAccordionGeometry(origin);
     await verifySideNavigationPanelGeometry(origin);
