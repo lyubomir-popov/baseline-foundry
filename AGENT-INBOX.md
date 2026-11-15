@@ -1,89 +1,77 @@
-# Agent inbox – spacing buckets; BF is the sandbox worker
+# Agent inbox — BF spacing worker
 
-Date: 2026-10-21
-Integration: owner-authorized local `main` merge of accepted spacing work and
-review fixes; publication and pushes remain separate.
+Date: 2026-11-15
 
-The owner reset the spacing work on 2026-10-10. The roadmap deliverables live
-in the canonical spacing spec repository (Spec 024): the spacing article, the
-Pragma token spec, the semantic tokens and the required all-existing-component
-Pragma React token demo. Owner bucket sign-off gates completion. BF is the
-sandbox where values are decided on real components. The pre-reset state of
-this inbox is in git history. The owner has approved the D1 article and
-illustrations, approved D2 including OS dense 0, and accepted the exact private
-D3 implementation. Later production adoption and the restyle PR, publication,
-Svelte/Lit parity and component visual approval remain separate.
+## Authority and current dispatch
 
-## Owner-requested control follow-up (2026-10-22)
+BF implements assigned spacing briefs on real BF components. The DS-specs
+coordinator owns requirements, briefs, reviews, decisions and sign-offs in
+`H:/WSL_dev_projects/canonical-spacing-spec` (canonical/DS-specs).
+Read only the BF worker prompt in
+`specs/024-semantic-spacing-token-schema/buckets/README.md` there and the
+assigned brief. Write only in BF; relay findings through the owner in the
+prompt's three-line format. Do not update the coordinator's files.
 
-The Diagram Generator owner explicitly requested upstream inset focus and
-visibly bordered buttons, an upstream Git source push, then downstream adoption.
-Main was clean at a668f531 before this work. Current BF already supplies inset
-field/select focus; the bounded repair restores the is-base button's paint-only
-stroke and active feedback with zero layout border, and strengthens all-tier
-focus/forced-colors/browser assertions. This source-push authorization supersedes
-the earlier spacing no-push instruction for the requested latest BF checkpoint;
-it does not authorize npm publication or close the remaining spacing work.
-Generator Spec108 owns the downstream review package and qualification record.
-Final source gates passed: npm test (19,044 static checks, 332 baseline reports,
-full behavior) and qa:components (86 captures, 332 baseline reports). Forced-colors
-focus specificity and the verifier''s stale initial-tier comparison are repaired.
+Current assignment: brief 17, `buckets/17-surface-part-gaps.md`, in
+`H:/WSL_dev_projects/baseline-foundry-worktrees/feat-028-surface-part-gaps`,
+branch `feat/028-surface-part-gaps`, base `9feabdd`. Reproduce the rendered
+Docs/App inline-gap defect before splitting the three panel/modal header and
+control gap shorthands into their existing block/inline channels. Preserve
+block geometry, the tagged navigation zero-gap exception and all other scope
+boundaries in the brief. Obtain non-author review and replay final proof.
+Candidate brief 18 (universal cell selection) belongs to the coordinator;
+do not start it.
 
-## Current dispatch
+## Local consolidation
 
-Owner direction, October 21: review the latest BF spacing work, fix findings,
-merge it into local main and consume freshly built main assets in the spacing
-Pages site. This supersedes the earlier no-merge instructions for this bounded
-integration. Preserve historical evidence worktrees and receipts. Review fixes
-cover prose-link marker alignment, custom panel axes, desktop drawer elevation
-and current architecture documentation; they do not complete the remaining
-Spec 024 scope below.
+The owner authorizes local main consolidation and historical worktree removal,
+with all branches retained and no push. Main fast-forwards directly from
+`3da251d` to accepted compact qualification `9feabdd`. Its ancestor `18857d9`
+retains the Tab/Breadcrumb corrections; no separate owner acceptance for that
+ancestor is inferred. The compact change is proof-only, not a Tooltip repair.
+Historical dirty Spec 028 notes and four review receipts are committed on
+`archive/028-shared-spacing-evidence`; preserve that branch.
 
-The October 22 owner correction supersedes the earlier positive Chip-in-tab
-construction: Chips are never tab children. Static Chips in SideNavigation
-link or inert-text trailing status slots still use the generated dense member
-through neutral wrappers and stop at product roots. Tabs support static Badge
-indicators within their single action; Badge shares the label baseline without
-growing the host. Existing selected and inward focus paint remains visible and
-layout-neutral. Canonical Spec 024 `tasks.md` owns the qualified receipt and
-owner sign-off.
+Keep the main checkout, the brief 17 worktree and the separate Spec 029
+worktree. Spec 029's figure-caption repair remains unmerged until accepted;
+its technical closeout alone is not owner acceptance. Never force removal of
+a dirty tree. Active portfolio upstream worktrees Spec 030 (image comparison)
+and Spec 031 (checkable Chips) are also preserved; they appeared during cleanup
+and remain owned by their respective worker sessions. All other historical
+worktrees are removed, with every branch retained.
 
-Accepted token adoption `0521fb7` and invariant indicator fit `499ee5c` remain
-preserved in history. Do not repeat adoption, Reset removal or their receipts.
-Wider compound Search/Color and segmented/pagination coverage, interactive
-navigation APIs, SideTab (absent in BF), Pragma work and owner visual sign-off
-remain open in canonical Spec 024. This completed static placement does not
-claim all Nav/Tab coverage. No push or merge.
+## Accepted contracts and remaining work
 
-## Three repositories, three roles
+D1 article, D2 token contract and private D3 `d7eaba0` are accepted. BF token
+consumption `0521fb7`, invariant indicator work and static navigation repairs
+are already in history; do not repeat them. Production token release and
+Pragma's required complete React demo remain separate. Owner bucket visual
+sign-off stays open except where explicitly recorded by the coordinator.
 
-| Folder | Role | The agent there |
-|---|---|---|
-| `H:/WSL_dev_projects/canonical-spacing-spec` | **Orchestrator** and source of truth | Writes the bucket briefs, records owner decisions and sign-offs, requests reviews, writes the token spec and the article |
-| This worktree | **Sandbox worker** | Implements each bucket brief on real BF components and builds its bucket page under `demo/spec/buckets/` |
-| `H:/WSL_dev_projects/pragma`, in `.claude/worktrees/feat-spacing-bucket-preview` | **Preview worker** | Applies the same brief on Pragma's unpushed preview branch and adds a Storybook story per bucket |
+Chips are legal in cells and supported static SideNavigation trailing slots,
+never in Tabs. Tabs support static Badge indicators. Badge and StatusLabel
+retain invariant smaller typography. BF uses real-font metric corrections in
+all four first-class tiers, including OS; Pragma's cap-based construction is
+not a BF implementation instruction. Body-line phase stays excluded.
 
-## If you are the agent in this folder
+Pragma's accepted compact Popover counterpart and cell-context selection do
+not establish BF measurements or complete dense-control adoption. F1 table
+construction, compound Search/Color, segmented/pagination and wider placement
+coverage remain separate. No new value, density consumer or public API is
+authorized by brief 17.
 
-You are the BF worker. Take your instructions from the BF worker prompt in
-`H:/WSL_dev_projects/canonical-spacing-spec/specs/024-semantic-spacing-token-schema/buckets/README.md`
-and the brief it names. Read nothing else from the spec repository.
+## Validation and hand-back
 
-- One commit and one bucket page per brief; reply with commit SHA, page URL
-  and open questions.
-- Gates: `npm run check:types` and `npm test`.
-- Do not change demo chrome or composite example pages (ApplicationLayout,
-  DrawerPanel, page shells) unless a bucket page cannot render.
-- No evidence manifests, hash ledgers, provenance re-pins or audit work. They
-  do not gate anything.
-- Do not push or merge; the owner decides when.
+Use the pinned npm workflow. Consolidation requires `npm run check:types` and
+`npm test`. Component work also requires affected browser review and the
+repository's `npm run qa:components` closeout gate. Report actual failures and
+unrun checks; do not infer a pass from prior receipts. Consolidation passes
+types and full tests with npm 11.19.0 (19,045 build checks, all component
+baseline and behavior checks). The initial type attempt lacked installed tsc;
+pinned npm ci --ignore-scripts restored dependencies before the successful run.
 
-If no brief is named yet, the orchestrator has not written the briefs. Say
-so and stop.
-
-## Still open in BF, outside the bucket work
-
-Nothing gates the buckets. Spec 025 and the parked Spec 026 keep their entries
-in `TODO.md`. The four ApplicationLayout Pin overlaps, the `source-map-js`
-audit and BF Firefox/Safari coverage are dropped from the spacing work; BF may
-pick them up on its own schedule.
+One logical implementation commit and one bucket page per brief. No demo
+chrome/composite-page work, provenance re-pins, manifests or audit ceremony.
+No push, publication or additional merge without owner direction. Spec 025
+landing and parked 020b/026 work remain outside this dispatch; their branches
+are preserved even when their historical worktrees are removed.

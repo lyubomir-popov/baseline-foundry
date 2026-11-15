@@ -130,8 +130,10 @@ the regular occupied seat. The legacy `is-nested` class is not an opt-in or
 opt-out for automatic enrollment; its remaining Chip compatibility path is
 limited to table cells.
 
-Static `span.bf-chip` members also enroll in Tab actions and SideNavigation
-link or inert-text trailing status slots. The supported static placement
+Static `span.bf-chip` members also enroll in SideNavigation link or inert-text
+trailing status slots. Chips never join Tab actions; Tabs support static Badge
+indicators with invariant smaller type, a shared baseline, and no host growth.
+The supported static Chip placement
 excludes button-role or dismissible Chips. Host padding transfers the Chip's
 dense inset without growing the plain row, and selected/focus paint stays
 layout-neutral. Compound Search/Color seats, wider segmented/pagination
