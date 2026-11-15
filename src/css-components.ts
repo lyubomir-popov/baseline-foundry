@@ -157,6 +157,7 @@ ${foundryComponentColorVars("light")}
 /* DEMO ONLY — Cap-derived component nudges are unreliable (ascender ≠ cap height). */
 :where(.bf-theme.bf-engine-cap) {
   --bf-body-nudge-start: calc(var(--bf-baseline) - mod(calc((${bodyLineHeight} + 1cap) / 2), var(--bf-baseline)));
+  --_bf-body-metric-nudge-start: var(--bf-body-nudge-start);
   --bf-body-nudge-end: calc(var(--bf-baseline) - var(--bf-body-nudge-start));
   --bf-h4-nudge-start: calc(var(--bf-baseline) - mod(calc((${h4LineHeight} + 1cap) / 2), var(--bf-baseline)));
   --bf-h4-nudge-end: calc(var(--bf-baseline) - var(--bf-h4-nudge-start));

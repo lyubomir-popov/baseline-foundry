@@ -123,7 +123,11 @@ function roleVarDeclarations(roleName: string, token: TypographyToken, baselineU
   const styleDefaults = ROLE_STYLE_DEFAULTS[roleName] ?? {};
   const compensation = token.marginBottom ?? baselineCompensation(token.lineHeight, token.nudgeTop, baselineUnit);
   const endNudge = inBoxEndNudge(token.nudgeTop, baselineUnit);
-  return `  --bf-${roleName}-font-family: ${token.fontStack};\n  --bf-${roleName}-font-size: ${token.fontSize};\n  --bf-${roleName}-font-style: ${token.fontStyle ?? "normal"};\n  --bf-${roleName}-font-weight: ${token.fontWeight ?? 400};\n  --bf-${roleName}-font-variant-caps: ${token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal"};\n  --bf-${roleName}-letter-spacing: ${token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal"};\n  --bf-${roleName}-text-transform: ${token.textTransform ?? styleDefaults.textTransform ?? "none"};\n  --bf-${roleName}-line-height: ${token.lineHeight};\n  --bf-${roleName}-space-after: ${token.spaceAfter};\n  --bf-${roleName}-baseline-compensation: ${compensation};\n  --bf-${roleName}-margin-bottom: ${compensation};\n  --bf-${roleName}-nudge-start: ${token.nudgeTop};\n  --bf-${roleName}-nudge-end: ${endNudge};\n`;
+  // Prototype text seat: a whole-baseline inset added to both metric edges,
+  // so seated text occupies the same block as a control. Defaults to 0rem.
+  const seat = `var(--_bf-${roleName}-seat-inset, var(--_bf-text-seat-inset, 0rem))`;
+  const metricNudge = roleName === "body" ? `  --_bf-body-metric-nudge-start: ${token.nudgeTop};\n` : "";
+  return `  --bf-${roleName}-font-family: ${token.fontStack};\n  --bf-${roleName}-font-size: ${token.fontSize};\n  --bf-${roleName}-font-style: ${token.fontStyle ?? "normal"};\n  --bf-${roleName}-font-weight: ${token.fontWeight ?? 400};\n  --bf-${roleName}-font-variant-caps: ${token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal"};\n  --bf-${roleName}-letter-spacing: ${token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal"};\n  --bf-${roleName}-text-transform: ${token.textTransform ?? styleDefaults.textTransform ?? "none"};\n  --bf-${roleName}-line-height: ${token.lineHeight};\n  --bf-${roleName}-space-after: ${token.spaceAfter};\n  --bf-${roleName}-baseline-compensation: calc(${seat} + ${compensation});\n  --bf-${roleName}-margin-bottom: calc(${seat} + ${compensation});\n${metricNudge}  --bf-${roleName}-nudge-start: calc(${seat} + ${token.nudgeTop});\n  --bf-${roleName}-nudge-end: calc(${seat} + ${endNudge});\n`;
 }
 
 function spacingVarDeclarations(tokens: ThemeTokens): string {
