@@ -54,7 +54,8 @@ export function panelCss(options: PanelCssOptions): string {
   align-items: start;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--bf-field-gap);
+  column-gap: var(--bf-element-gap-inline);
+  row-gap: var(--bf-field-gap);
   justify-content: space-between;
   padding: 0;
 }
@@ -133,7 +134,8 @@ ${h4TypeStyles}  margin: 0 0 var(--bf-h4-margin-bottom);
   align-items: start;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--bf-field-gap);
+  column-gap: var(--bf-element-gap-inline);
+  row-gap: var(--bf-field-gap);
   margin-inline-start: auto;
 }
 

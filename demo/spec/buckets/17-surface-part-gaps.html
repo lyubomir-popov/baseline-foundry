@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>17 · Surface part gaps · Baseline Foundry</title>
+    <link rel="stylesheet" href="../../demo-fonts.css" />
+    <link id="part-stylesheet" rel="stylesheet" href="../../../dist/styles.css" />
+    <style>
+      body { margin: 0; }
+      .part-page { padding: 1rem; }
+      .part-row { display: flex; flex-wrap: nowrap; align-items: start; gap: 2rem; overflow-x: auto; padding-block: 1rem; }
+      .part-sample { flex: 0 0 auto; inline-size: max-content; }
+      .part-sample > .bf-panel, .part-sample > .bf-modal-dialog, .part-sample > .bf-card { inline-size: max-content; }
+      .part-caption { display: block; max-inline-size: 20ch; }
+      .part-sample.is-wrapping { inline-size: 4rem; }
+      .part-sample.is-wrapping > .bf-panel-controls { inline-size: 100%; }
+      .part-sample.is-brand { inline-size: 10rem; }
+      .part-sample.is-brand > .bf-panel { inline-size: 100%; }
+    </style>
+  </head>
+  <body>
+    <main id="outer" class="bf-theme bf-tier-editorial part-page u-baseline-grid">
+      <header class="bf-stack is-dense">
+        <h1>17 · Surface part gaps</h1>
+        <p>Compare the two header units and neighboring action controls with the footer references. Inline peers use the item-inline gap; rows and Card fields keep the item-block gap. Scroll each tier sideways.</p>
+        <p><a href="?tier=documentation">Documentation</a> · <a href="?tier=app">App</a> · <a href="?tier=os">OS</a> · <a href="?tier=editorial&amp;bundle=direct">Direct bundle</a></p>
+      </header>
+      <section class="part-fixtures" aria-label="Selected product"></section>
+      <div id="part-nested"></div>
+      <button class="bf-button is-base" id="part-open" type="button">Open real modal</button>
+      <dialog class="bf-modal" id="part-dialog" aria-labelledby="part-dialog-title">
+        <div class="bf-modal-dialog">
+          <header class="bf-modal-header"><h2 class="bf-modal-title" id="part-dialog-title">Settings</h2><button class="bf-modal-close" id="part-close" type="button">Close</button></header>
+          <div class="bf-modal-body"><p>The native dialog keeps its original frame and focus behavior.</p></div>
+          <footer class="bf-modal-footer"><button class="bf-button is-base" id="part-done" type="button">Done</button></footer>
+        </div>
+      </dialog>
+    </main>
+    <script type="module" src="./17-surface-part-gaps.js"></script>
+  </body>
+</html>

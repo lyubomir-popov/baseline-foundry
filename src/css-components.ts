@@ -1611,7 +1611,8 @@ ${typeStyles(body, { includeCase: false })}  align-items: center;
   align-items: start;
   border: 0;
   display: flex;
-  gap: var(--bf-field-gap);
+  column-gap: var(--bf-element-gap-inline);
+  row-gap: var(--bf-field-gap);
   justify-content: space-between;
 }
 
