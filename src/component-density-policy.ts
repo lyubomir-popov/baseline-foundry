@@ -18,6 +18,15 @@ const tableCellTextareaSubscribers = [
   `textarea${compoundEntryExclusions}`
 ] as const;
 
+// Context selection is separate from the existing, geometry-bearing enrollment.
+// No control consumes this channel until its own construction is adopted.
+export const cellProviderContextPolicy = {
+  currentMember: "--_bf-cell-control-block-current",
+  defaultMember: "--bf-control-block-inset-comfortable",
+  denseMember: "--bf-control-block-inset-dense",
+  providers: ["td", "th", "[role='cell']", "[role='gridcell']", "[role='rowheader']", "[role='columnheader']"]
+} as const;
+
 export const componentDensityPolicy = {
   version: 3,
   tableCell: {

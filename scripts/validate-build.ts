@@ -780,6 +780,19 @@ function validateCommonCss(css: string): void {
   // legacy ones should prefer the AST helpers (assertRuleHasDecl, etc.) over
   // brittle multi-line substring checks. See scripts/css-ast-helpers.ts.
   const ast = parseCss(css);
+  const selectedCellChannel = "--_bf-cell-control-block-current";
+  const selectedCellBindings: string[] = [];
+  const selectedCellConsumers: string[] = [];
+  ast.walkDecls(declaration => {
+    if (declaration.value.includes(`var(${selectedCellChannel}`)) selectedCellConsumers.push(declaration.prop);
+    if (declaration.prop !== selectedCellChannel) return;
+    assert(declaration.parent?.type === "rule", "Expected cell-context bindings on actual owners.");
+    selectedCellBindings.push(declaration.value);
+  });
+  assert(selectedCellConsumers.length === 0, "Expected the new cell-context channel to have no production consumers.");
+  assert(JSON.stringify(selectedCellBindings) === JSON.stringify([
+    "var(--bf-control-block-inset-comfortable)", "var(--bf-control-block-inset-dense)"
+  ]), "Expected only a default/reset and a provider selection for the private cell-context channel.");
   const ownedBlockStartMarginExceptions = new Set<string>();
   ast.walkDecls(declaration => {
     if (!["margin", "margin-block", "margin-block-start", "margin-top"].includes(declaration.prop)) return;

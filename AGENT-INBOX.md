@@ -12,15 +12,38 @@ Read only the BF worker prompt in
 assigned brief. Write only in BF; relay findings through the owner in the
 prompt's three-line format. Do not update the coordinator's files.
 
-Current assignment: brief 17, `buckets/17-surface-part-gaps.md`, in
-`H:/WSL_dev_projects/baseline-foundry-worktrees/feat-028-surface-part-gaps`,
-branch `feat/028-surface-part-gaps`, base `9feabdd`. Reproduce the rendered
-Docs/App inline-gap defect before splitting the three panel/modal header and
-control gap shorthands into their existing block/inline channels. Preserve
-block geometry, the tagged navigation zero-gap exception and all other scope
-boundaries in the brief. Obtain non-author review and replay final proof.
-Candidate brief 18 (universal cell selection) belongs to the coordinator;
-do not start it.
+Current assignment: brief 18, `buckets/18-bf-cell-provider-context.md`, in
+the root checkout on `feat/028-cell-provider-context`. The owner amended its
+original ancestry premise: local merge `d04e5ecb9c7128e53a15764577307b10fdb7cc7a`
+is the implementation base and contains both `cb7d82b` and accepted brief 17
+`3d19277`. Main was clean after that authorized no-ff merge; nothing was pushed.
+
+This slice only selects the private `--_bf-cell-control-block-current` channel
+for native and ARIA cells. The existing `--bf-density-control-block-inset`
+already has geometry consumers and remains unchanged. Selection resets at
+product roots, passes through neutral wrappers and wins on a root that is
+itself a cell. Controls do not consume the new channel. Search adoption and F1
+construction remain separate; no next construction slice is authorized.
+
+Brief 18 validation passes with npm 11.19.0: build/types, full npm test
+(19,097 static checks, 332 baseline reports and full behavior), and component
+QA (86 captures, 332 baseline reports). An initial static failure rejected the
+fixture's 0px fallback; it now uses 0rem. The sentinel proof exposed and fixed
+same-element scope-root selection before the passing runs.
+
+Final focused proof: `npx --yes npm@11.19.0 exec -- tsx
+scripts/behavior/cell-provider-context.ts --base-css-dir=tmp/cell-provider/base`.
+The explicit directory holds the five stylesheets generated from merge base
+`d04e5ec` before production edits. Their CSS matches the candidate after removing
+only the new layers. Per run: 192 configurations, 4,800 selected observations,
+1,536 mutation scenarios, 4,800 reference/candidate geometry node comparisons,
+4,800 selected-only geometry node comparisons and two declaration-removal
+negatives. Final replays pass with captured-base and selection-stripped modes;
+ordinary runs require no temporary capture. The full suite preceded the
+test-only explicit capture-argument cleanup; those final focused replays cover
+both CLI paths. Production CSS did not change afterward. Rendered review covers
+16 four-tier/width/direction states without page overflow or runtime errors.
+Chromium only; no non-author or coordinator-review verdict is claimed.
 
 ## Local consolidation
 
@@ -58,7 +81,7 @@ Pragma's accepted compact Popover counterpart and cell-context selection do
 not establish BF measurements or complete dense-control adoption. F1 table
 construction, compound Search/Color, segmented/pagination and wider placement
 coverage remain separate. No new value, density consumer or public API is
-authorized by brief 17.
+authorized by brief 18. The coordinator owns its focused technical review.
 
 ## Validation and hand-back
 

@@ -114,6 +114,15 @@ ordinary sibling spacing.
 
 ## Density and invariant indicators
 
+Cell context selection is separate from control construction. Within BF scope,
+native `td`/`th` and ARIA `cell`, `gridcell`, `rowheader`, and `columnheader`
+select the private `--_bf-cell-control-block-current` channel from the product's
+dense member. No control consumes this channel. Product roots reset it to their
+default member; neutral wrappers preserve it and a new cell selects again.
+The isolated default/provider cascade layers make selection win when a product
+root is itself a cell, regardless of stylesheet order. This does not extend
+the existing table member enrollment or change any padding, alignment or fit.
+
 The versioned policy in `src/component-density-policy.ts` enrolls descendants
 by their DOM placement through neutral wrappers. Every `.bf-table td` and
 `.bf-table th` provides context in all four tiers. Current subscribers are
