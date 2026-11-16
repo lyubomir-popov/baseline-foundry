@@ -306,12 +306,15 @@ function expectedTierProperties(tokens: Record<string, unknown>): Map<string, st
   for (const [tokenName, propertyName] of Object.entries(COMPONENT_TOKEN_PROPERTIES)) {
     expected.set(propertyName, String(components[tokenName]));
   }
+  const rootFontSize = roles.body?.fontSize;
   for (const [roleName, token] of Object.entries(roles)) {
+    const rootSize = parseRemValue(token.fontSize) === parseRemValue(rootFontSize);
+    const seated = (value: unknown) => rootSize ? `calc(var(--_bf-text-seat-inset, var(--bf-control-block-inset)) + ${String(value)})` : String(value);
     expected.set(`--bf-${roleName}-font-size`, String(token.fontSize));
     expected.set(`--bf-${roleName}-line-height`, String(token.lineHeight));
     expected.set(`--bf-${roleName}-space-after`, String(token.spaceAfter));
-    expected.set(`--bf-${roleName}-margin-bottom`, String(token.marginBottom));
-    expected.set(`--bf-${roleName}-nudge-start`, String(token.nudgeTop));
+    expected.set(`--bf-${roleName}-margin-bottom`, seated(token.marginBottom));
+    expected.set(`--bf-${roleName}-nudge-start`, seated(token.nudgeTop));
   }
   return expected;
 }
@@ -916,9 +919,10 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-cluster.is-nowrap)", {
     "flex-wrap": "nowrap"
   }, "nowrap clusters preserve a single intrinsic row");
+  const h5SmallCaps = css.includes("font-variant-caps: var(--bf-h5-font-variant-caps, all-small-caps);");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(h5),\n:where(.bf-theme) .bf-h5", {
-    "letter-spacing": "var(--bf-h5-letter-spacing, 0.05em)",
-  }, "h5 roles expose the intended five-percent tracking");
+    "letter-spacing": `var(--bf-h5-letter-spacing, ${h5SmallCaps ? "0.05em" : "normal"})`,
+  }, "small-caps h5 roles expose the intended five-percent tracking; roman h5 roles stay untracked");
   assert(css.includes(":where(.bf-theme) :where(ul.bf-grid, ol.bf-grid) {\n  list-style: none;\n  margin: 0;\n  padding: 0;"), "Expected shared CSS to let bf-grid act as an unstyled list container without page-local resets.");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-grid) :where(.bf-fixed-width)", {
     "padding-inline": "0",
@@ -1001,7 +1005,7 @@ function validateCommonCss(css: string): void {
   assert(css.includes(".bf-span-16"), "Expected the grid CSS to include the 16-column span class.");
   assert(!css.includes(".bf-span-12"), "Expected the grid CSS to omit the old 12-column span class.");
   assert(css.includes(":where(.bf-theme) :where(thead th) {\n  font-family: var(--bf-body-font-family"), "Expected CSS to style table headers as body-role text.");
-  assert(css.includes("--bf-interface-row-padding-block: calc(var(--bf-control-block-inset) + var(--bf-body-nudge-start") && css.includes("--bf-interface-row-painted-block-size: calc(var(--bf-interface-row-line-height) + (var(--bf-interface-row-padding-block) * 2));") && css.includes("--bf-interface-row-content-offset-block-start: var(--bf-interface-row-padding-block);") && css.includes("--bf-interface-row-compensation-block-end: mod(") && css.includes("--bf-interface-row-occupied-block-size: calc(var(--bf-interface-row-painted-block-size) + var(--bf-interface-row-compensation-block-end));") && css.includes("--bf-in-box-row-padding-block-start: var(--bf-interface-row-content-offset-block-start);") && css.includes("--bf-in-box-row-padding-block-end: max(0rem, calc(var(--bf-interface-row-occupied-block-size) - var(--bf-interface-row-line-height)"), "Expected controls and marginless repeated rows to share one zero-layout-border occupied-block target with explicit in-box compensation.");
+  assert(css.includes("--bf-interface-row-padding-block: calc(var(--bf-control-block-inset) + var(--_bf-body-metric-nudge-start") && css.includes("--bf-interface-row-painted-block-size: calc(var(--bf-interface-row-line-height) + (var(--bf-interface-row-padding-block) * 2));") && css.includes("--bf-interface-row-content-offset-block-start: var(--bf-interface-row-padding-block);") && css.includes("--bf-interface-row-compensation-block-end: mod(") && css.includes("--bf-interface-row-occupied-block-size: calc(var(--bf-interface-row-painted-block-size) + var(--bf-interface-row-compensation-block-end));") && css.includes("--bf-in-box-row-padding-block-start: var(--bf-interface-row-content-offset-block-start);") && css.includes("--bf-in-box-row-padding-block-end: max(0rem, calc(var(--bf-interface-row-occupied-block-size) - var(--bf-interface-row-line-height)"), "Expected controls and marginless repeated rows to share one zero-layout-border occupied-block target with explicit in-box compensation.");
   assert(css.includes("--bf-table-row-padding-block-start: var(--bf-in-box-row-padding-block-start);") && css.includes("--bf-table-row-block-size: var(--bf-interface-row-occupied-block-size);") && css.includes("--bf-table-row-padding-block-end: max(0rem, calc(var(--bf-table-row-block-size) - var(--bf-body-line-height") && css.includes("--bf-table-row-line-height: var(--bf-body-line-height"), "Expected table rows to preserve body text metrics while targeting the shared interface-row occupied block.");
   assert(css.includes(":where(.bf-theme) :where(.bf-table > thead > tr > th:not([aria-sort]), .bf-table > thead > tr > td, .bf-table > tbody > tr > th:not([aria-sort]), .bf-table > tbody > tr > td, .bf-table > tfoot > tr > th:not([aria-sort]), .bf-table > tfoot > tr > td)::after {") && css.includes("border-block-end: var(--bf-stroke-width) solid CanvasText;"), "Expected direct BF table cells to retain per-cell out-of-flow row rules and real forced-colors edges.");
   assertRuleMissingDecl(ast, ":where(.bf-theme) :where(th, td)", "position", "ordinary table cells do not become containing blocks");
@@ -2390,7 +2394,8 @@ function validateDocumentationTheme(tokens: Record<string, unknown>, css: string
   assert(roles.h3.fontSize === "1.5rem", "Expected the documentation tier h3 role font size to be 1.5rem.");
   assert(roles.h4.fontSize === "1.5rem", "Expected the documentation tier h4 role font size to be 1.5rem.");
   assert(roles.h5.fontSize === "1.125rem", "Expected the documentation tier h5 role font size to be 1.125rem.");
-  assert(roles.h5.letterSpacing === "0.05em", "Expected the documentation h5 role to expose five-percent letter spacing.");
+  assert(roles.h5.fontWeight === 600 && !roles.h5.fontVariantCaps && !roles.h5.letterSpacing, "Expected the documentation h5 role to be an untracked roman 600, per the DS-specs type scale.");
+  assert(roles.h6.fontWeight === 400, "Expected the documentation h6 role to be regular 400, paired with h5.");
   assert(roles.h6.fontSize === "1.125rem", "Expected the documentation tier h6 role font size to be 1.125rem.");
   assert(fontSizes.size === 4, "Expected the documentation tier to expose distinct heading and body font sizes.");
   assert(layout.contentMaxWidth === "80rem", "Expected the documentation tier content width to use the derived 80rem documentation cap.");
@@ -2498,7 +2503,7 @@ function validateOsTheme(tokens: Record<string, unknown>, css: string): void {
   assert(components.fieldGap === "0.25rem", "Expected the OS tier field gap to come from the dense components block.");
   assert(components.panelPaddingInline === "0.5rem", "Expected OS inline panel padding to resolve from two inline units.");
   assert(components.panelPaddingBlock === "0.5rem", "Expected OS block panel padding to tighten to two 0.25rem baseline units.");
-  assert(typeof roles.body.nudgeTop === "string" && css.includes(`--bf-body-nudge-start: ${roles.body.nudgeTop};`), "Expected compact list items to expose the OS tier body nudge.");
+  assert(typeof roles.body.nudgeTop === "string" && css.includes(`--_bf-body-metric-nudge-start: ${roles.body.nudgeTop};`), "Expected compact list items to expose the OS tier body nudge.");
   assert(css.includes("padding-block: var(--bf-interface-row-padding-block);"), "Expected OS single-line items to use the regular metric-derived row padding.");
   assert(css.includes("--bf-control-visual-size: 0.75rem;"), "Expected the OS tier CSS to expose a dedicated visual control size token.");
   assert(css.includes("block-size: var(--bf-control-visual-size);"), "Expected checkbox/radio/thumb visuals to size from the dedicated control visual token.");

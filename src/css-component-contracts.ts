@@ -16,7 +16,8 @@ function componentInputDeclarations(components: ComponentTokens): string {
 export function componentContractsCss(tokens: ThemeTokens, themeSurfaces: ThemeSurface[] = []): string {
   const body = tokens.roles.body;
   const bodyLineHeight = `var(--bf-body-line-height, ${body.lineHeight})`;
-  const bodyNudgeStart = `var(--bf-body-nudge-start, ${body.nudgeTop})`;
+  // Rows add their own control inset, so they read the unseated metric nudge.
+  const bodyNudgeStart = `var(--_bf-body-metric-nudge-start, ${body.nudgeTop})`;
 
   return `:where(.bf-theme) {
 ${componentInputDeclarations(tokens.components)}  /* Three authoritative component content insets. Page margins, grid

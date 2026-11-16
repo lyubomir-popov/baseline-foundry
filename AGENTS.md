@@ -44,9 +44,12 @@ Read in this order:
   local active specs govern it; a Pragma or Canonical official-design-system
   compromise is not automatically a BF requirement.
 - Semantic vertical spacing is container-owned in every built-in tier:
-  editorial, documentation, app, and OS. Metric-aligned text retains only its
+  editorial, documentation, app, and OS. Metric-aligned text keeps its
   measured top nudge and a bottom-margin compensation that is the smallest
-  grid-closing value at least equal to that nudge; role space-after does not
+  grid-closing value at least equal to that nudge. Text at the tier's root
+  font size also adds the control block inset to both edges, so one line
+  occupies exactly a control's seat and shares its baseline; larger roles keep
+  the metric-only seat (owner decision 2026-11-16). Role space-after does not
   drive layout. Nested `bf-stack` containers own direct child gaps, and plain
   and visual-role-classed equivalents must occupy the same baseline-aligned
   box.

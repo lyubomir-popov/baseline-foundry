@@ -119,11 +119,18 @@ function textRule(roleName: string, selectors: string[], token: TypographyToken,
   return `${selectors.join(",\n")} {\n  font-family: ${roleFontFamilyVar(roleName, token.fontStack)};\n  font-size: ${roleFontSizeVar(roleName, token.fontSize)};\n  font-style: ${roleFontStyleVar(roleName, token.fontStyle ?? "normal")};\n  font-weight: ${roleFontWeightVar(roleName, token.fontWeight ?? 400)};\n  font-variant-caps: ${roleFontVariantCapsVar(roleName, token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal")};\n  letter-spacing: ${roleLetterSpacingVar(roleName, token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal")};\n  text-transform: ${roleTextTransformVar(roleName, token.textTransform ?? styleDefaults.textTransform ?? "none")};\n  line-height: ${roleLineHeightVar(roleName, token.lineHeight)};\n  margin-bottom: ${roleMarginBottomVar(roleName, marginBottom)};\n  padding-block-end: 0rem;\n  padding-block-start: ${roleNudgeStartVar(roleName, nudgeStart)};\n${extra}}\n`;
 }
 
-function roleVarDeclarations(roleName: string, token: TypographyToken, baselineUnit: string): string {
+function roleVarDeclarations(roleName: string, token: TypographyToken, baselineUnit: string, rootFontSize?: string): string {
   const styleDefaults = ROLE_STYLE_DEFAULTS[roleName] ?? {};
   const compensation = token.marginBottom ?? baselineCompensation(token.lineHeight, token.nudgeTop, baselineUnit);
   const endNudge = inBoxEndNudge(token.nudgeTop, baselineUnit);
-  return `  --bf-${roleName}-font-family: ${token.fontStack};\n  --bf-${roleName}-font-size: ${token.fontSize};\n  --bf-${roleName}-font-style: ${token.fontStyle ?? "normal"};\n  --bf-${roleName}-font-weight: ${token.fontWeight ?? 400};\n  --bf-${roleName}-font-variant-caps: ${token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal"};\n  --bf-${roleName}-letter-spacing: ${token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal"};\n  --bf-${roleName}-text-transform: ${token.textTransform ?? styleDefaults.textTransform ?? "none"};\n  --bf-${roleName}-line-height: ${token.lineHeight};\n  --bf-${roleName}-space-after: ${token.spaceAfter};\n  --bf-${roleName}-baseline-compensation: ${compensation};\n  --bf-${roleName}-margin-bottom: ${compensation};\n  --bf-${roleName}-nudge-start: ${token.nudgeTop};\n  --bf-${roleName}-nudge-end: ${endNudge};\n`;
+  // Root-size text takes the control seat: the control block inset on both
+  // metric edges, so one line occupies exactly what a control does. Larger
+  // roles keep their metric-only seat. The private knob exists for
+  // before/after evidence only.
+  const seated = rootFontSize !== undefined && parseRemValue(token.fontSize) === parseRemValue(rootFontSize);
+  const seat = (value: string) => seated ? `calc(var(--_bf-text-seat-inset, var(--bf-control-block-inset)) + ${value})` : value;
+  const metricNudge = `  --_bf-${roleName}-metric-nudge-start: ${token.nudgeTop};\n  --_bf-${roleName}-metric-nudge-end: ${endNudge};\n`;
+  return `  --bf-${roleName}-font-family: ${token.fontStack};\n  --bf-${roleName}-font-size: ${token.fontSize};\n  --bf-${roleName}-font-style: ${token.fontStyle ?? "normal"};\n  --bf-${roleName}-font-weight: ${token.fontWeight ?? 400};\n  --bf-${roleName}-font-variant-caps: ${token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal"};\n  --bf-${roleName}-letter-spacing: ${token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal"};\n  --bf-${roleName}-text-transform: ${token.textTransform ?? styleDefaults.textTransform ?? "none"};\n  --bf-${roleName}-line-height: ${token.lineHeight};\n  --bf-${roleName}-space-after: ${token.spaceAfter};\n  --bf-${roleName}-baseline-compensation: ${seat(compensation)};\n  --bf-${roleName}-margin-bottom: ${seat(compensation)};\n${metricNudge}  --bf-${roleName}-nudge-start: ${seat(token.nudgeTop)};\n  --bf-${roleName}-nudge-end: ${seat(endNudge)};\n`;
 }
 
 function spacingVarDeclarations(tokens: ThemeTokens): string {
@@ -190,7 +197,7 @@ ${spacingVarDeclarations(tokens)}  --bf-space-0: 0rem;
   --bf-component-inline-inset-continuation: ${tokens.components.inlineInsetContinuation};
   --_bf-indicator-font-size: ${indicator.fontSize};
   --_bf-indicator-line-height: ${indicator.lineHeight};
-${Object.entries(tokens.roles).map(([roleName, token]) => roleVarDeclarations(roleName, token, tokens.baselineUnit)).join("")}  --bf-font-size-small: var(--bf-body-font-size, ${smallFontFallback});
+${Object.entries(tokens.roles).map(([roleName, token]) => roleVarDeclarations(roleName, token, tokens.baselineUnit, body?.fontSize)).join("")}  --bf-font-size-small: var(--bf-body-font-size, ${smallFontFallback});
  }
 `;
 }
