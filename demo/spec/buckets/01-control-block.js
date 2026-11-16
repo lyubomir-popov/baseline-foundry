@@ -75,10 +75,7 @@
         { key: "before", label: "Before · text keeps its metric nudge only" },
         { key: "adopted", label: "Adopted · root-size text takes the control seat" }
       ];
-      const gapVariants = [
-        ...seatVariants,
-        { key: "retuned", label: "Adopted + gaps 4/12/32 · group and section gaps less the 8px seat" }
-      ];
+      const gapVariants = seatVariants;
       const seatPeers = [
         ["Body paragraph", "<p>Body paragraph</p>"],
         ["Form label", '<label class="bf-form-label">Form label</label>'],
@@ -142,6 +139,7 @@
       container.append(flowRow);
 
       // Evidence for the adopted seat: titles beside actions, heading proximity,
+      // a repaired component closure and the kept SP-6 gap sequence.
       const problemLorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.";
       const problems = [
         {
@@ -167,7 +165,7 @@
       ];
       const problemsIntro = document.createElement("section");
       problemsIntro.className = "bucket-row";
-      problemsIntro.innerHTML = '<h2 class="bf-h6">Seat evidence</h2><p class="bucket-intro">Each specimen renders the same shipped markup Before and Adopted. Density cost is the blog column above; the gap sequence row below shows a candidate retune.</p>';
+      problemsIntro.innerHTML = '<h2 class="bf-h6">Seat evidence</h2><p class="bucket-intro">Each specimen renders the same shipped markup Before and Adopted. Density cost is the blog column above; the gap row below shows the kept SP-6 gaps.</p>';
       container.append(problemsIntro);
       for (const problem of problems) {
         const row = document.createElement("section");
@@ -192,7 +190,7 @@
         </div>`;
       const gapRow = document.createElement("section");
       gapRow.className = "bucket-row";
-      gapRow.innerHTML = '<h3 class="bf-h6">Gap sequence · real stacks</h3><p class="bucket-caption bucket-problem-note">A section stack of two default pattern stacks. Docs/App ship item/group/section gaps of 4/20/40; the third column subtracts the 8px text seat from the group and section gaps (4/12/32). Site and OS have no seat, so every column matches there.</p><div class="bucket-track bucket-seat-flows"></div>';
+      gapRow.innerHTML = '<h3 class="bf-h6">Gap sequence · real stacks</h3><p class="bucket-caption bucket-problem-note">A section stack of two default pattern stacks. Gaps stay on SP-6 body-line multiples: item/group/section 4/20/40 in Docs/App (owner, 2026-11-16). The seat lives inside each text box, so text-to-text spacing grows by 8px and text-to-control by 4px, while control-to-control is unchanged. Site and OS have no seat, so both columns match there.</p><div class="bucket-track bucket-seat-flows"></div>';
       const gapTrack = gapRow.querySelector(".bucket-track");
       for (const variant of gapVariants) {
         const root = document.createElement("div");
@@ -284,15 +282,7 @@
           root.classList.remove(...[...root.classList].filter(name => /^bf-tier-|^is-(dark|light)$/.test(name)));
           root.classList.add(...inherited);
           root.style.cssText = "";
-          if (root.dataset.seatVariant === "before") {
-            root.style.setProperty("--_bf-text-seat-inset", "0rem");
-            continue;
-          }
-          if (root.dataset.seatVariant !== "retuned") continue;
-          const style = getComputedStyle(root);
-          for (const name of ["--bf-section-space-shallow", "--bf-section-space"]) {
-            root.style.setProperty(name, `calc(${style.getPropertyValue(name).trim()} - (2 * var(--bf-control-block-inset)))`);
-          }
+          if (root.dataset.seatVariant === "before") root.style.setProperty("--_bf-text-seat-inset", "0rem");
         }
       }
 

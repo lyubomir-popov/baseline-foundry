@@ -69,9 +69,11 @@ share a control's baseline and occupied block; larger roles keep the metric
 seat. Docs/App gain 8px per root-size text block; Site and OS have a zero
 inset and do not change. The build rejects a control inset that is not a whole
 number of baseline units. The metric-flush Notification closure now subtracts
-private unseated metric nudges. Evidence and a candidate 4/12/32 Docs/App gap
-retune live on bucket 01. Open: the gap retune decision and the Pragma port,
-drafted as coordinator brief 19 for owner dispatch.
+private unseated metric nudges. Evidence lives on bucket 01. Owner kept the SP-6 gaps (Docs/App
+4/20/40, body-line multiples) on 2026-11-16; the mechanical 4/12/32 retune was
+rejected because it would reopen the text/control mismatch. Open: the Pragma
+port, drafted as coordinator brief 19 for dispatch after the owner's Pragma
+bucket 01 QA on `feat/spacing-demo`.
 
 ## Type-scale divergence (parked, 2026-11-16)
 
