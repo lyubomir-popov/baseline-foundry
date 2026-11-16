@@ -139,6 +139,124 @@
       }
       container.append(flowRow);
 
+      // Specimens for the risks of seating every text role (Prototype A).
+      const problemLorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.";
+      const problems = [
+        {
+          key: "title",
+          title: "Problem 1 · Title beside actions",
+          note: "Red = title baseline, blue = Button baseline. Today 18px titles (Docs h5/h6, App h3/h4 and the App panel title) sit on the Button baseline; A moves them off it. Body-size text is fixed by both prototypes.",
+          html: `<div class="bucket-problem" data-problem="pair"><div class="bf-panel-header"><h2 class="bf-panel-title">Settings</h2><div class="bf-panel-controls"><button class="bf-button" type="button">Save</button></div></div><span class="bucket-caption bucket-problem-reading"></span></div>
+            <div class="bucket-problem" data-problem="pair"><div class="bf-cluster"><h6>Section title</h6><button class="bf-button is-base" type="button">Edit</button></div><span class="bucket-caption bucket-problem-reading"></span></div>
+            <div class="bucket-problem" data-problem="pair"><div class="bf-cluster"><p>3 items selected</p><button class="bf-button" type="button">Delete</button></div><span class="bucket-caption bucket-problem-reading"></span></div>`
+        },
+        {
+          key: "proximity",
+          title: "Problem 2 · Heading proximity",
+          note: "Gapless flow. Lines mark every baseline; labels give the baseline distance above and below each heading. A heading should sit closer to the text it introduces than to the text before it.",
+          html: `<article class="bucket-seat-article bucket-problem" data-problem="proximity"><p>${problemLorem}</p><h4>Heading 4</h4><p>${problemLorem}</p><h6>Heading 6</h6><p>${problemLorem}</p></article><span class="bucket-caption bucket-problem-reading"></span>`
+        },
+        {
+          key: "component",
+          title: "Problem 3 · Component arithmetic",
+          note: "Shipped metric-flush Notification. Its end padding subtracts the h6 and body nudges; seating either can drive it below zero, so the shell leaves the grid. Both prototypes need this repaired before adoption.",
+          html: `<div class="bucket-problem" data-problem="component"><section class="bf-notification is-information" aria-label="Seat specimen notification"><span class="bf-icon bf-notification-icon" aria-hidden="true"></span><div class="bf-notification-content bf-stack is-metric-flush"><h2 class="bf-notification-title bf-h6">Permissions changed</h2><p class="bf-notification-message">Anyone with project access can now view invited collaborators.</p></div></section><span class="bucket-caption bucket-problem-reading"></span></div>`
+        }
+      ];
+      const problemsIntro = document.createElement("section");
+      problemsIntro.className = "bucket-row";
+      problemsIntro.innerHTML = '<h2 class="bf-h6">What Prototype A costs</h2><p class="bucket-intro">Each problem renders the same shipped markup under Current, A and B. Density cost is the blog column above.</p>';
+      container.append(problemsIntro);
+      for (const problem of problems) {
+        const row = document.createElement("section");
+        row.className = "bucket-row";
+        row.innerHTML = `<h3 class="bf-h6">${problem.title}</h3><p class="bucket-caption bucket-problem-note">${problem.note}</p><div class="bucket-track bucket-seat-flows"></div>`;
+        const problemTrack = row.querySelector(".bucket-track");
+        for (const variant of seatVariants) {
+          const root = document.createElement("div");
+          root.className = "bf-theme bucket-seat-root bucket-seat-flow bucket-problem-root";
+          root.dataset.seatVariant = variant.key;
+          root.innerHTML = `<span class="bucket-caption">${variant.label.split(" · ")[0]}</span>${problem.html}`;
+          problemTrack.append(root);
+          seatRoots.push(root);
+        }
+        container.append(row);
+      }
+
+      function addTextMarkers(element) {
+        if (element.dataset.textMarkers) return;
+        const text = [...element.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (!text) return;
+        const label = document.createElement("span");
+        label.className = "bucket-measured-text";
+        const first = document.createElement("span");
+        const last = document.createElement("span");
+        first.className = "bucket-baseline-marker is-first";
+        last.className = "bucket-baseline-marker is-last";
+        first.setAttribute("aria-hidden", "true");
+        last.setAttribute("aria-hidden", "true");
+        text.replaceWith(label);
+        label.append(first, text, last);
+        element.dataset.textMarkers = "true";
+      }
+      const firstBaseline = element => element.querySelector(".bucket-baseline-marker.is-first").getBoundingClientRect().top;
+      const lastBaseline = element => element.querySelector(".bucket-baseline-marker.is-last").getBoundingClientRect().top;
+      function drawProblemLine(host, y, kind, label) {
+        const line = document.createElement("span");
+        line.className = `bucket-problem-line is-${kind}`;
+        line.style.insetBlockStart = `${y}px`;
+        host.append(line);
+        if (!label) return;
+        const tag = document.createElement("span");
+        tag.className = "bucket-problem-label";
+        tag.style.insetBlockStart = `${y}px`;
+        tag.textContent = label;
+        host.append(tag);
+      }
+
+      function measureProblems() {
+        const signedPx = value => `${value > 0 ? "+" : ""}${format(value)}`;
+        for (const specimen of document.querySelectorAll(".bucket-problem")) {
+          specimen.querySelectorAll(".bucket-problem-line, .bucket-problem-label").forEach(node => node.remove());
+          const top = specimen.getBoundingClientRect().top;
+          const reading = specimen.dataset.problem === "proximity" ? specimen.nextElementSibling : specimen.querySelector(".bucket-problem-reading");
+          if (specimen.dataset.problem === "pair") {
+            const title = specimen.querySelector(".bf-panel-title, h6, p");
+            const button = specimen.querySelector(".bf-button:last-of-type");
+            addTextMarkers(title);
+            addTextMarkers(button);
+            const titleBaseline = lastBaseline(title) - top;
+            const buttonBaseline = lastBaseline(button) - top;
+            drawProblemLine(specimen, buttonBaseline, "button");
+            drawProblemLine(specimen, titleBaseline, "title");
+            const role = title.matches(".bf-panel-title") ? "panel title (h4 role)" : title.tagName.toLowerCase();
+            reading.textContent = `${role} ${getComputedStyle(title).fontSize}: ${signedPx(titleBaseline - buttonBaseline)} from Button baseline`;
+          } else if (specimen.dataset.problem === "proximity") {
+            const blocks = [...specimen.children];
+            blocks.forEach(addTextMarkers);
+            const notes = [];
+            blocks.forEach((block, index) => {
+              drawProblemLine(specimen, firstBaseline(block) - top, "button");
+              if (lastBaseline(block) !== firstBaseline(block)) drawProblemLine(specimen, lastBaseline(block) - top, "button");
+              if (!/^H[1-6]$/.test(block.tagName)) return;
+              const above = firstBaseline(block) - lastBaseline(blocks[index - 1]);
+              const below = firstBaseline(blocks[index + 1]) - lastBaseline(block);
+              drawProblemLine(specimen, firstBaseline(block) - top, "title", `↑${format(above)} ↓${format(below)}`);
+              notes.push(`${block.tagName.toLowerCase()} above ${format(above)} / below ${format(below)} (ratio ${Math.round((below / above) * 100) / 100})`);
+            });
+            reading.textContent = notes.join(" · ");
+          } else if (specimen.dataset.problem === "component") {
+            const shell = specimen.querySelector(".bf-notification");
+            const style = getComputedStyle(shell);
+            const baseline = parseFloat(getComputedStyle(specimen.closest(".bf-theme")).getPropertyValue("--bf-baseline")) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+            const height = shell.getBoundingClientRect().height + (parseFloat(style.marginBlockEnd) || 0);
+            const remainder = Math.round((height % baseline) * 100) / 100;
+            const offGrid = Math.min(remainder, Math.round((baseline - remainder) * 100) / 100);
+            reading.textContent = `end padding ${style.paddingBlockEnd} · occupied ${format(height)} · ${offGrid < 0.05 ? "on grid" : `off grid by ${format(offGrid)}`}`;
+          }
+        }
+      }
+
       function syncSeatRoots() {
         const inherited = [...document.body.classList].filter(name => /^bf-tier-|^is-(dark|light)$/.test(name));
         for (const root of seatRoots) {
@@ -201,6 +319,7 @@
             ? `Column ${format(total)} (headings ${format(headings)}, paragraphs ${format(paragraphs)})`
             : `Column ${format(total)} · ${signed(total - base.total)} (${Math.round(((total - base.total) / base.total) * 1000) / 10}%) · headings ${signed(headings - base.headings)}, paragraphs ${signed(paragraphs - base.paragraphs)}`;
         });
+        measureProblems();
       }
       const stylesheet = document.querySelector("#spec-tier-stylesheet");
       stylesheet.addEventListener("load", () => document.fonts.ready.then(() => requestAnimationFrame(updateMeasurements)));

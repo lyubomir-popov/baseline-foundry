@@ -37,6 +37,13 @@
       .bucket-seat-flow { display: block; min-inline-size: 0; }
       .bucket-seat-flow > .bucket-caption { margin-block: 0 var(--bf-space-1); }
       .bucket-seat-article { display: flow-root; }
+      .bucket-problem { position: relative; }
+      .bucket-problem-root > .bucket-problem + .bucket-problem { margin-block-start: var(--bf-space-4); }
+      .bucket-problem-note { max-inline-size: 68ch; margin-block-end: var(--bf-space-1); }
+      .bucket-problem-line { position: absolute; inset-inline: 0; block-size: 1px; pointer-events: none; }
+      .bucket-problem-line.is-button { background: #116bb8; opacity: .6; }
+      .bucket-problem-line.is-title { background: #d32229; }
+      .bucket-problem-label { position: absolute; inset-inline-end: 0; transform: translateY(-100%); padding-inline: .25rem; background: var(--bf-color-background-alt); color: #d32229; font: .7rem/1.2 ui-monospace, monospace; pointer-events: none; }
     </style>
   </head>
   <body class="bf-theme bf-tier-editorial" data-page-tier-options="editorial,documentation,app,os" data-page-baseline-default="on" data-page-section-label="Spacing bucket">
