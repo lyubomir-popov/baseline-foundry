@@ -10,7 +10,7 @@
       .bucket-page { max-inline-size: none; }
       .bucket-intro { max-inline-size: 68ch; }
       .bucket-row { border-block-start: 0.0625rem solid var(--bf-color-border-neutral); padding-block: var(--bf-space-2); }
-      .bucket-row h2 { margin-block-end: var(--bf-space-1); }
+      .bucket-row > h2 { margin-block-end: var(--bf-space-1); }
       .bucket-track { position: relative; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: var(--bf-space-2); overflow-x: auto; padding: var(--bf-space-1); background: var(--bf-color-background-alt); }
       .bucket-sample { flex: 0 0 auto; inline-size: max-content; min-inline-size: 0; }
       .bucket-caption { display: block; max-inline-size: 100%; margin-block-start: var(--bf-space-1); font-size: .75rem; line-height: 1.2; font-weight: 400; overflow-wrap: anywhere; }
@@ -33,9 +33,10 @@
       .bucket-key { font: 0.8rem/1.4 ui-monospace, monospace; }
       .bucket-key b { color: #c33; } .bucket-key i { color: #2379cb; font-style: normal; }
       .bucket-seat-root { display: flex; flex: 0 0 auto; align-items: flex-start; gap: var(--bf-space-2); background: transparent; }
-      .bucket-seat-flows { gap: var(--bf-space-4); }
-      .bucket-seat-flow { display: block; inline-size: 18rem; }
-      .bucket-seat-flow > .bucket-caption:first-child { margin-block: 0 var(--bf-space-1); }
+      .bucket-seat-flows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bf-space-4); }
+      .bucket-seat-flow { display: block; min-inline-size: 0; }
+      .bucket-seat-flow > .bucket-caption { margin-block: 0 var(--bf-space-1); }
+      .bucket-seat-article { display: flow-root; }
     </style>
   </head>
   <body class="bf-theme bf-tier-editorial" data-page-tier-options="editorial,documentation,app,os" data-page-baseline-default="on" data-page-section-label="Spacing bucket">

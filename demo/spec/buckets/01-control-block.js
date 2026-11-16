@@ -87,16 +87,17 @@
         ["Text input", '<span class="bf-field-boundary"><input class="bf-input" type="text" value="Text input" aria-label="Text input" /></span>', "calc(10ch + 2rem)"]
       ];
       const SEAT_REFERENCE = seatPeers.findIndex(([caption]) => caption === "Button");
-      const seatFlow = `<div class="bf-stack">
-          <h4>Release notes</h4>
-          <p>Body copy that wraps onto a second line, so multi-line closure is visible.</p>
-          <div class="bf-cluster"><p>3 items selected</p><button class="bf-button is-base" type="button">Cancel</button><button class="bf-button" type="button">Delete</button></div>
-          <div class="bf-field"><label class="bf-form-label">Name</label><div class="bf-control"><span class="bf-field-boundary"><input class="bf-input" type="text" value="Ubuntu Summit" aria-label="Name" /></span></div></div>
-          <hr />
-          <p>Text after a rule.</p>
-          <h6>Heading after text</h6>
-          <p>Closing paragraph.</p>
-        </div>`;
+      const lorem = [
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.",
+        "Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse.",
+        "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus.",
+        "Nulla gravida orci a odio, et tempus feugiat. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.",
+        "Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae. Donec velit neque, auctor sit amet aliquam vel.",
+        "Praesent sapien massa, convallis a pellentesque nec, egestas non nisi. Vivamus suscipit tortor eget felis porttitor volutpat."
+      ];
+      // A zero-gap article: every pixel of height comes from the text seats.
+      const seatFlow = `<article class="bucket-seat-article">${["h1", "h2", "h3", "h4", "h5", "h6"]
+        .map((tag, index) => `<${tag}>Heading ${index + 1} lorem ipsum</${tag}><p>${lorem[index]}</p>`).join("")}</article>`;
 
       const seatRoots = [];
       const seatTracks = [];
@@ -126,13 +127,13 @@
       }
       const flowRow = document.createElement("section");
       flowRow.className = "bucket-row";
-      flowRow.innerHTML = '<h3 class="bf-h6">Space added in a flow</h3><div class="bucket-track bucket-seat-flows"></div>';
+      flowRow.innerHTML = '<h3 class="bf-h6">Blog column · h1–h6 with paragraphs, zero container gaps</h3><div class="bucket-track bucket-seat-flows"></div>';
       const flowTrack = flowRow.querySelector(".bucket-track");
       for (const variant of seatVariants) {
         const root = document.createElement("div");
         root.className = "bf-theme bucket-seat-root bucket-seat-flow";
         root.dataset.seatVariant = variant.key;
-        root.innerHTML = `<span class="bucket-caption">${variant.label.split(" · ")[0]}</span>${seatFlow}<span class="bucket-caption bucket-seat-reading"></span>`;
+        root.innerHTML = `<span class="bucket-caption">${variant.label.split(" · ")[0]}</span><span class="bucket-caption bucket-seat-reading"></span>${seatFlow}`;
         flowTrack.append(root);
         seatRoots.push(root);
       }
@@ -184,13 +185,21 @@
           });
         });
         const flows = [...flowTrack.querySelectorAll(".bucket-seat-flow")];
-        const heights = flows.map(root => root.querySelector(".bf-stack").getBoundingClientRect().height);
+        const occupiedBy = (root, selector) => [...root.querySelectorAll(selector)]
+          .reduce((sum, element) => sum + element.getBoundingClientRect().height + (parseFloat(getComputedStyle(element).marginBlockEnd) || 0), 0);
+        const readings = flows.map(root => ({
+          total: root.querySelector(".bucket-seat-article").getBoundingClientRect().height,
+          headings: occupiedBy(root, ".bucket-seat-article > :is(h1, h2, h3, h4, h5, h6)"),
+          paragraphs: occupiedBy(root, ".bucket-seat-article > p")
+        }));
+        const signed = value => `${value >= 0 ? "+" : ""}${format(value)}`;
         flows.forEach((root, index) => {
-          const delta = heights[index] - heights[0];
-          root.dataset.seatFlowHeight = format(heights[index]);
+          const { total, headings, paragraphs } = readings[index];
+          const base = readings[0];
+          root.dataset.seatFlowHeight = format(total);
           root.querySelector(".bucket-seat-reading").textContent = index === 0
-            ? `Stack ${format(heights[index])}`
-            : `Stack ${format(heights[index])} · ${delta >= 0 ? "+" : ""}${format(delta)} (${Math.round((delta / heights[0]) * 1000) / 10}%)`;
+            ? `Column ${format(total)} (headings ${format(headings)}, paragraphs ${format(paragraphs)})`
+            : `Column ${format(total)} · ${signed(total - base.total)} (${Math.round(((total - base.total) / base.total) * 1000) / 10}%) · headings ${signed(headings - base.headings)}, paragraphs ${signed(paragraphs - base.paragraphs)}`;
         });
       }
       const stylesheet = document.querySelector("#spec-tier-stylesheet");
