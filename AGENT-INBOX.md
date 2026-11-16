@@ -62,16 +62,16 @@ authorized by brief 17.
 
 ## Text seat decision (2026-11-16)
 
-Owner adopted Prototype B on `proto/text-control-seat` (branched from local
-main `d04e5ec`; separate from brief 18). Root-size text adds the control block
+Owner adopted Prototype B; it is merged to local main `dd44042` from
+`proto/text-control-seat` (separate from brief 18). Root-size text adds the control block
 inset to both metric edges, so paragraphs, labels and other root-size text
 share a control's baseline and occupied block; larger roles keep the metric
 seat. Docs/App gain 8px per root-size text block; Site and OS have a zero
 inset and do not change. The build rejects a control inset that is not a whole
 number of baseline units. The metric-flush Notification closure now subtracts
 private unseated metric nudges. Evidence and a candidate 4/12/32 Docs/App gap
-retune live on bucket 01. Open: the gap retune decision, coordinator review of
-the recorded ruling, and the Pragma port.
+retune live on bucket 01. Open: the gap retune decision and the Pragma port,
+drafted as coordinator brief 19 for owner dispatch.
 
 ## Type-scale divergence (parked, 2026-11-16)
 
