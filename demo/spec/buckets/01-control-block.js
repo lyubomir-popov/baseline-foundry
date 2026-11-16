@@ -71,11 +71,13 @@
 
       // Text seat prototype: real BF CSS, with the private seat knob set on a
       // nested product root. Current keeps the shipped 0rem default.
-      const SEAT_HEADING_ROLES = ["h1", "h2", "h3", "h4", "h5", "h6"];
       const seatVariants = [
-        { key: "current", label: "Current · text keeps its metric nudge only" },
-        { key: "all", label: "Prototype A · every text role adds the control inset to both edges" },
-        { key: "body", label: "Prototype B · only body-size text adds the control inset" }
+        { key: "before", label: "Before · text keeps its metric nudge only" },
+        { key: "adopted", label: "Adopted · root-size text takes the control seat" }
+      ];
+      const gapVariants = [
+        ...seatVariants,
+        { key: "retuned", label: "Adopted + gaps 4/12/32 · group and section gaps less the 8px seat" }
       ];
       const seatPeers = [
         ["Body paragraph", "<p>Body paragraph</p>"],
@@ -103,7 +105,7 @@
       const seatTracks = [];
       const seatIntro = document.createElement("section");
       seatIntro.className = "bucket-row";
-      seatIntro.innerHTML = '<h2 class="bf-h6">Text seat prototype</h2><p class="bucket-intro">Every specimen follows a horizontal rule and sits in its own parent, so the browser cannot baseline-align across them. Lines come from the Button in each row; ticks show each peer. Captions give the peer’s baseline offset from the Button’s baseline and its occupied block.</p>';
+      seatIntro.innerHTML = '<h2 class="bf-h6">Text seat · adopted 2026-11-16</h2><p class="bucket-intro">Root-size text adds the control block inset to both metric edges, so one line occupies exactly a control’s seat; larger roles keep their metric seat. Before resets the private seat to 0rem on the same markup. Every specimen follows a horizontal rule in its own parent, so the browser cannot baseline-align across them. Captions give each peer’s baseline offset from the Button and its occupied block.</p>';
       container.append(seatIntro);
       for (const variant of seatVariants) {
         const row = document.createElement("section");
@@ -139,33 +141,33 @@
       }
       container.append(flowRow);
 
-      // Specimens for the risks of seating every text role (Prototype A).
+      // Evidence for the adopted seat: titles beside actions, heading proximity,
       const problemLorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.";
       const problems = [
         {
           key: "title",
-          title: "Problem 1 · Title beside actions",
-          note: "Red = title baseline, blue = Button baseline. Today 18px titles (Docs h5/h6, App h3/h4 and the App panel title) sit on the Button baseline; A moves them off it. Body-size text is fixed by both prototypes.",
+          title: "Title beside actions",
+          note: "Red = title baseline, blue = Button baseline. Root-size text joins the Button baseline; 18px titles (Docs h5/h6, App h3/h4 and the App panel title) keep the alignment they already had. Seating every role would have moved them about 4px off.",
           html: `<div class="bucket-problem" data-problem="pair"><div class="bf-panel-header"><h2 class="bf-panel-title">Settings</h2><div class="bf-panel-controls"><button class="bf-button" type="button">Save</button></div></div><span class="bucket-caption bucket-problem-reading"></span></div>
             <div class="bucket-problem" data-problem="pair"><div class="bf-cluster"><h6>Section title</h6><button class="bf-button is-base" type="button">Edit</button></div><span class="bucket-caption bucket-problem-reading"></span></div>
             <div class="bucket-problem" data-problem="pair"><div class="bf-cluster"><p>3 items selected</p><button class="bf-button" type="button">Delete</button></div><span class="bucket-caption bucket-problem-reading"></span></div>`
         },
         {
           key: "proximity",
-          title: "Problem 2 · Heading proximity",
+          title: "Heading proximity",
           note: "Gapless flow. Lines mark every baseline; labels give the baseline distance above and below each heading. A heading should sit closer to the text it introduces than to the text before it.",
           html: `<article class="bucket-seat-article bucket-problem" data-problem="proximity"><p>${problemLorem}</p><h4>Heading 4</h4><p>${problemLorem}</p><h6>Heading 6</h6><p>${problemLorem}</p></article><span class="bucket-caption bucket-problem-reading"></span>`
         },
         {
           key: "component",
-          title: "Problem 3 · Component arithmetic",
-          note: "Shipped metric-flush Notification. Its end padding subtracts the h6 and body nudges; seating either can drive it below zero, so the shell leaves the grid. Both prototypes need this repaired before adoption.",
+          title: "Component arithmetic · repaired",
+          note: "Shipped metric-flush Notification. Its end padding now subtracts only the unseated metric nudges, so the whole-unit seat keeps the shell on the grid instead of clamping its padding to zero.",
           html: `<div class="bucket-problem" data-problem="component"><section class="bf-notification is-information" aria-label="Seat specimen notification"><span class="bf-icon bf-notification-icon" aria-hidden="true"></span><div class="bf-notification-content bf-stack is-metric-flush"><h2 class="bf-notification-title bf-h6">Permissions changed</h2><p class="bf-notification-message">Anyone with project access can now view invited collaborators.</p></div></section><span class="bucket-caption bucket-problem-reading"></span></div>`
         }
       ];
       const problemsIntro = document.createElement("section");
       problemsIntro.className = "bucket-row";
-      problemsIntro.innerHTML = '<h2 class="bf-h6">What Prototype A costs</h2><p class="bucket-intro">Each problem renders the same shipped markup under Current, A and B. Density cost is the blog column above.</p>';
+      problemsIntro.innerHTML = '<h2 class="bf-h6">Seat evidence</h2><p class="bucket-intro">Each specimen renders the same shipped markup Before and Adopted. Density cost is the blog column above; the gap sequence row below shows a candidate retune.</p>';
       container.append(problemsIntro);
       for (const problem of problems) {
         const row = document.createElement("section");
@@ -182,6 +184,25 @@
         }
         container.append(row);
       }
+
+      const gapLorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
+      const gapSpecimen = `<div class="bf-stack is-section bucket-gap-specimen">
+          <div class="bf-stack"><h3>Install</h3><p>${gapLorem}</p><p>${gapLorem}</p><div class="bf-cluster"><button class="bf-button" type="button">Install</button><button class="bf-button is-base" type="button">Read more</button></div></div>
+          <div class="bf-stack"><h4>Configure</h4><p>${gapLorem}</p><div class="bf-field"><label class="bf-form-label">Channel</label><div class="bf-control"><span class="bf-field-boundary"><input class="bf-input" type="text" value="latest/stable" aria-label="Channel" /></span></div></div></div>
+        </div>`;
+      const gapRow = document.createElement("section");
+      gapRow.className = "bucket-row";
+      gapRow.innerHTML = '<h3 class="bf-h6">Gap sequence · real stacks</h3><p class="bucket-caption bucket-problem-note">A section stack of two default pattern stacks. Docs/App ship item/group/section gaps of 4/20/40; the third column subtracts the 8px text seat from the group and section gaps (4/12/32). Site and OS have no seat, so every column matches there.</p><div class="bucket-track bucket-seat-flows"></div>';
+      const gapTrack = gapRow.querySelector(".bucket-track");
+      for (const variant of gapVariants) {
+        const root = document.createElement("div");
+        root.className = "bf-theme bucket-seat-root bucket-seat-flow bucket-gap-root";
+        root.dataset.seatVariant = variant.key;
+        root.innerHTML = `<span class="bucket-caption">${variant.label}</span><span class="bucket-caption bucket-seat-reading"></span>${gapSpecimen}`;
+        gapTrack.append(root);
+        seatRoots.push(root);
+      }
+      container.append(gapRow);
 
       function addTextMarkers(element) {
         if (element.dataset.textMarkers) return;
@@ -263,13 +284,14 @@
           root.classList.remove(...[...root.classList].filter(name => /^bf-tier-|^is-(dark|light)$/.test(name)));
           root.classList.add(...inherited);
           root.style.cssText = "";
-          if (root.dataset.seatVariant === "current") continue;
-          root.style.setProperty("--_bf-text-seat-inset", "var(--bf-control-block-inset)");
-          if (root.dataset.seatVariant !== "body") continue;
+          if (root.dataset.seatVariant === "before") {
+            root.style.setProperty("--_bf-text-seat-inset", "0rem");
+            continue;
+          }
+          if (root.dataset.seatVariant !== "retuned") continue;
           const style = getComputedStyle(root);
-          const bodySize = style.getPropertyValue("--bf-body-font-size").trim();
-          for (const role of SEAT_HEADING_ROLES) {
-            if (style.getPropertyValue(`--bf-${role}-font-size`).trim() !== bodySize) root.style.setProperty(`--_bf-${role}-seat-inset`, "0rem");
+          for (const name of ["--bf-section-space-shallow", "--bf-section-space"]) {
+            root.style.setProperty(name, `calc(${style.getPropertyValue(name).trim()} - (2 * var(--bf-control-block-inset)))`);
           }
         }
       }
@@ -320,6 +342,27 @@
             : `Column ${format(total)} · ${signed(total - base.total)} (${Math.round(((total - base.total) / base.total) * 1000) / 10}%) · headings ${signed(headings - base.headings)}, paragraphs ${signed(paragraphs - base.paragraphs)}`;
         });
         measureProblems();
+        measureGaps();
+      }
+
+      function measureGaps() {
+        const roots = [...gapTrack.querySelectorAll(".bucket-gap-root")];
+        const readings = roots.map(root => {
+          const [first, second] = root.querySelectorAll(".bucket-gap-specimen > .bf-stack:first-child > p");
+          addTextMarkers(first);
+          addTextMarkers(second);
+          const button = root.querySelector(".bucket-gap-specimen .bf-cluster .bf-button");
+          return {
+            height: root.querySelector(".bucket-gap-specimen").getBoundingClientRect().height,
+            textToText: firstBaseline(second) - lastBaseline(first),
+            textToControl: button.getBoundingClientRect().top - lastBaseline(second)
+          };
+        });
+        roots.forEach((root, index) => {
+          const { height, textToText, textToControl } = readings[index];
+          const delta = height - readings[0].height;
+          root.querySelector(".bucket-seat-reading").textContent = `Stack ${format(height)}${index ? ` (${delta >= 0 ? "+" : ""}${format(delta)})` : ""} · p→p baseline ${format(textToText)} · p baseline→Button top ${format(textToControl)}`;
+        });
       }
       const stylesheet = document.querySelector("#spec-tier-stylesheet");
       stylesheet.addEventListener("load", () => document.fonts.ready.then(() => requestAnimationFrame(updateMeasurements)));

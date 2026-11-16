@@ -333,6 +333,13 @@ function buildComponentTokens(config: ThemeConfig, spacing: ResolvedDtcgSpacing)
   if (!body) {
     throw new Error(`Cannot derive continuation inset: body role ${JSON.stringify(bodyIdentifier)} has no matching element.`);
   }
+  const controlBlockInset = spacingRem(spacing, "spacing.inset.control.block");
+  // Root-size text adds this inset to both metric edges; only a whole number
+  // of baseline units keeps that seat closed on the grid.
+  const controlInsetUnits = parseRem(controlBlockInset) / config.baselineUnit;
+  if (Math.abs(controlInsetUnits - Math.round(controlInsetUnits)) > 1e-6) {
+    throw new Error(`spacing.inset.control.block (${controlBlockInset}) must be a whole number of ${config.baselineUnit}rem baseline units.`);
+  }
   return {
     borderWidth: toRem(config.components.borderWidthRem),
     // Vanilla's shared $bar-thickness is represented as 0.1875rem so emphasis
@@ -346,7 +353,7 @@ function buildComponentTokens(config: ThemeConfig, spacing: ResolvedDtcgSpacing)
       body.fontSize +
       parseRem(spacingRem(spacing, "spacing.gap.mark.inline"))
     ),
-    controlBlockInset: spacingRem(spacing, "spacing.inset.control.block"),
+    controlBlockInset,
     controlVisualSize: toRem(config.components.controlVisualSizeRem),
     fieldGap: spacingRem(spacing, "spacing.gap.item.block"),
     panelPaddingInline: spacingRem(spacing, "spacing.inset.surface.standard.inline"),

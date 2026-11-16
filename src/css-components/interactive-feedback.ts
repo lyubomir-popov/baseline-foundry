@@ -197,10 +197,12 @@ ${notificationMetaStroke.owner}
 /* Return the cancelled H6/body metric edges to the shell boundary. The
  * Documentation tier deliberately gives those roles different metrics, so
  * deriving this inset keeps every bordered notification on-grid without
- * reopening the visible title/copy gap. Keep this after the shell variants so
- * the metric relationship owns their final compensation. */
+ * reopening the visible title/copy gap. Root-size text seats add whole
+ * baseline units, so only the unseated metric edges enter this sum. Keep this
+ * after the shell variants so the metric relationship owns their final
+ * compensation. */
 :where(.bf-theme) :where(.bf-notification:has(> .bf-notification-content.is-metric-flush):not(.is-borderless)) {
-  padding-block-end: calc(var(--bf-space-1) + var(--bf-baseline) - var(--bf-h6-nudge-start) - var(--bf-body-nudge-end));
+  padding-block-end: calc(var(--bf-space-1) + var(--bf-baseline) - var(--_bf-h6-metric-nudge-start) - var(--_bf-body-metric-nudge-end));
 }
 
 :where(.bf-theme) :where(.bf-notification-message, .bf-notification-timestamp) {

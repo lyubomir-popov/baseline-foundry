@@ -33,14 +33,14 @@
       .bucket-key { font: 0.8rem/1.4 ui-monospace, monospace; }
       .bucket-key b { color: #c33; } .bucket-key i { color: #2379cb; font-style: normal; }
       .bucket-seat-root { display: flex; flex: 0 0 auto; align-items: flex-start; gap: var(--bf-space-2); background: transparent; }
-      .bucket-seat-flows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--bf-space-4); }
+      .bucket-seat-flows { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--bf-space-4); }
       .bucket-seat-flow { display: block; min-inline-size: 0; }
       .bucket-seat-flow > .bucket-caption { margin-block: 0 var(--bf-space-1); }
       .bucket-seat-article { display: flow-root; }
       .bucket-problem { position: relative; }
       .bucket-problem-root > .bucket-problem + .bucket-problem { margin-block-start: var(--bf-space-4); }
       .bucket-problem-note { max-inline-size: 68ch; margin-block-end: var(--bf-space-1); }
-      .bucket-problem-line { position: absolute; inset-inline: 0; block-size: 1px; pointer-events: none; }
+      .bucket-problem-line { position: absolute; inset-inline: 0; block-size: 0.0625rem; pointer-events: none; }
       .bucket-problem-line.is-button { background: #116bb8; opacity: .6; }
       .bucket-problem-line.is-title { background: #d32229; }
       .bucket-problem-label { position: absolute; inset-inline-end: 0; transform: translateY(-100%); padding-inline: .25rem; background: var(--bf-color-background-alt); color: #d32229; font: .7rem/1.2 ui-monospace, monospace; pointer-events: none; }
@@ -51,7 +51,7 @@
       <header class="bf-stack is-dense bucket-intro">
         <h1>01 · Control block</h1>
         <p>Standalone controls close individually. Tab strips and menu sets use equal row padding, touching paint, and one grid closure at the container end.</p>
-        <p class="bucket-key"><b>Red</b> = Button box start and occupied end · <i>Blue</i> = browser baseline for text and native controls. Native values use a matching control clone; icon-only has no baseline tick. Short ticks show each peer’s geometry. Scroll sideways. The text seat prototype below compares the shipped text seat with text that adds the control inset.</p>
+        <p class="bucket-key"><b>Red</b> = Button box start and occupied end · <i>Blue</i> = browser baseline for text and native controls. Native values use a matching control clone; icon-only has no baseline tick. Short ticks show each peer’s geometry. Scroll sideways. The text seat section below compares Before and the adopted root-size text seat on the same markup.</p>
       </header>
       <div id="bucket-rows"></div>
     </main>

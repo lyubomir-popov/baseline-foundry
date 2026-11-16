@@ -159,11 +159,13 @@ ${foundryComponentColorVars("light")}
   --bf-body-nudge-start: calc(var(--bf-baseline) - mod(calc((${bodyLineHeight} + 1cap) / 2), var(--bf-baseline)));
   --_bf-body-metric-nudge-start: var(--bf-body-nudge-start);
   --bf-body-nudge-end: calc(var(--bf-baseline) - var(--bf-body-nudge-start));
+  --_bf-body-metric-nudge-end: var(--bf-body-nudge-end);
   --bf-h4-nudge-start: calc(var(--bf-baseline) - mod(calc((${h4LineHeight} + 1cap) / 2), var(--bf-baseline)));
   --bf-h4-nudge-end: calc(var(--bf-baseline) - var(--bf-h4-nudge-start));
   --bf-h5-nudge-start: calc(var(--bf-baseline) - mod(calc((${h5LineHeight} + 1cap) / 2), var(--bf-baseline)));
   --bf-h5-nudge-end: calc(var(--bf-baseline) - var(--bf-h5-nudge-start));
   --bf-h6-nudge-start: calc(var(--bf-baseline) - mod(calc((${h6LineHeight} + 1cap) / 2), var(--bf-baseline)));
+  --_bf-h6-metric-nudge-start: var(--bf-h6-nudge-start);
   --bf-h6-nudge-end: calc(var(--bf-baseline) - var(--bf-h6-nudge-start));
 }
 

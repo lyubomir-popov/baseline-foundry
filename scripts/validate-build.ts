@@ -306,8 +306,10 @@ function expectedTierProperties(tokens: Record<string, unknown>): Map<string, st
   for (const [tokenName, propertyName] of Object.entries(COMPONENT_TOKEN_PROPERTIES)) {
     expected.set(propertyName, String(components[tokenName]));
   }
+  const rootFontSize = roles.body?.fontSize;
   for (const [roleName, token] of Object.entries(roles)) {
-    const seated = (value: unknown) => `calc(var(--_bf-${roleName}-seat-inset, var(--_bf-text-seat-inset, 0rem)) + ${String(value)})`;
+    const rootSize = parseRemValue(token.fontSize) === parseRemValue(rootFontSize);
+    const seated = (value: unknown) => rootSize ? `calc(var(--_bf-text-seat-inset, var(--bf-control-block-inset)) + ${String(value)})` : String(value);
     expected.set(`--bf-${roleName}-font-size`, String(token.fontSize));
     expected.set(`--bf-${roleName}-line-height`, String(token.lineHeight));
     expected.set(`--bf-${roleName}-space-after`, String(token.spaceAfter));
