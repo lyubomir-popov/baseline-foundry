@@ -32,7 +32,7 @@
       "lineHeight": 6,
       "spaceAfter": 1,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 300,
+      "fontWeight": 400,
       "fontStyle": "normal"
     },
     {
@@ -41,10 +41,8 @@
       "lineHeight": 6,
       "spaceAfter": 1,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 500,
-      "fontStyle": "normal",
-      "fontVariantCaps": "all-small-caps",
-      "letterSpacing": "0.05em"
+      "fontWeight": 600,
+      "fontStyle": "normal"
     },
     {
       "identifier": "h4",

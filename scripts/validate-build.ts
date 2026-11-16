@@ -917,9 +917,10 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-cluster.is-nowrap)", {
     "flex-wrap": "nowrap"
   }, "nowrap clusters preserve a single intrinsic row");
+  const h5SmallCaps = css.includes("font-variant-caps: var(--bf-h5-font-variant-caps, all-small-caps);");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(h5),\n:where(.bf-theme) .bf-h5", {
-    "letter-spacing": "var(--bf-h5-letter-spacing, 0.05em)",
-  }, "h5 roles expose the intended five-percent tracking");
+    "letter-spacing": `var(--bf-h5-letter-spacing, ${h5SmallCaps ? "0.05em" : "normal"})`,
+  }, "small-caps h5 roles expose the intended five-percent tracking; roman h5 roles stay untracked");
   assert(css.includes(":where(.bf-theme) :where(ul.bf-grid, ol.bf-grid) {\n  list-style: none;\n  margin: 0;\n  padding: 0;"), "Expected shared CSS to let bf-grid act as an unstyled list container without page-local resets.");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-grid) :where(.bf-fixed-width)", {
     "padding-inline": "0",
@@ -2391,7 +2392,8 @@ function validateDocumentationTheme(tokens: Record<string, unknown>, css: string
   assert(roles.h3.fontSize === "1.5rem", "Expected the documentation tier h3 role font size to be 1.5rem.");
   assert(roles.h4.fontSize === "1.5rem", "Expected the documentation tier h4 role font size to be 1.5rem.");
   assert(roles.h5.fontSize === "1.125rem", "Expected the documentation tier h5 role font size to be 1.125rem.");
-  assert(roles.h5.letterSpacing === "0.05em", "Expected the documentation h5 role to expose five-percent letter spacing.");
+  assert(roles.h5.fontWeight === 600 && !roles.h5.fontVariantCaps && !roles.h5.letterSpacing, "Expected the documentation h5 role to be an untracked roman 600, per the DS-specs type scale.");
+  assert(roles.h6.fontWeight === 400, "Expected the documentation h6 role to be regular 400, paired with h5.");
   assert(roles.h6.fontSize === "1.125rem", "Expected the documentation tier h6 role font size to be 1.125rem.");
   assert(fontSizes.size === 4, "Expected the documentation tier to expose distinct heading and body font sizes.");
   assert(layout.contentMaxWidth === "80rem", "Expected the documentation tier content width to use the derived 80rem documentation cap.");

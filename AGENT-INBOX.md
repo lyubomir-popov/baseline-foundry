@@ -60,6 +60,24 @@ construction, compound Search/Color, segmented/pagination and wider placement
 coverage remain separate. No new value, density consumer or public API is
 authorized by brief 17.
 
+## Type-scale divergence (parked, 2026-11-16)
+
+Owner spotted heading styles that differ from the DS-specs type scale while
+reviewing the text-seat prototype. Do not let this distract spacing work.
+Sources: `canonical-spacing-spec/specs/type scale/draft.md` §3 tables and
+`specs/typography-article/draft.md` tier usage.
+
+- Fixed as a drive-by on `proto/text-control-seat`: Documentation h5 600 with
+  no small caps, h6 400 (both sources agree); App h6 600 roman (both sources
+  say 600; the article forbids italic in apps).
+- Open: App small caps sit on h5 in BF and the article, but on h6 in the
+  type-scale table. The coordinator must reconcile the two sources.
+- Open: Editorial h2 200 (spec 300), h5 550 small caps (spec 600, no small
+  caps) and h6 550 (table 400, article 600). `scripts/validate-build.ts`
+  pins the 550/small-caps values deliberately for prose and OS, so changing
+  them needs an owner decision, not a drive-by.
+- OS has no DS-specs type table; it mirrors Editorial's conventions.
+
 ## Validation and hand-back
 
 Use the pinned npm workflow. Consolidation requires `npm run check:types` and

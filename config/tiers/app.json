@@ -70,8 +70,8 @@
       "lineHeight": 5,
       "spaceAfter": 4,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 400,
-      "fontStyle": "italic"
+      "fontWeight": 600,
+      "fontStyle": "normal"
     },
     {
       "identifier": "body",
