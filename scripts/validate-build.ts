@@ -2426,11 +2426,11 @@ function validateDefaultTheme(tokens: Record<string, unknown>, css: string): voi
   assert(roles.h5.fontSize === "1rem", "Expected the prose default h5 role font size to stay at the body size.");
   assert(roles.h6.fontSize === "1rem", "Expected the prose default h6 role font size to stay at the body size.");
   assert(roles.h1.fontWeight === 500, "Expected the prose default h1 to be the heavier member of the top pair.");
-  assert(roles.h2.fontWeight === 200, "Expected the prose default h2 to sit 300 weight units below h1.");
+  assert(roles.h2.fontWeight === 300, "Expected Editorial h2 to sit 200 weight units below h1, per the Figma type scale.");
   assert(roles.h3.fontWeight === 500, "Expected the prose default h3 to be the heavier member of the middle pair.");
   assert(roles.h4.fontWeight === 300, "Expected the prose default h4 to sit 200 weight units below h3.");
-  assert(roles.h5.fontWeight === 550, "Expected the prose default h5 to use the canonical semi-bold weight.");
-  assert(roles.h6.fontWeight === 550, "Expected the prose default h6 to use the canonical semi-bold weight.");
+  assert(roles.h5.fontWeight === 600, "Expected Editorial h5 to use weight 600, per the Figma type scale.");
+  assert(roles.h6.fontWeight === 600, "Expected Editorial h6 to use weight 600, per the Figma type scale.");
   assert(!roles.h5.textTransform, "Expected the prose default h5 to avoid uppercase now that canonical weights are used.");
   assert(roles.h5.fontVariantCaps === "all-small-caps", "Expected the prose default h5 to use true small-caps.");
   assert(roles.h5.letterSpacing === "0.05em", "Expected the prose default h5 to use five-percent letter spacing with small caps.");
