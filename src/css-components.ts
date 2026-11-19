@@ -229,6 +229,13 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   min-inline-size: 0;
 }
 
+/* Field items abut (owner, 2026-11-19): a label sits directly on its control.
+   Root-size text seats (SP-16) carry the separation; range fields keep their
+   two-axis layout. */
+:where(.bf-theme) :where(.bf-field:not(.is-range)) {
+  row-gap: 0;
+}
+
 :where(.bf-theme) :where(.bf-control) {
   display: grid;
   gap: var(--bf-field-gap);
