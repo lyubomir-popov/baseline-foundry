@@ -12,12 +12,16 @@ Read only the BF worker prompt in
 assigned brief. Write only in BF; relay findings through the owner in the
 prompt's three-line format. Do not update the coordinator's files.
 
-Current assignment: brief 21, `buckets/21-type-scale-figma.md`, in the root
-checkout on `fix/type-scale-figma`, base
-`3d67ddcd2a29e393c4a260051639b652cfa902fa`. Change only Editorial h2/h5/h6
-weights and their validator expectations; preserve h5 caps/tracking, all sizes,
-line heights and spacing, and Docs/App/OS configuration. Use the existing
-four-tier typography specimen for browser review.
+Current dispatch: finish brief 21 and consolidate it with the field-label fix
+on local `main`, on owner direction (2026-11-19); do not push. Brief 21
+implementation `2c12e0d` remains untouched and is merged with `--no-ff` at
+`ca5c34d`. It changes only Editorial h2/h5/h6 weights and validator expectations;
+h5 caps/tracking, sizes, line heights, spacing and Docs/App/OS stay unchanged.
+Field candidate `b7c5e36` plus correction `c3e0bfb` is merged with `--no-ff` at
+`f248d22`: SP-6 field items abut in every tier, including range field rows;
+range columns and markup stay unchanged. Both fix branches are retained. The
+clean merged `fix-field-label-gap` worktree is removed; all other worktrees
+are preserved. Final main gates and browser review pass, as recorded below.
 Unmerged brief 18 candidate `bc237969900b5848554777272b7c67cae650f9c4` remains
 preserved on `feat/028-cell-provider-context`; do not resume or merge it.
 
@@ -94,10 +98,35 @@ coordinator owns reconciling them.
 - Browser review passes 32 typography specimen states (four tiers, direct/shared,
   390/1440px, light/dark), with 224 primary role observations plus 32 visual-h5
   parity checks; Ubuntu Sans loaded, no page overflow or runtime errors.
-- Brief 21 gates pass with npm 11.19.0: types, full `npm test` (19,070 static
+- Brief 21 gates were rerun from untouched `2c12e0d` after the reported
+  22:45–22:55 root-checkout interference, with a fresh generated `dist/`.
+  They pass with npm 11.19.0: types, full `npm test` (19,070 static
   checks and full baseline/behavior suites), and `qa:components` (86 captures,
   332 baseline reports). Browser evidence is Chromium only. No independent
-  reviewer verdict or owner visual acceptance is claimed; no push or merge.
+  reviewer verdict or owner visual acceptance is claimed. Local merges are
+  owner-authorized and recorded above; no push.
+
+## Field-label consolidation (2026-11-19)
+
+SP-6 (spacing draft §2.1) requires labels and what they label, and items inside
+a field, to abut in all four tiers. Candidate `b7c5e36` excluded range fields;
+`c3e0bfb` removes that exception for vertical rows while preserving their
+two-column layout and inline gap. No markup changed.
+
+Merged-main browser review passes 96 states across `demo/controls.html`,
+bucket 01 and the range specimen: all four tiers, direct/shared bundles,
+390/1440px and light/dark; 512 field observations. Field rows have zero gaps,
+labels abut occupied controls, and bucket root-size paragraph/label seats
+match Button baseline and occupied height (within 0.05px). Ubuntu Sans loads;
+no document overflow or runtime errors. Evidence is Chromium only and lives
+under `tmp/brief21-integration/`; owner visual acceptance remains separate.
+
+Final integrated source at main `f248d22` passes pinned npm 11.19.0
+`check:types`, full `npm test` (19,070 static checks; 332 component baseline
+reports / 5,450 checks; full behavior suite) and `qa:components` (86 captures;
+332 baseline reports / 5,450 checks), with zero failures. Brief 21's fresh
+pre-merge gates also pass. Only this handover receipt changes after the final
+gates; source and generated output remain the tested integration. No push.
 
 ## Validation and hand-back
 
@@ -105,9 +134,9 @@ Use the pinned npm workflow. Consolidation requires `npm run check:types` and
 `npm test`. Component work also requires affected browser review and the
 repository's `npm run qa:components` closeout gate. Report actual failures and
 unrun checks; do not infer a pass from prior receipts. Consolidation passes
-types and full tests with npm 11.19.0 (19,045 build checks, all component
-baseline and behavior checks). The initial type attempt lacked installed tsc;
-pinned npm ci --ignore-scripts restored dependencies before the successful run.
+types and full tests with npm 11.19.0 (19,070 build checks, all component
+baseline and behavior checks), plus component QA and affected browser review.
+The exact latest integration receipt is above.
 
 One logical implementation commit and one bucket page per brief. No demo
 chrome/composite-page work, provenance re-pins, manifests or audit ceremony.
