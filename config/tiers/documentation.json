@@ -32,7 +32,7 @@
       "lineHeight": 6,
       "spaceAfter": 1,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 400,
+      "fontWeight": 300,
       "fontStyle": "normal"
     },
     {
@@ -41,7 +41,7 @@
       "lineHeight": 6,
       "spaceAfter": 1,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 600,
+      "fontWeight": 500,
       "fontStyle": "normal"
     },
     {
