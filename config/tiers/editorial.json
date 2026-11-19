@@ -32,7 +32,7 @@
       "lineHeight": 3,
       "spaceAfter": 2,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 550,
+      "fontWeight": 600,
       "fontStyle": "normal"
     },
     {
@@ -41,7 +41,7 @@
       "lineHeight": 3,
       "spaceAfter": 2,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 550,
+      "fontWeight": 600,
       "fontStyle": "normal",
       "fontVariantCaps": "all-small-caps",
       "letterSpacing": "0.05em"
@@ -70,7 +70,7 @@
       "lineHeight": 6,
       "spaceAfter": 2,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 200,
+      "fontWeight": 300,
       "fontStyle": "normal"
     },
     {

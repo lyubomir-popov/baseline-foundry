@@ -1,6 +1,6 @@
 # Agent inbox — BF spacing worker
 
-Date: 2026-11-15
+Date: 2026-11-19
 
 ## Authority and current dispatch
 
@@ -12,15 +12,14 @@ Read only the BF worker prompt in
 assigned brief. Write only in BF; relay findings through the owner in the
 prompt's three-line format. Do not update the coordinator's files.
 
-Current assignment: brief 17, `buckets/17-surface-part-gaps.md`, in
-`H:/WSL_dev_projects/baseline-foundry-worktrees/feat-028-surface-part-gaps`,
-branch `feat/028-surface-part-gaps`, base `9feabdd`. Reproduce the rendered
-Docs/App inline-gap defect before splitting the three panel/modal header and
-control gap shorthands into their existing block/inline channels. Preserve
-block geometry, the tagged navigation zero-gap exception and all other scope
-boundaries in the brief. Obtain non-author review and replay final proof.
-Candidate brief 18 (universal cell selection) belongs to the coordinator;
-do not start it.
+Current assignment: brief 21, `buckets/21-type-scale-figma.md`, in the root
+checkout on `fix/type-scale-figma`, base
+`3d67ddcd2a29e393c4a260051639b652cfa902fa`. Change only Editorial h2/h5/h6
+weights and their validator expectations; preserve h5 caps/tracking, all sizes,
+line heights and spacing, and Docs/App/OS configuration. Use the existing
+four-tier typography specimen for browser review.
+Unmerged brief 18 candidate `bc237969900b5848554777272b7c67cae650f9c4` remains
+preserved on `feat/028-cell-provider-context`; do not resume or merge it.
 
 ## Local consolidation
 
@@ -85,10 +84,20 @@ coordinator owns reconciling them.
 
 - Fixed in BF: Documentation h5 500 roman (strong 700) and h6 300 (strong
   500), no small caps; App h5 600 small caps, h6 600 roman.
-- Open: Editorial h2 200, h5 550 and h6 550 differ from Figma (300, 600 small
-  caps, 600). `scripts/validate-build.ts` pins the 550/small-caps values for
-  prose and OS, so changing them needs an owner instruction.
-- OS has no type table; it mirrors Editorial unless the owner decides otherwise.
+- Brief 21, owner-authorized on 2026-11-19: `fix/type-scale-figma`, base
+  `3d67ddcd2a29e393c4a260051639b652cfa902fa`, changes Editorial h2 to 300 and
+  h5/h6 to 600, preserving h5 small caps/tracking and all sizes and line heights.
+  The prose/Editorial validator expectations now match. Docs/App are unchanged.
+- OS has no Figma table and is explicitly unchanged by brief 21: h2 remains
+  200 and h5/h6 remain 550, including their existing validators. Mirroring
+  Editorial weights later would require h2 300 and h5/h6 600, on owner direction.
+- Browser review passes 32 typography specimen states (four tiers, direct/shared,
+  390/1440px, light/dark), with 224 primary role observations plus 32 visual-h5
+  parity checks; Ubuntu Sans loaded, no page overflow or runtime errors.
+- Brief 21 gates pass with npm 11.19.0: types, full `npm test` (19,070 static
+  checks and full baseline/behavior suites), and `qa:components` (86 captures,
+  332 baseline reports). Browser evidence is Chromium only. No independent
+  reviewer verdict or owner visual acceptance is claimed; no push or merge.
 
 ## Validation and hand-back
 
