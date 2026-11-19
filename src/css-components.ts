@@ -229,10 +229,8 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   min-inline-size: 0;
 }
 
-/* Field items abut (owner, 2026-11-19): a label sits directly on its control.
-   Root-size text seats (SP-16) carry the separation; range fields keep their
-   two-axis layout. */
-:where(.bf-theme) :where(.bf-field:not(.is-range)) {
+/* Field items abut (SP-6): root-size text seats carry the separation. */
+:where(.bf-theme) :where(.bf-field) {
   row-gap: 0;
 }
 
@@ -247,7 +245,7 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   column-gap: var(--bf-element-gap-inline);
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  row-gap: var(--bf-field-gap);
+  row-gap: 0;
 }
 
 :where(.bf-theme) :where(.bf-field.is-range) > :where(.bf-form-label) {
