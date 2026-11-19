@@ -229,6 +229,11 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   min-inline-size: 0;
 }
 
+/* Field items abut (SP-6): root-size text seats carry the separation. */
+:where(.bf-theme) :where(.bf-field) {
+  row-gap: 0;
+}
+
 :where(.bf-theme) :where(.bf-control) {
   display: grid;
   gap: var(--bf-field-gap);
@@ -240,7 +245,7 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   column-gap: var(--bf-element-gap-inline);
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  row-gap: var(--bf-field-gap);
+  row-gap: 0;
 }
 
 :where(.bf-theme) :where(.bf-field.is-range) > :where(.bf-form-label) {
