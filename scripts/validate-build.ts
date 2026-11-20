@@ -787,6 +787,11 @@ function validateCommonCss(css: string): void {
     if (declaration.value.includes(`var(${selectedCellChannel}`)) selectedCellConsumers.push(declaration.prop);
     if (declaration.prop !== selectedCellChannel) return;
     assert(declaration.parent?.type === "rule", "Expected cell-context bindings on actual owners.");
+    if (declaration.value === "var(--bf-control-block-inset-dense)") {
+      const selector = (declaration.parent as { selector: string }).selector;
+      assert(selector.includes(":where(:scope)") && selector.replace(/:where\([^()]*\)/g, "").replace(/[,\s]/g, "") === "",
+        "Expected cell providers, including the same-element :scope branch, to have zero specificity.");
+    }
     selectedCellBindings.push(declaration.value);
   });
   assert(selectedCellConsumers.length === 0, "Expected the new cell-context channel to have no production consumers.");

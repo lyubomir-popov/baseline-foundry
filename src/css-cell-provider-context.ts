@@ -16,7 +16,7 @@ export function cellProviderContextCss(): string {
 @layer bf.cell-context-providers {
   @scope (:where(.bf-theme)) to (:where(.bf-theme)) {
     :where(${policy.providers.join(", ")}),
-    :scope:where(${policy.providers.join(", ")}) {
+    :where(:scope):where(${policy.providers.join(", ")}) {
       ${policy.currentMember}: var(${policy.denseMember});
     }
   }
