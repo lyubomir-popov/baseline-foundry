@@ -1,6 +1,6 @@
 # Agent inbox — BF spacing worker
 
-Date: 2026-11-19
+Date: 2026-11-22
 
 ## Authority and current dispatch
 
@@ -12,7 +12,7 @@ Read only the BF worker prompt in
 assigned brief. Write only in BF; relay findings through the owner in the
 prompt's three-line format. Do not update the coordinator's files.
 
-Current dispatch: finish brief 21 and consolidate it with the field-label fix
+Prior dispatch (2026-11-19): finish brief 21 and consolidate it with the field-label fix
 on local `main`, on owner direction (2026-11-19); do not push. Brief 21
 implementation `2c12e0d` remains untouched and is merged with `--no-ff` at
 `ca5c34d`. It changes only Editorial h2/h5/h6 weights and validator expectations;
@@ -22,8 +22,13 @@ Field candidate `b7c5e36` plus correction `c3e0bfb` is merged with `--no-ff` at
 range columns and markup stay unchanged. Both fix branches are retained. The
 clean merged `fix-field-label-gap` worktree is removed; all other worktrees
 are preserved. Final main gates and browser review pass, as recorded below.
-Unmerged brief 18 candidate `bc237969900b5848554777272b7c67cae650f9c4` remains
-preserved on `feat/028-cell-provider-context`; do not resume or merge it.
+
+Current dispatch (2026-11-22): the local merge direction supersedes the
+2026-11-19 hold on brief 18. Merge corrected candidate `547a967` from
+`feat/028-cell-provider-context` into local `main` at pre-merge tip `80da997`.
+Original candidate `bc23796` was based on `d04e5ec`. Apply the review's
+field CSS and Documentation heading-note corrections, then verify integrated
+main. Owner visual sign-off and the Compound Search dispatch remain separate.
 
 ## Local consolidation
 
@@ -63,6 +68,13 @@ construction, compound Search/Color, segmented/pagination and wider placement
 coverage remain separate. No new value, density consumer or public API is
 authorized by brief 17.
 
+Brief 18 selects the private `--_bf-cell-control-block-current` channel in
+native and ARIA cells. Selection resets at product roots, passes through
+neutral wrappers, and matches a product root that is itself a cell. The
+same-element selector has zero specificity after the independent Astra
+review correction at `547a967`. The existing density channel still governs
+geometry and controls have no consumer of the new private channel.
+
 ## Text seat decision (2026-11-16)
 
 Owner adopted Prototype B; it is merged to local main `dd44042` from
@@ -86,8 +98,11 @@ rules (pairs 200 apart; emphasis +200). The DS-specs type-scale table,
 typography article and published tokens disagree with Figma in places; the
 coordinator owns reconciling them.
 
-- Fixed in BF: Documentation h5 500 roman (strong 700) and h6 300 (strong
-  500), no small caps; App h5 600 small caps, h6 600 roman.
+- Fixed in BF: Documentation h5 500 roman and h6 300, no small caps. App h5
+  is 600 small caps and h6 is 600 roman. The `+200` emphasis values in
+  `3d67ddc` describe the Figma rule. BF relies on browser default heading
+  emphasis, which the 2026-11-22 review measured at 400 for strong text in
+  Documentation h6. An explicit emphasis rule is a separate decision.
 - Brief 21, owner-authorized on 2026-11-19: `fix/type-scale-figma`, base
   `3d67ddcd2a29e393c4a260051639b652cfa902fa`, changes Editorial h2 to 300 and
   h5/h6 to 600, preserving h5 small caps/tracking and all sizes and line heights.

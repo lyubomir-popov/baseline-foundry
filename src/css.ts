@@ -1,6 +1,7 @@
 import { gridCss } from "./css-grid.js";
 import { componentsCss } from "./css-components.js";
 import { componentDensityPolicy } from "./component-density-policy.js";
+import { cellProviderContextCss } from "./css-cell-provider-context.js";
 import { blockStartStrokeOverlayCss } from "./css-components/stroke-paint.js";
 import { appTierPresetCss } from "./css-app-tier.js";
 import { BASELINE_GRID_DARK_THEME_COLOR, BASELINE_GRID_DEFAULT_COLOR, BASELINE_GRID_LIGHT_THEME_COLOR } from "./baseline-grid-theme.js";
@@ -324,6 +325,8 @@ export function generateFoundryCss(tokens: ThemeTokens, options: { indicatorTypo
 
 ${themeSurfaceRule(":where(.bf-theme)", tokens, options.indicatorTypography)}
 ${scopedThemeCss}
+
+${cellProviderContextCss()}
 
 :where(.bf-theme) {
 ${vanillaThemeColorVars("light")}${foundryThemeRootColorVars("light")}
