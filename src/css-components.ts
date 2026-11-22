@@ -218,19 +218,12 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   padding-block-start: ${bodySelectedStartNudge};
 }
 
-:where(.bf-theme) :where(.bf-field:has(> .bf-form-help.is-tight)) {
-  row-gap: 0;
-}
-
-:where(.bf-theme) :where(.bf-field) {
-  display: grid;
-  gap: var(--bf-field-gap);
-  margin: 0;
-  min-inline-size: 0;
-}
-
 /* Field items abut (SP-6): root-size text seats carry the separation. */
 :where(.bf-theme) :where(.bf-field) {
+  column-gap: var(--bf-field-gap);
+  display: grid;
+  margin: 0;
+  min-inline-size: 0;
   row-gap: 0;
 }
 
@@ -245,7 +238,6 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   column-gap: var(--bf-element-gap-inline);
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  row-gap: 0;
 }
 
 :where(.bf-theme) :where(.bf-field.is-range) > :where(.bf-form-label) {
@@ -280,7 +272,7 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
 }
 
 :where(.bf-theme) :where(.bf-field.is-checkbox) {
-  gap: 0;
+  column-gap: 0;
 }
 
 :where(.bf-theme) :where(.bf-field.is-checkbox) :where(.bf-control) {

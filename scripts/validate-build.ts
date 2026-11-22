@@ -2141,7 +2141,9 @@ function validateCommonCss(css: string): void {
     "min-block-size": "calc((var(--bf-interface-row-occupied-block-size) * 2) + var(--bf-baseline))",
     "text-align": "left"
   }, "option-card keeps the canonical stacked selection-card treatment");
-  assert(css.includes(":where(.bf-field:has(> .bf-form-help.is-tight))"), "Expected tight helper text to switch its owning field to zero row-gap.");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-field)", {
+    "row-gap": "0"
+  }, "field items abut by default, including help text and range rows");
   assert(css.includes("input[type='color'].bf-color-input"), "Expected generated CSS to include the compact color-input treatment.");
   assert(css.includes(":where(.bf-actions)"), "Expected generated CSS to include the canonical actions-row helper.");
   assert(!css.includes(".config-tabs"), "Expected compat CSS to omit the downstream equal-tab aliases.");

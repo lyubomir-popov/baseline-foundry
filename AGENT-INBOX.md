@@ -23,12 +23,12 @@ range columns and markup stay unchanged. Both fix branches are retained. The
 clean merged `fix-field-label-gap` worktree is removed; all other worktrees
 are preserved. Final main gates and browser review pass, as recorded below.
 
-Current dispatch (2026-11-22): the local merge direction supersedes the
-2026-11-19 hold on brief 18. Merge corrected candidate `547a967` from
-`feat/028-cell-provider-context` into local `main` at pre-merge tip `80da997`.
-Original candidate `bc23796` was based on `d04e5ec`. Apply the review's
-field CSS and Documentation heading-note corrections, then verify integrated
-main. Owner visual sign-off and the Compound Search dispatch remain separate.
+2026-11-22 supersedes the 2026-11-19 hold on brief 18. Local merge `f61bb23`
+joins `80da997` and corrected candidate `547a967` from
+`feat/028-cell-provider-context`. Original candidate `bc23796` was based on
+`d04e5ec`. The review's field CSS and Documentation heading-note corrections
+are recorded below. Owner visual sign-off and the Compound Search dispatch
+remain separate.
 
 ## Local consolidation
 
@@ -128,6 +128,12 @@ a field, to abut in all four tiers. Candidate `b7c5e36` excluded range fields;
 `c3e0bfb` removes that exception for vertical rows while preserving their
 two-column layout and inline gap. No markup changed.
 
+The 2026-11-22 cleanup moved `row-gap: 0` into the base `.bf-field` rule,
+retired the obsolete `is-tight` help modifier in live examples, and kept
+each field variant's column gap. The static validator now checks the base
+rule. Chromium matched all 512 previously verified field gaps and occupied
+label seams across controls, range and bucket 01.
+
 Merged-main browser review passes 96 states across `demo/controls.html`,
 bucket 01 and the range specimen: all four tiers, direct/shared bundles,
 390/1440px and light/dark; 512 field observations. Field rows have zero gaps,
@@ -145,13 +151,25 @@ gates; source and generated output remain the tested integration. No push.
 
 ## Validation and hand-back
 
+On 2026-11-22, `f61bb23` passed the focused cell proof against a fresh
+capture of pre-merge `80da997` CSS. Chromium passed 192 configurations,
+4,800 selection observations, 1,536 mutations, two sets of 4,800 geometry
+comparisons, two removal negatives and five stylesheet comparisons. The
+final field cleanup passed `check:types`, full `npm test` and `qa:components`
+with npm 11.19.0. Results: 19,135 static checks, 332 baseline reports with
+5,450 checks, full browser behavior, and 86 screenshot captures. The
+targeted review passed 96 field and 16 cell specimen states. All eight
+emitted sheets carry the corrected cell selector and one base field row-gap
+rule. Logs and captures are in `tmp/cell-main-integration/`.
+
+The review measured 55 of 89 Docs/App demos growing by 8–96px under the
+adopted root-size text seat. Component-by-component owner visual sign-off
+remains open. Compound Search awaits a separate dispatch.
+
 Use the pinned npm workflow. Consolidation requires `npm run check:types` and
 `npm test`. Component work also requires affected browser review and the
 repository's `npm run qa:components` closeout gate. Report actual failures and
-unrun checks; do not infer a pass from prior receipts. Consolidation passes
-types and full tests with npm 11.19.0 (19,070 build checks, all component
-baseline and behavior checks), plus component QA and affected browser review.
-The exact latest integration receipt is above.
+unrun checks. The latest integration receipt is above.
 
 One logical implementation commit and one bucket page per brief. No demo
 chrome/composite-page work, provenance re-pins, manifests or audit ceremony.
