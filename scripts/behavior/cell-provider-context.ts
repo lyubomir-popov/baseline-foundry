@@ -15,6 +15,10 @@ export async function verifyCellProviderContext(origin: string, baseCssDirectory
   for (const relative of ["styles.css", ...tiers.map(tier => `tiers/${tier}/styles.css`)]) {
     const css = await fs.readFile(path.resolve("dist", relative), "utf8");
     const ast = postcss.parse(css);
+    // Keep this provider-isolation proof independent of the Search fit proof.
+    ast.walkDecls("padding-block", declaration => {
+      if (declaration.value === `var(${channel})`) declaration.remove();
+    });
     const provider = ast.nodes.find(node => node.type === "atrule" && node.name === "layer" && node.params === "bf.cell-context-providers");
     assert(provider, `Missing emitted cell providers in ${relative}.`);
     const providers = provider.toString();

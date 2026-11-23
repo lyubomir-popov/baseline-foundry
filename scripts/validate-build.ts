@@ -831,10 +831,18 @@ function validateCommonCss(css: string): void {
   const ast = parseCss(css);
   validateInwardFocusPaint(ast);
   const selectedCellChannel = "--_bf-cell-control-block-current";
+  const selectedCellReference = new RegExp(`var\\(\\s*${selectedCellChannel}(?=\\s*[,)]|$)`);
   const selectedCellBindings: string[] = [];
   const selectedCellConsumers: string[] = [];
   ast.walkDecls(declaration => {
-    if (declaration.value.includes(`var(${selectedCellChannel}`)) selectedCellConsumers.push(declaration.prop);
+    if (selectedCellReference.test(declaration.value)) {
+      const rule = declaration.parent;
+      assert(rule?.type === "rule", "Expected the Search density consumer on a style rule.");
+      assert(rule.parent?.type === "atrule" && rule.parent.name === "scope" &&
+        rule.parent.params === "(:where(.bf-theme)) to (:where(.bf-theme))",
+        "Expected the Search density consumer to be bounded by the nearest product.");
+      selectedCellConsumers.push(`${rule.selector}|${declaration.prop}|${declaration.value}`);
+    }
     if (declaration.prop !== selectedCellChannel) return;
     assert(declaration.parent?.type === "rule", "Expected cell-context bindings on actual owners.");
     if (declaration.value === "var(--bf-control-block-inset-dense)") {
@@ -844,7 +852,11 @@ function validateCommonCss(css: string): void {
     }
     selectedCellBindings.push(declaration.value);
   });
-  assert(selectedCellConsumers.length === 0, "Expected the new cell-context channel to have no production consumers.");
+  const cells = ":is(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'])";
+  const searchEntry = `:where(:scope${cells}, :scope ${cells}) :where(.bf-search-box) > :where(.bf-search-box-input.bf-input)`;
+  assert(selectedCellConsumers.length === 1 &&
+    selectedCellConsumers[0] === `${searchEntry}|padding-block|var(${selectedCellChannel})`,
+    "Expected only the compound Search entry's seated padding to read the private cell-context channel.");
   assert(JSON.stringify(selectedCellBindings) === JSON.stringify([
     "var(--bf-control-block-inset-comfortable)", "var(--bf-control-block-inset-dense)"
   ]), "Expected only a default/reset and a provider selection for the private cell-context channel.");
