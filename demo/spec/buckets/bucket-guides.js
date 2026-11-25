@@ -72,7 +72,7 @@ function measureExternalBaseline(sample, target, box) {
   return match ? box.top + rig.querySelector(".bucket-baseline-marker").getBoundingClientRect().top - cloneBox.top : null;
 }
 
-export function renderGuides(track, peers, reference, groups) {
+export function renderGuides(track, peers, reference, groups, { baselineReference = reference } = {}) {
   const trackBox = track.getBoundingClientRect();
   const rtl = getComputedStyle(track).direction === "rtl";
   const inlineStart = box => rtl
@@ -135,7 +135,7 @@ export function renderGuides(track, peers, reference, groups) {
     }
   } else {
     addMark("top", 0, referenceReading.top, true);
-    addMark("baseline", 0, referenceReading.baseline, true);
+    addMark("baseline", 0, observations[baselineReference].baseline, true);
     addMark("end", 0, referenceReading.end, true);
   }
   for (const { top, baseline, end, x } of observations) {

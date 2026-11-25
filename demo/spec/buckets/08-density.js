@@ -32,7 +32,7 @@ function measureSearchRow() {
     `cell occupied height ${px(cell.height)}`,
     `paint clearance start/end ${px(paint.top - cell.top)}/${px(cell.bottom - paint.bottom)}`
   ].join("\n");
-  renderGuides(searchTrack, searchPeers, 0);
+  renderGuides(searchTrack, searchPeers, 0, undefined, { baselineReference: 1 });
 }
 
 const cellTracks = [...document.querySelectorAll(".density-cell-track")].map(track => ({
