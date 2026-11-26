@@ -12,6 +12,11 @@ export interface ThemeFontFile {
   runtimeOnly?: boolean;
 }
 
+export interface ThemeElementCompactConfig {
+  fontSize: number;
+  lineHeight: number;
+}
+
 export interface ThemeElementConfig {
   identifier: string;
   fontSize: number;
@@ -23,6 +28,8 @@ export interface ThemeElementConfig {
   fontVariantCaps?: string;
   letterSpacing?: string;
   textTransform?: string;
+  /** Size used below the large viewport breakpoint (type scale §8.3). */
+  compact?: ThemeElementCompactConfig;
 }
 
 export interface ThemeLayoutConfig {
@@ -78,6 +85,13 @@ export interface BaselineGeneratorTokens {
   elements: Record<string, BaselineGeneratorElementToken>;
 }
 
+export interface TypographyCompactToken {
+  fontSize: string;
+  lineHeight: string;
+  nudgeTop: string;
+  marginBottom: string;
+}
+
 export interface TypographyToken extends BaselineGeneratorElementToken {
   identifier: string;
   fontStack: string;
@@ -85,6 +99,7 @@ export interface TypographyToken extends BaselineGeneratorElementToken {
   fontVariantCaps?: string;
   letterSpacing?: string;
   textTransform?: string;
+  compact?: TypographyCompactToken;
 }
 
 export interface LayoutTokens {

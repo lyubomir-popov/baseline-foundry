@@ -132,7 +132,13 @@ custom-theme namespace, and OS scope boundary are documented in
   "marginBottom": "0.59rem",
   "fontStack": "\"Ubuntu Sans\", \"Segoe UI\", system-ui, sans-serif",
   "identifier": "body",
-  "fontVariantCaps": "all-small-caps"   // optional, h5-style roles
+  "fontVariantCaps": "all-small-caps",   // optional, h5-style roles
+  "compact": {                            // optional, below the 64.75rem breakpoint
+    "fontSize": "2rem",
+    "lineHeight": "2.5rem",
+    "nudgeTop": "0.03875rem",
+    "marginBottom": "0.46125rem"
+  }
 }
 ```
 

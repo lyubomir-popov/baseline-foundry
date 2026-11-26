@@ -25,6 +25,7 @@ export const componentSections = [
     heading: "Foundations",
     items: [
       { title: "Typography roles", href: "/demo/components/typography.html" },
+      { title: "Heading weights", href: "/demo/components/headings.html" },
       { title: "Prose flow", href: "/demo/components/prose.html" },
       { title: "Layout primitives", href: "/demo/components/layout.html" },
       { title: "Grid primitives", href: "/demo/components/grid.html" },

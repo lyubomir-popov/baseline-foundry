@@ -117,7 +117,21 @@ function textRule(roleName: string, selectors: string[], token: TypographyToken,
   const styleDefaults = ROLE_STYLE_DEFAULTS[roleName] ?? {};
   const marginBottom = token.marginBottom ?? baselineCompensation(token.lineHeight, token.nudgeTop, baselineUnit);
   const nudgeStart = token.nudgeTop;
-  return `${selectors.join(",\n")} {\n  font-family: ${roleFontFamilyVar(roleName, token.fontStack)};\n  font-size: ${roleFontSizeVar(roleName, token.fontSize)};\n  font-style: ${roleFontStyleVar(roleName, token.fontStyle ?? "normal")};\n  font-weight: ${roleFontWeightVar(roleName, token.fontWeight ?? 400)};\n  font-variant-caps: ${roleFontVariantCapsVar(roleName, token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal")};\n  letter-spacing: ${roleLetterSpacingVar(roleName, token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal")};\n  text-transform: ${roleTextTransformVar(roleName, token.textTransform ?? styleDefaults.textTransform ?? "none")};\n  line-height: ${roleLineHeightVar(roleName, token.lineHeight)};\n  margin-bottom: ${roleMarginBottomVar(roleName, marginBottom)};\n  padding-block-end: 0rem;\n  padding-block-start: ${roleNudgeStartVar(roleName, nudgeStart)};\n${extra}}\n`;
+  const fontWeight = roleFontWeightVar(roleName, token.fontWeight ?? 400);
+  // The heading's own weight, carried for emphasis inside it (type scale §4.4).
+  const headingWeight = HEADING_ROLES.includes(roleName) ? `  ${HEADING_WEIGHT_PROPERTY}: ${fontWeight};\n` : "";
+  return `${selectors.join(",\n")} {\n  font-family: ${roleFontFamilyVar(roleName, token.fontStack)};\n  font-size: ${roleFontSizeVar(roleName, token.fontSize)};\n  font-style: ${roleFontStyleVar(roleName, token.fontStyle ?? "normal")};\n  font-weight: ${fontWeight};\n${headingWeight}  font-variant-caps: ${roleFontVariantCapsVar(roleName, token.fontVariantCaps ?? styleDefaults.fontVariantCaps ?? "normal")};\n  letter-spacing: ${roleLetterSpacingVar(roleName, token.letterSpacing ?? styleDefaults.letterSpacing ?? "normal")};\n  text-transform: ${roleTextTransformVar(roleName, token.textTransform ?? styleDefaults.textTransform ?? "none")};\n  line-height: ${roleLineHeightVar(roleName, token.lineHeight)};\n  margin-bottom: ${roleMarginBottomVar(roleName, marginBottom)};\n  padding-block-end: 0rem;\n  padding-block-start: ${roleNudgeStartVar(roleName, nudgeStart)};\n${extra}}\n`;
+}
+
+const HEADING_ROLES = ["h1", "h2", "h3", "h4", "h5", "h6"];
+const HEADING_WEIGHT_PROPERTY = "--_bf-heading-weight";
+
+// Strong emphasis inside any heading adds 200 to that heading's own weight.
+function headingEmphasisRule(roleNames: string[]): string {
+  const headings = HEADING_ROLES.filter(roleName => roleNames.includes(roleName))
+    .flatMap(roleName => [roleName, `.bf-${roleName}`]);
+  if (!headings.length) return "";
+  return `:where(.bf-theme) :where(${headings.join(", ")}) :where(strong, b) {\n  font-weight: calc(var(${HEADING_WEIGHT_PROPERTY}) + 200);\n}\n`;
 }
 
 function roleVarDeclarations(roleName: string, token: TypographyToken, baselineUnit: string, rootFontSize?: string): string {
@@ -200,6 +214,37 @@ ${spacingVarDeclarations(tokens)}  --bf-space-0: 0rem;
   --_bf-indicator-line-height: ${indicator.lineHeight};
 ${Object.entries(tokens.roles).map(([roleName, token]) => roleVarDeclarations(roleName, token, tokens.baselineUnit, body?.fontSize)).join("")}  --bf-font-size-small: var(--bf-body-font-size, ${smallFontFallback});
  }
+${compactRoleRule(selector, tokens)}`;
+}
+
+// Vanilla switches Sites h1/h2 at its large breakpoint (type scale §8.3).
+const COMPACT_TYPE_BREAKPOINT = "64.75rem";
+
+function compactRoleRule(selector: string, tokens: ThemeTokens): string {
+  const declarations = Object.entries(tokens.roles).flatMap(([roleName, token]) => {
+    const compact = token.compact;
+    if (!compact) return [];
+    if (parseRemValue(compact.fontSize) === parseRemValue(tokens.roles.body?.fontSize ?? "0rem")) {
+      throw new Error(`Compact ${roleName} cannot be root-sized: root-size text takes the control seat.`);
+    }
+    const endNudge = inBoxEndNudge(compact.nudgeTop, tokens.baselineUnit);
+    return [
+      `--bf-${roleName}-font-size: ${compact.fontSize};`,
+      `--bf-${roleName}-line-height: ${compact.lineHeight};`,
+      `--bf-${roleName}-baseline-compensation: ${compact.marginBottom};`,
+      `--bf-${roleName}-margin-bottom: ${compact.marginBottom};`,
+      `--_bf-${roleName}-metric-nudge-start: ${compact.nudgeTop};`,
+      `--_bf-${roleName}-metric-nudge-end: ${endNudge};`,
+      `--bf-${roleName}-nudge-start: ${compact.nudgeTop};`,
+      `--bf-${roleName}-nudge-end: ${endNudge};`
+    ];
+  });
+  if (!declarations.length) return "";
+  return `@media (width < ${COMPACT_TYPE_BREAKPOINT}) {
+  ${selector} {
+${declarations.map(declaration => `    ${declaration}`).join("\n")}
+  }
+}
 `;
 }
 
@@ -561,7 +606,7 @@ ${generateBaselineGridThemeOverrideCss()}
 }
 
 ${roleRules}
-
+${headingEmphasisRule(Object.keys(tokens.roles))}
 :where(.bf-theme) .bf-stack.is-metric-flush > :where(${metricFlushTextSelectors}):has(+ :where(${metricFlushTextSelectors})) {
   margin-block-end: 0;
 }
