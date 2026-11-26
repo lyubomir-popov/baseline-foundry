@@ -1,4 +1,4 @@
-import { componentDensityPolicy, tableCellDensityPolicySelectors, tableCellDensityScopedCss } from "../component-density-policy.js";
+import { componentDensityPolicy, tableCellDensityPolicySelectors, tableCellDensityScopedCss, tableCellHosts } from "../component-density-policy.js";
 import { blockEndStrokeOverlayCss } from "./stroke-paint.js";
 
 type TableCssOptions = {
@@ -13,10 +13,12 @@ export function tableCss(options: TableCssOptions): string {
   const density = componentDensityPolicy.tableCell;
   const cellSelector = ":where(.bf-theme) :where(.bf-table > thead > tr > th:not([aria-sort]), .bf-table > thead > tr > td, .bf-table > tbody > tr > th:not([aria-sort]), .bf-table > tbody > tr > td, .bf-table > tfoot > tr > th:not([aria-sort]), .bf-table > tfoot > tr > td)";
   const cellStroke = blockEndStrokeOverlayCss(cellSelector, { anchor: "relative", color: "var(--bf-table-cell-stroke-color, transparent)", width: "var(--bf-table-row-border-size)" });
+  const cellHosts = tableCellHosts.join(", ");
   const densityCss = selectors.hosts ? `
-/* Table.Cell selects the dense control-block member for every eligible boxed
-   action and entry seat. The cell absorbs that seat once; the child restores
-   it around its own body line, so text keeps the plain row baseline. */
+/* Every cell host, native, ARIA or .bf-table, selects the dense control-block
+   member for each eligible boxed action and entry seat. The cell absorbs that
+   seat once; the child restores it around its own body line, so text keeps
+   the plain row baseline. */
 ${tableCellDensityScopedCss(tableDensityScopes, selectors.hosts, `${density.currentMember}: var(${density.denseMember});
 padding-block-end: max(0rem, calc(var(--bf-table-row-padding-block-end) - var(${density.currentMember})));
 padding-block-start: max(0rem, calc(var(--bf-table-row-padding-block-start) - var(${density.currentMember})));`)}
@@ -89,7 +91,8 @@ ${bodyTypeStyles}  color: var(--bf-color-text-muted);
   text-align: left;
 }
 
-:where(.bf-theme) :where(th, td) {
+/* F1: native and ARIA cells share one padding, baseline and row seat. */
+:where(.bf-theme) :where(${cellHosts}) {
   --bf-table-cell-stroke-color: transparent;
   border: 0;
   box-shadow: inset 0 calc(var(--bf-table-row-border-size) * -1) 0 var(--bf-table-cell-stroke-color);
@@ -109,10 +112,11 @@ ${bodyTypeStyles}  color: var(--bf-color-text-muted);
   box-shadow: none;
 }
 
-/* A real popup inside a BF cell is an explicit escape owner. Raw native table
-   cells retain their original clipping while no longer becoming containing
-   blocks merely to paint the row rule. */
-:where(.bf-theme) :where(.bf-table > thead > tr > th, .bf-table > thead > tr > td, .bf-table > tbody > tr > th, .bf-table > tbody > tr > td, .bf-table > tfoot > tr > th, .bf-table > tfoot > tr > td):has(.bf-contextual-menu) {
+/* Every cell host clips its content, so an open popup inside any of them is
+   an explicit escape owner: the open menu stays visible and hit-testable, and
+   keyboard focus inside it cannot scroll the cell. A closed menu leaves the
+   cell clipped. */
+:where(.bf-theme) :where(${cellHosts}):has(.bf-contextual-menu-dropdown[aria-hidden='false']) {
   overflow: visible;
 }
 
