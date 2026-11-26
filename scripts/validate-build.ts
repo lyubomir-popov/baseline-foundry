@@ -691,6 +691,21 @@ function validateTypographySelectorOwnership(css: string): void {
   assert(!selectors.includes(proseBoundarySelector), "Expected prose flow to preserve final-child baseline compensation instead of trimming a semantic margin.");
   assert(!selectors.includes(":where(.bf-theme) :where(.bf-prose > :last-child)"), "Expected prose flow not to reintroduce a broad last-child reset.");
   assert(!selectors.includes(":where(.bf-theme) :where(.bf-prose) > :last-child"), "Expected final prose children to keep their metric bottom-margin compensation.");
+
+  const ast = parseCss(css);
+  for (const role of ["h1", "h2", "h3", "h4", "h5", "h6"]) {
+    let carried = false;
+    ast.walkRules(rule => {
+      if (!rule.selectors.includes(`:where(.bf-theme) .bf-${role}`)) return;
+      rule.walkDecls("--_bf-heading-weight", declaration => {
+        carried ||= declaration.value.startsWith(`var(--bf-${role}-font-weight,`);
+      });
+    });
+    assert(carried, `Expected the ${role} role to carry its configured weight for heading emphasis.`);
+  }
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(h1, .bf-h1, h2, .bf-h2, h3, .bf-h3, h4, .bf-h4, h5, .bf-h5, h6, .bf-h6) :where(strong, b)", {
+    "font-weight": "calc(var(--_bf-heading-weight) + 200)"
+  }, "Expected strong emphasis in every heading to add 200 to the heading's own weight (type scale §4.4).");
 }
 
 async function validateExampleDogfooding(): Promise<void> {
@@ -2445,8 +2460,18 @@ function validateDefaultTheme(tokens: Record<string, unknown>, css: string): voi
   assert(roles.h4.fontSize === "1.5rem", "Expected the prose default h4 role font size to be 1.5rem.");
   assert(roles.h5.fontSize === "1rem", "Expected the prose default h5 role font size to stay at the body size.");
   assert(roles.h6.fontSize === "1rem", "Expected the prose default h6 role font size to stay at the body size.");
-  assert(roles.h1.fontWeight === 500, "Expected the prose default h1 to be the heavier member of the top pair.");
-  assert(roles.h2.fontWeight === 300, "Expected Editorial h2 to sit 200 weight units below h1, per the Figma type scale.");
+  assert(roles.h1.fontWeight === 400, "Expected Sites h1 to be regular 400 (type scale §3.3, November 25 revision).");
+  assert(roles.h2.fontWeight === 200, "Expected Sites h2 to be extra light 200, 200 units below h1 (type scale §3.3).");
+  for (const roleName of ["h1", "h2"]) {
+    const compact = (roles[roleName] as { compact?: Record<string, string> }).compact;
+    assert(compact?.fontSize === "2rem" && compact.lineHeight === "2.5rem", `Expected Sites ${roleName} to drop to 32/40 below the large breakpoint (type scale §8.3).`);
+    assert(/^[0-9.]+rem$/.test(compact.nudgeTop) && /^[0-9.]+rem$/.test(compact.marginBottom), `Expected the compact Sites ${roleName} to carry its own measured nudge and closing margin.`);
+    assert(css.includes(`  --bf-${roleName}-font-size: 2rem;\n    --bf-${roleName}-line-height: 2.5rem;\n    --bf-${roleName}-baseline-compensation: ${compact.marginBottom};`), `Expected the compact Sites ${roleName} role variables in the generated CSS.`);
+  }
+  assert(css.includes("@media (width < 64.75rem) {\n  :where(.bf-theme) {\n    --bf-h1-font-size: 2rem;"), "Expected the default Sites surface to switch h1/h2 below the 64.75rem large breakpoint.");
+  for (const roleName of ["h3", "h4", "h5", "h6", "body"]) {
+    assert(!(roles[roleName] as { compact?: unknown }).compact, `Expected Sites ${roleName} to keep one size at every width (type scale §8.3).`);
+  }
   assert(roles.h3.fontWeight === 500, "Expected the prose default h3 to be the heavier member of the middle pair.");
   assert(roles.h4.fontWeight === 300, "Expected the prose default h4 to sit 200 weight units below h3.");
   assert(roles.h5.fontWeight === 600, "Expected Editorial h5 to use weight 600, per the Figma type scale.");

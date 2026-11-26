@@ -70,8 +70,9 @@
       "lineHeight": 6,
       "spaceAfter": 2,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 300,
-      "fontStyle": "normal"
+      "fontWeight": 200,
+      "fontStyle": "normal",
+      "compact": { "fontSize": 2, "lineHeight": 5 }
     },
     {
       "identifier": "h1",
@@ -79,8 +80,9 @@
       "lineHeight": 6,
       "spaceAfter": 2,
       "fontFamily": "ubuntu-sans",
-      "fontWeight": 500,
-      "fontStyle": "normal"
+      "fontWeight": 400,
+      "fontStyle": "normal",
+      "compact": { "fontSize": 2, "lineHeight": 5 }
     }
   ],
   "roles": {

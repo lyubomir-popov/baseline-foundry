@@ -57,6 +57,10 @@ function toRem(value: number): string {
   return `${roundRemValue(value)}rem`;
 }
 
+function compactIdentifier(identifier: string): string {
+  return `${identifier}-compact`;
+}
+
 async function ensureDirectory(dirPath: string): Promise<void> {
   await fs.mkdir(dirPath, { recursive: true });
 }
@@ -223,6 +227,19 @@ export function validateThemeConfig(config: ThemeConfig): void {
     if (element.spaceAfter < 1) {
       throw new Error(`Theme element "${element.identifier}" requires spaceAfter >= 1 baseline unit so semantic margin is non-negative.`);
     }
+    if (element.compact !== undefined) {
+      assertFiniteNumberConfigField(element.compact.fontSize, `elements[${index}].compact.fontSize`);
+      assertFiniteNumberConfigField(element.compact.lineHeight, `elements[${index}].compact.lineHeight`);
+      if (element.compact.fontSize <= 0 || element.compact.lineHeight <= 0) {
+        throw new Error(`Theme element "${element.identifier}" requires positive compact fontSize and lineHeight values.`);
+      }
+    }
+  }
+
+  for (const element of config.elements) {
+    if (element.compact !== undefined && elementIdentifiers.has(compactIdentifier(element.identifier))) {
+      throw new Error(`Theme element "${compactIdentifier(element.identifier)}" collides with the compact variant of "${element.identifier}".`);
+    }
   }
 
   for (const [roleName, identifier] of Object.entries(config.roles)) {
@@ -259,15 +276,22 @@ function createBaselineConfig(
         path: relativeFontPath
       };
     }),
-    elements: config.elements.map((element: ThemeElementConfig) => ({
-      identifier: element.identifier,
-      fontSize: element.fontSize,
-      lineHeight: element.lineHeight,
-      spaceAfter: element.spaceAfter,
-      fontFamily: element.fontFamily,
-      fontWeight: element.fontWeight,
-      fontStyle: element.fontStyle
-    }))
+    elements: config.elements.flatMap((element: ThemeElementConfig) => {
+      const measured = {
+        identifier: element.identifier,
+        fontSize: element.fontSize,
+        lineHeight: element.lineHeight,
+        spaceAfter: element.spaceAfter,
+        fontFamily: element.fontFamily,
+        fontWeight: element.fontWeight,
+        fontStyle: element.fontStyle
+      };
+      // The metric engine measures the compact size as its own element so
+      // its nudges come from the real font, not from scaling the desktop ones.
+      return element.compact
+        ? [measured, { ...measured, identifier: compactIdentifier(element.identifier), ...element.compact }]
+        : [measured];
+    })
   };
 }
 
@@ -301,25 +325,41 @@ async function generateBaselineTokens(baselineConfigPath: string, outputDir: str
   return JSON.parse(raw) as BaselineGeneratorTokens;
 }
 
-function toTypographyToken(identifier: string, token: BaselineGeneratorElementToken, config: ThemeConfig): TypographyToken {
-  const elementConfig = config.elements.find(element => element.identifier === identifier);
-  const fontFamily = token.fontFamily ?? config.fontFiles[0]?.family ?? "sans";
-  const fontStack = config.fontStacks[fontFamily] ?? fontFamily;
+function closingMarginBottom(token: BaselineGeneratorElementToken, config: ThemeConfig): string {
   const lineHeight = parseRem(token.lineHeight);
   const nudge = parseRem(token.nudgeTop);
   const occupiedWithMinimumCompensation = lineHeight + (2 * nudge);
   const closedBlockSize = Math.ceil((occupiedWithMinimumCompensation / config.baselineUnit) - 1e-10) * config.baselineUnit;
-  const marginBottom = toRem(closedBlockSize - lineHeight - nudge);
+  return toRem(closedBlockSize - lineHeight - nudge);
+}
+
+function toTypographyToken(
+  identifier: string,
+  token: BaselineGeneratorElementToken,
+  config: ThemeConfig,
+  compactToken?: BaselineGeneratorElementToken
+): TypographyToken {
+  const elementConfig = config.elements.find(element => element.identifier === identifier);
+  const fontFamily = token.fontFamily ?? config.fontFiles[0]?.family ?? "sans";
+  const fontStack = config.fontStacks[fontFamily] ?? fontFamily;
 
   return {
     ...token,
     identifier,
     fontFamily,
     fontStack,
-    marginBottom,
+    marginBottom: closingMarginBottom(token, config),
     fontVariantCaps: elementConfig?.fontVariantCaps,
     letterSpacing: elementConfig?.letterSpacing,
-    textTransform: elementConfig?.textTransform
+    textTransform: elementConfig?.textTransform,
+    ...(compactToken ? {
+      compact: {
+        fontSize: compactToken.fontSize,
+        lineHeight: compactToken.lineHeight,
+        nudgeTop: compactToken.nudgeTop,
+        marginBottom: closingMarginBottom(compactToken, config)
+      }
+    } : {})
   };
 }
 
@@ -369,8 +409,11 @@ function buildThemeTokens(
   canonicalSpacing?: ResolvedDtcgSpacing,
   canonicalSpacingDensity?: ResolvedDtcgSpacingDensity
 ): ThemeTokens {
+  const compactIdentifiers = new Set(config.elements.filter(element => element.compact).map(element => compactIdentifier(element.identifier)));
   const elements = Object.fromEntries(
-    Object.entries(baselineTokens.elements).map(([identifier, token]) => [identifier, toTypographyToken(identifier, token, config)])
+    Object.entries(baselineTokens.elements)
+      .filter(([identifier]) => !compactIdentifiers.has(identifier))
+      .map(([identifier, token]) => [identifier, toTypographyToken(identifier, token, config, baselineTokens.elements[compactIdentifier(identifier)])])
   );
 
   const roles = Object.fromEntries(

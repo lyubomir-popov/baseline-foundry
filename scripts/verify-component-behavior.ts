@@ -8701,6 +8701,56 @@ async function verifySpec028ReviewDemo(origin: string): Promise<void> {
   }
 }
 
+async function verifyHeadingWeightsAndEmphasis(origin: string): Promise<void> {
+  const browser = await openBrowser();
+  try {
+    const page = await browser.newPage({ deviceScaleFactor: 1, viewport: { width: 1440, height: 960 } });
+    await page.goto(`${origin}/demo/components/headings.html`, { waitUntil: "networkidle" });
+    await waitForFonts(page);
+    const tierSelect = page.locator("[data-page-chrome-tier-select]");
+    await tierSelect.waitFor({ state: "visible" });
+    // Each direct bundle must switch nested Sites headings at the same width.
+    for (const bundleTier of ["editorial", "documentation", "app", "os"] as const) {
+      await tierSelect.selectOption(bundleTier);
+      await page.waitForFunction(tier => document.body.dataset.bfTier === tier, bundleTier);
+      await waitForFonts(page);
+      const readings: Record<number, Array<{ tier: string; level: string; weight: number; strong: number; size: number; lineHeight: number }>> = {};
+      for (const width of [1036, 1035]) {
+        await page.setViewportSize({ width, height: 960 });
+        readings[width] = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-heading-tier] [data-heading-level]")].map(heading => {
+          const style = getComputedStyle(heading);
+          return {
+            tier: heading.closest<HTMLElement>("[data-heading-tier]")!.dataset.headingTier!,
+            level: heading.dataset.headingLevel!,
+            weight: Number(style.fontWeight),
+            strong: Number(getComputedStyle(heading.querySelector("strong")!).fontWeight),
+            size: Number.parseFloat(style.fontSize),
+            lineHeight: Number.parseFloat(style.lineHeight)
+          };
+        }));
+      }
+      assert(readings[1036].length === 24, `Expected 24 heading specimens in the ${bundleTier} bundle.`);
+      for (const [index, wide] of readings[1036].entries()) {
+        const narrow = readings[1035][index];
+        const label = `${bundleTier} bundle ${wide.tier} ${wide.level}`;
+        for (const reading of [wide, narrow]) {
+          assert(reading.strong === reading.weight + 200, `Expected ${label} strong emphasis at its weight + 200; got ${reading.weight}/${reading.strong}.`);
+        }
+        const compact = wide.tier === "editorial" && (wide.level === "h1" || wide.level === "h2");
+        if (compact) {
+          assert(wide.size === 42 && wide.lineHeight === 48 && narrow.size === 32 && narrow.lineHeight === 40, `Expected ${label} at 42/48 from 1036px and 32/40 below it; got ${wide.size}/${wide.lineHeight} and ${narrow.size}/${narrow.lineHeight}.`);
+          assert(wide.weight === (wide.level === "h1" ? 400 : 200) && narrow.weight === wide.weight, `Expected ${label} to keep its Sites weight at both widths.`);
+        } else {
+          assert(wide.size === narrow.size && wide.lineHeight === narrow.lineHeight, `Expected ${label} to keep one size across the large breakpoint.`);
+        }
+      }
+    }
+    console.log("Heading weights passed: 4 bundles, 24 headings at 1036/1035px, strong emphasis +200 and compact Sites h1/h2.");
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main(): Promise<void> {
   const rootDir = path.resolve(".");
   const { server, origin } = await createStaticServer(rootDir);
@@ -8729,6 +8779,10 @@ async function main(): Promise<void> {
       console.log("Range and surface repair behavior verification passed.");
       return;
     }
+    if (process.argv.includes("--headings")) {
+      await verifyHeadingWeightsAndEmphasis(origin);
+      return;
+    }
     await verifyDrawerElevation(origin);
     await verifyProseLinkAlignment(origin);
     await verifyBreadcrumbParagraphLeading(origin);
@@ -8747,6 +8801,7 @@ async function main(): Promise<void> {
     await verifyApplicationLayout(origin);
     await verifyTopNavigation(origin);
     await verifyBodySizedUiTypography(origin);
+    await verifyHeadingWeightsAndEmphasis(origin);
     await verifyInlineIconMetricAlignment(origin);
     await verifyInlineListSeparatorSpacing(origin);
     await verifyNestedAuxiliaryGeometry(origin);

@@ -528,6 +528,11 @@ Example sketch for a downstream Ubuntu Sans theme:
 }
 ```
 
+An element may add `"compact": { "fontSize": 2, "lineHeight": 5 }` (rem and
+baseline units, like the element itself). The metric engine measures that size
+separately, and the generated role variables switch to it below the 64.75rem
+large breakpoint. Built-in Sites h1 and h2 use it for the 32/40 narrow pair.
+
 ### Generate full downstream CSS and tokens
 
 Use the Node/build subpath so the downstream repo does not need to duplicate any build logic:
