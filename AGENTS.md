@@ -66,6 +66,10 @@ Read in this order:
   or z-index. Named leaf/native-part exceptions must keep zero layout borders;
   one-sided forced-colors paint uses a logical system-color border on the same
   out-of-flow owner, while all-sided paint uses an inset system outline.
+- Focus paints inward only (SP-17): one 2px (`0.125rem`) ring inset by its own
+  width, never outside the focused component's border box. While focused it
+  replaces that owner's stroke and selection paint; forced colors paint it as
+  an inset `Highlight` outline on the overlay.
 - Canonical tagged navigation preserves the 2.375rem-by-1.375rem tag, 1rem mark
   box, and fixed 0.375rem mark-to-tag-bottom offset. The mark aligns to the first title
   line rather than the tag centre; the tag attaches to the navigation top and

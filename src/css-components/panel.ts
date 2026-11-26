@@ -167,7 +167,7 @@ ${bodyTypeStyles}  align-items: center;
 
 :where(.bf-theme) :where(.bf-panel-toggle:focus-visible) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-panel-content) {

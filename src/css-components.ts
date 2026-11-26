@@ -26,7 +26,7 @@ import { sitesFoundationCss } from "./css-components/sites-foundation.js";
 import { sitesEditorialPortsCss } from "./css-components/sites-editorial-ports.js";
 import { sitesRichListsCss } from "./css-components/sites-rich-lists.js";
 import { staticContentPortsCss } from "./css-components/static-content-ports.js";
-import { allSidedStrokeOverlayCss, allSidedStrokeSelfPaintCss, blockEndStrokeOverlayCss, blockStartStrokeOverlayCss, inlineEndStrokeOverlayCss, inlineStartStrokeOverlayCss } from "./css-components/stroke-paint.js";
+import { allSidedStrokeOverlayCss, allSidedStrokeSelfPaintCss, blockEndStrokeOverlayCss, blockStartStrokeOverlayCss, focusReplacesStrokeCss, inlineEndStrokeOverlayCss, inlineStartStrokeOverlayCss } from "./css-components/stroke-paint.js";
 import { tableCss } from "./css-components/table.js";
 import { tabSectionCss } from "./css-components/tab-section.js";
 import { tabsChoiceBreadcrumbsCss } from "./css-components/tabs-choice-breadcrumbs.js";
@@ -488,12 +488,9 @@ ${typeStyles(body, { includeCase: false })}  appearance: none;
 
 ${fieldStroke.painter}
 
-@media (forced-colors: active) {
-  :where(.bf-theme) :where(.bf-field-boundary, .bf-color-control, .bf-search-box, .bf-search-and-filter-search-container):has(:focus-visible) {
-    outline: 0.125rem solid Highlight;
-    outline-offset: -0.125rem;
-  }
+${focusReplacesStrokeCss(fieldBoundarySelector, ":has(:focus-visible)")}
 
+@media (forced-colors: active) {
   :where(.bf-theme) :where(.bf-field-boundary, .bf-color-control, .bf-search-box, .bf-search-and-filter-search-container):not(:has(:focus-visible)) {
     outline: none;
   }
@@ -614,12 +611,12 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
 
 :where(.bf-theme) :where(.bf-checkbox-input:focus-visible + .bf-checkbox-label)::before {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-radio-input:focus-visible + .bf-radio-label)::before {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-switch) {
@@ -676,7 +673,7 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
 
 :where(.bf-theme) :where(.bf-switch-input:focus-visible + .bf-switch-slider) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-switch-input:disabled + .bf-switch-slider) {
@@ -886,7 +883,8 @@ ${typeStyles(body, { includeCase: false })}  border-block: 0;
 }
 
 :where(.bf-theme) :where(input[type='range']):focus-visible::-webkit-slider-thumb {
-  outline: calc(var(--bf-baseline) * 0.25) solid var(--bf-color-focus);
+  outline: 0.125rem solid var(--bf-color-focus);
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(input[type='range'])::-moz-range-track {
@@ -915,7 +913,8 @@ ${typeStyles(body, { includeCase: false })}  border-block: 0;
 }
 
 :where(.bf-theme) :where(input[type='range']):focus-visible::-moz-range-thumb {
-  outline: calc(var(--bf-baseline) * 0.25) solid var(--bf-color-focus);
+  outline: 0.125rem solid var(--bf-color-focus);
+  outline-offset: -0.125rem;
 }
 
 @media (forced-colors: active) {
@@ -1018,7 +1017,7 @@ ${typeStyles(body, { includeCase: false })}  background: var(--bf-color-backgrou
 :where(.bf-theme) :where(.bf-skip-link:focus, .bf-skip-link:focus-visible) {
   inset-inline-start: var(--bf-inline-unit);
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0;
+  outline-offset: -0.125rem;
   padding-block: calc(var(--bf-baseline) * 1.5);
   padding-inline: var(--bf-component-inline-inset-action);
   position: fixed;
@@ -1453,13 +1452,6 @@ ${typeStyles(body, { includeCase: false })}  align-items: center;
   pointer-events: none;
 }
 
-@media (forced-colors: active) {
-  :where(.bf-theme) :where(.bf-pagination-link:focus-visible, .bf-pagination-link.is-previous:focus-visible, .bf-pagination-link.is-next:focus-visible) {
-    outline: 0.125rem solid Highlight;
-    outline-offset: -0.1875rem;
-  }
-
-}
 
 :where(.bf-theme) :where(.bf-accordion) {
   display: grid;
@@ -1513,7 +1505,7 @@ ${typeStyles(body, { includeCase: false })}  align-items: center;
 
 :where(.bf-theme) :where(.bf-accordion-tab):focus-visible {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-accordion-tab)::before {

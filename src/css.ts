@@ -426,9 +426,16 @@ ${generateBaselineGridThemeOverrideCss()}
   color: var(--bf-color-link-visited);
 }
 
+/* SP-17: any focusable without its own indicator gets the one inset ring,
+ * never the browser's outward default. Component rules override it. */
+:where(.bf-theme) :where(:focus-visible) {
+  outline: 0.125rem solid var(--bf-color-focus);
+  outline-offset: -0.125rem;
+}
+
 :where(.bf-theme) :where(a:focus-visible) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 /* Standalone anchors need the same metric-owned text box as adjacent body

@@ -252,10 +252,6 @@ ${optionStroke.painter}
     outline: none;
   }
 
-  :where(.bf-theme) :where(a.bf-card:focus-visible, button.bf-option-card:focus-visible)::after {
-    outline: 0.1875rem solid Highlight;
-    outline-offset: -0.25rem;
-  }
 }
 `;
 }
