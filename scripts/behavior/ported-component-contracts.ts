@@ -1637,8 +1637,9 @@ export async function verifyContentCardGeometry(origin: string): Promise<void> {
       await page.keyboard.press("Tab");
       await revealLink.focus();
       await page.waitForTimeout(450);
-      const focusState = await revealCard.evaluate(card => ({ outline: getComputedStyle(card).outlineStyle, descriptionVisible: Number.parseFloat(getComputedStyle(card.querySelector(".bf-content-card-description-panel") as Element).opacity) > 0.9 }));
-      assert(focusState.descriptionVisible && focusState.outline !== "none", `Expected ${tier} content-card keyboard focus to reveal copy and expose a visible focus outline (visible=${focusState.descriptionVisible}, outline=${focusState.outline}).`);
+      const focusState = await revealCard.evaluate(card => ({ ring: getComputedStyle(card, "::after").boxShadow, descriptionVisible: Number.parseFloat(getComputedStyle(card.querySelector(".bf-content-card-description-panel") as Element).opacity) > 0.9 }));
+      // SP-17: the card shows its main link's focus as an inset 2px overlay ring.
+      assert(focusState.descriptionVisible && /0px 0px 0px 2px inset/.test(focusState.ring), `Expected ${tier} content-card keyboard focus to reveal copy and paint an inset focus ring (visible=${focusState.descriptionVisible}, ring=${focusState.ring}).`);
 
       await page.evaluate(() => history.replaceState(null, "", "#"));
       await revealCard.click({ position: { x: 4, y: 4 } });
@@ -1787,7 +1788,13 @@ export async function verifyContentCardGeometry(origin: string): Promise<void> {
       const overlay = getComputedStyle(element, "::after");
       return { ownerOutline: owner.outlineStyle, overlayOutline: overlay.outlineStyle, overlayOutlineWidth: overlay.outlineWidth, overlayOutlineOffset: overlay.outlineOffset, selectedBorder: overlay.borderBlockStartStyle, selectedWidth: overlay.borderBlockStartWidth };
     });
-    assert(forcedState.ownerOutline === "none" && forcedState.overlayOutline !== "none" && Number.parseFloat(forcedState.overlayOutlineWidth) >= 3 && Number.parseFloat(forcedState.overlayOutlineOffset) <= -4 && forcedState.selectedBorder === "solid" && Number.parseFloat(forcedState.selectedWidth) > 0, `Expected forced-colours OptionCard to paint its inset keyboard focus and one-sided selected cue on the above-content overlay; got ${JSON.stringify(forcedState)}.`);
+    assert(forcedState.ownerOutline === "none" && forcedState.overlayOutline === "solid" && Number.parseFloat(forcedState.overlayOutlineWidth) === 2 && Number.parseFloat(forcedState.overlayOutlineOffset) === -2 && Number.parseFloat(forcedState.selectedWidth) === 0, `Expected forced-colours OptionCard focus to paint the 2px inset ring on the above-content overlay, replacing its selected cue (SP-17); got ${JSON.stringify(forcedState)}.`);
+    const forcedSelected = await page.locator("button.bf-option-card.is-active").evaluate(element => {
+      element.blur();
+      const overlay = getComputedStyle(element, "::after");
+      return { selectedBorder: overlay.borderBlockStartStyle, selectedWidth: overlay.borderBlockStartWidth, overlayOutlineWidth: overlay.outlineWidth };
+    });
+    assert(forcedSelected.selectedBorder === "solid" && Number.parseFloat(forcedSelected.selectedWidth) > 0 && Number.parseFloat(forcedSelected.overlayOutlineWidth) < 2, `Expected the forced-colours selected OptionCard cue to return once focus leaves; got ${JSON.stringify(forcedSelected)}.`);
     await page.goto(`${origin}/demo/components/cards.html`, { waitUntil: "networkidle" });
     await waitForFonts(page);
     const linkedCard = page.locator("a.bf-card");
@@ -1797,7 +1804,7 @@ export async function verifyContentCardGeometry(origin: string): Promise<void> {
       const overlay = getComputedStyle(element, "::after");
       return { ownerOutline: owner.outlineStyle, overlayOutline: overlay.outlineStyle, overlayOutlineWidth: overlay.outlineWidth, overlayOutlineOffset: overlay.outlineOffset };
     });
-    assert(linkedForcedState.ownerOutline === "none" && linkedForcedState.overlayOutline !== "none" && Number.parseFloat(linkedForcedState.overlayOutlineWidth) >= 3 && Number.parseFloat(linkedForcedState.overlayOutlineOffset) <= -4, `Expected forced-colours linked Card to paint its inset keyboard focus on the above-content overlay; got ${JSON.stringify(linkedForcedState)}.`);
+    assert(linkedForcedState.ownerOutline === "none" && linkedForcedState.overlayOutline !== "none" && Number.parseFloat(linkedForcedState.overlayOutlineWidth) === 2 && Number.parseFloat(linkedForcedState.overlayOutlineOffset) === -2, `Expected forced-colours linked Card to paint its inset keyboard focus on the above-content overlay; got ${JSON.stringify(linkedForcedState)}.`);
     await page.emulateMedia({ forcedColors: "none" });
 
     await page.close();

@@ -56,7 +56,7 @@ export function logoMediaCss(): string {
 
 :where(.bf-theme) :where(.bf-logo-section-link:focus-visible) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-logo-section-logo) {

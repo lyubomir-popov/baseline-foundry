@@ -1,4 +1,4 @@
-import { allSidedStrokeSelfPaintCss } from "./stroke-paint.js";
+import { allSidedStrokeSelfPaintCss, focusReplacesStrokeCss } from "./stroke-paint.js";
 
 type ButtonActionCssOptions = {
   bodyTypeStyles: string;
@@ -231,16 +231,9 @@ ${buttonStrokeCss}
     outline-width: var(--bf-bar-thickness);
   }
 
-  :where(.bf-theme) :where(.bf-button.is-icon:not(.is-nested):not(:has(.bf-button-label)):focus-visible)::after {
-    outline: 0.125rem solid Highlight;
-    outline-offset: -0.1875rem;
-  }
-
-  :where(.bf-theme) :where(.bf-button:not(.is-icon:not(.is-nested):not(:has(.bf-button-label))), .bf-button.is-base:not(.is-icon:not(.is-nested):not(:has(.bf-button-label)))):focus-visible {
-    outline: 0.125rem solid Highlight;
-    outline-offset: -0.1875rem;
-  }
 }
+
+${focusReplacesStrokeCss(":where(.bf-theme) :where(.bf-button.is-icon:not(.is-nested):not(:has(.bf-button-label)))", ":focus-visible", "owner")}
 
 :where(.bf-theme) :where(.bf-button-label) {
   min-inline-size: 0;

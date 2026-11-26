@@ -257,9 +257,10 @@ ${cardStroke.painter}
 }
 
 :where(.bf-theme) :where(.bf-content-card:has(.bf-content-card-main-link:focus-visible)) {
-  outline: 0.1875rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  --bf-overlay-focus-layer: inset 0 0 0 0.125rem var(--bf-color-focus);
 }
+
+${focusReplacesStrokeCss(cardSelector, ":has(.bf-content-card-main-link:focus-visible)")}
 
 /* All nested actions sit above the expanded main-link hit area. This includes
    consumer-supplied controls as well as the documented author-link slot. */
@@ -348,6 +349,11 @@ ${cardStroke.painter}
 :where([dir='rtl'].bf-theme, [dir='rtl'] .bf-theme) :where(.bf-content-card-footer-inner),
 :where(.bf-theme) :where([dir='rtl'] .bf-content-card-footer-inner) {
   mask-image: linear-gradient(to left, #000 85%, transparent 100%);
+}
+
+/* The overflow fade must not erase a focus ring at the faded edge (SP-17). */
+:where(.bf-theme) :where(.bf-content-card-footer-inner:is(:focus-visible, :has(:focus-visible))) {
+  mask-image: none;
 }
 
 :where(.bf-theme) :where(.bf-content-card-footer-inner::-webkit-scrollbar) {
@@ -533,4 +539,4 @@ ${footerStroke.painter}
 }
 `;
 }
-import { allSidedStrokeOverlayCss, blockStartStrokeOverlayCss } from "./stroke-paint.js";
+import { allSidedStrokeOverlayCss, blockStartStrokeOverlayCss, focusReplacesStrokeCss } from "./stroke-paint.js";

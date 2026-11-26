@@ -49,7 +49,7 @@ export function articlePaginationCss(options: ArticlePaginationCssOptions): stri
 
 :where(.bf-theme) :where(.bf-article-pagination-link:focus-visible) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-article-pagination-link.is-previous) {

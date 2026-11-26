@@ -9,6 +9,38 @@ type StrokeOverlayCss = {
   painter: string;
 };
 
+/** SP-17's single focus width: inset only, offset by its own width. */
+export const FOCUS_RING_WIDTH = "0.125rem";
+
+/**
+ * While its owner is focused, the inset focus ring replaces the stroke and
+ * selection paint on the same edges. Forced colors paint that ring as an
+ * inset system outline on the automatic overlay, which sits above the owner's
+ * positioned children; `paintOn: "owner"` is for owners whose ::after is not
+ * an inset-0 overlay. `focusState` is `:focus-visible` for self-focused
+ * owners and `:has(:focus-visible)` for owners that show a descendant's focus.
+ */
+export function focusReplacesStrokeCss(ownerSelector: string, focusState = ":focus-visible", paintOn: "after" | "owner" = "after"): string {
+  const focused = `:is(${ownerSelector}):is(${focusState})`;
+  const ring = `outline: ${FOCUS_RING_WIDTH} solid Highlight;
+    outline-offset: calc(${FOCUS_RING_WIDTH} * -1);`;
+  return `${focused} {
+  --bf-overlay-stroke-layer: 0 0 0 0 transparent;
+  --bf-overlay-selection-layer: 0 0 0 0 transparent;
+}
+
+@media (forced-colors: active) {
+  ${focused} {
+    ${paintOn === "owner" ? ring : "outline: none;"}
+  }
+
+  ${focused}::after {
+    border-width: 0;
+    ${paintOn === "after" ? ring : "outline: none;"}
+  }
+}`;
+}
+
 /**
  * Paints an all-sided boundary directly on a leaf component. This keeps the
  * composable paint slots without creating a normal-mode containing block or
@@ -30,7 +62,7 @@ export function allSidedStrokeSelfPaintCss(ownerSelector: string, options: Omit<
   --bf-overlay-selection-block-end-width: 0rem;
   --bf-overlay-selection-inline-start-width: 0rem;
   --bf-overlay-selection-inline-end-width: 0rem;
-  box-shadow: var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-focus-layer), var(--bf-overlay-elevation-layer);
+  box-shadow: var(--bf-overlay-focus-layer), var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-elevation-layer);
 }
 
 @media (forced-colors: active) {
@@ -56,7 +88,9 @@ export function allSidedStrokeSelfPaintCss(ownerSelector: string, options: Omit<
     pointer-events: none;
     position: absolute;
   }
-}`;
+}
+
+${focusReplacesStrokeCss(ownerSelector)}`;
 }
 
 /**
@@ -88,7 +122,7 @@ export function allSidedStrokeOverlayCss(ownerSelector: string, options: StrokeO
   border: 0 solid transparent;
   border-radius: inherit;
   block-size: auto;
-  box-shadow: var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-focus-layer), var(--bf-overlay-elevation-layer);
+  box-shadow: var(--bf-overlay-focus-layer), var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-elevation-layer);
   box-sizing: border-box;
   content: "";
   display: block;
@@ -109,7 +143,9 @@ export function allSidedStrokeOverlayCss(ownerSelector: string, options: StrokeO
     outline: var(--bf-stroke-width) solid CanvasText;
     outline-offset: calc(var(--bf-stroke-width) * -1);
   }
-}`
+}
+
+${focusReplacesStrokeCss(ownerSelector)}`
   };
 }
 
@@ -141,7 +177,7 @@ export function blockEndStrokeOverlayCss(ownerSelector: string, options: StrokeO
   border: 0 solid transparent;
   border-radius: inherit;
   block-size: auto;
-  box-shadow: var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-focus-layer), var(--bf-overlay-elevation-layer);
+  box-shadow: var(--bf-overlay-focus-layer), var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-elevation-layer);
   box-sizing: border-box;
   content: "";
   display: block;
@@ -157,7 +193,9 @@ export function blockEndStrokeOverlayCss(ownerSelector: string, options: StrokeO
     border-block-end: var(--bf-stroke-width) solid CanvasText;
     box-shadow: none;
   }
-}`
+}
+
+${focusReplacesStrokeCss(ownerSelector)}`
   };
 }
 
@@ -185,7 +223,7 @@ export function blockStartStrokeOverlayCss(ownerSelector: string, options: Strok
   border: 0 solid transparent;
   border-radius: inherit;
   block-size: auto;
-  box-shadow: var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-focus-layer), var(--bf-overlay-elevation-layer);
+  box-shadow: var(--bf-overlay-focus-layer), var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-elevation-layer);
   box-sizing: border-box;
   content: "";
   display: block;
@@ -201,7 +239,9 @@ export function blockStartStrokeOverlayCss(ownerSelector: string, options: Strok
     border-block-start: var(--bf-stroke-width) solid CanvasText;
     box-shadow: none;
   }
-}`
+}
+
+${focusReplacesStrokeCss(ownerSelector)}`
   };
 }
 
@@ -233,7 +273,7 @@ ${ownerSelector}:dir(rtl) {
   border: 0 solid transparent;
   border-radius: inherit;
   block-size: auto;
-  box-shadow: var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-focus-layer), var(--bf-overlay-elevation-layer);
+  box-shadow: var(--bf-overlay-focus-layer), var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-elevation-layer);
   box-sizing: border-box;
   content: "";
   display: block;
@@ -249,7 +289,9 @@ ${ownerSelector}:dir(rtl) {
     border-inline-start: var(--bf-stroke-width) solid CanvasText;
     box-shadow: none;
   }
-}`
+}
+
+${focusReplacesStrokeCss(ownerSelector)}`
   };
 }
 
@@ -281,7 +323,7 @@ ${ownerSelector}:dir(rtl) {
   border: 0 solid transparent;
   border-radius: inherit;
   block-size: auto;
-  box-shadow: var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-focus-layer), var(--bf-overlay-elevation-layer);
+  box-shadow: var(--bf-overlay-focus-layer), var(--bf-overlay-stroke-layer), var(--bf-overlay-selection-layer), var(--bf-overlay-elevation-layer);
   box-sizing: border-box;
   content: "";
   display: block;
@@ -297,6 +339,8 @@ ${ownerSelector}:dir(rtl) {
     border-inline-end: var(--bf-stroke-width) solid CanvasText;
     box-shadow: none;
   }
-}`
+}
+
+${focusReplacesStrokeCss(ownerSelector)}`
   };
 }

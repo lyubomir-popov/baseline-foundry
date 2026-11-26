@@ -793,11 +793,43 @@ function validateTableDensityProductBindings(css: string, defaultProduct?: strin
   assert(hostBindings.size === policy.products.length + (defaultProduct ? 1 : 0), "Expected exactly one table-seat binding per supported product scope.");
 }
 
+// SP-17: every focus indicator is one 2px ring inside the focused component.
+function validateInwardFocusPaint(ast: ReturnType<typeof parseCss>): void {
+  const ring = "0.125rem";
+  const violations: string[] = [];
+  let focusRules = 0;
+  ast.walkRules(rule => {
+    if (!rule.selector.includes(":focus")) return;
+    // Focus without a visible indicator keeps the component's ordinary stroke.
+    if (rule.selectors.every(selector => /:not\((?::has\()?:focus-visible\)/.test(selector))) return;
+    focusRules++;
+    let outline: string | undefined;
+    let offset: string | undefined;
+    rule.each(node => {
+      if (node.type !== "decl") return;
+      if (node.prop === "outline") outline = node.value;
+      if (node.prop === "outline-offset") offset = node.value;
+      if ((node.prop === "box-shadow" || node.prop === "--bf-overlay-focus-layer") && node.value !== "none" && node.value !== "0 0 0 0 transparent" && !node.value.startsWith(`inset 0 0 0 ${ring} `)) {
+        violations.push(`${rule.selector} ${node.prop}: ${node.value}`);
+      }
+    });
+    if (outline !== undefined && outline !== "none") {
+      if (!outline.startsWith(`${ring} solid `)) violations.push(`${rule.selector} outline: ${outline}`);
+      if (offset !== `-${ring}` && offset !== `calc(${ring} * -1)`) violations.push(`${rule.selector} outline-offset: ${offset ?? "missing"}`);
+    } else if (offset !== undefined && offset !== `-${ring}` && offset !== `calc(${ring} * -1)`) {
+      violations.push(`${rule.selector} outline-offset: ${offset}`);
+    }
+  });
+  assert(focusRules > 0, "Expected generated CSS to contain focus indicators.");
+  assert(violations.length === 0, `Expected every focus indicator to be a ${ring} ring inset by its own width (SP-17): ${violations.slice(0, 5).join(" | ")}`);
+}
+
 function validateCommonCss(css: string): void {
   // PostCSS-parsed view of the same bundle. New assertions and migrated
   // legacy ones should prefer the AST helpers (assertRuleHasDecl, etc.) over
   // brittle multi-line substring checks. See scripts/css-ast-helpers.ts.
   const ast = parseCss(css);
+  validateInwardFocusPaint(ast);
   const selectedCellChannel = "--_bf-cell-control-block-current";
   const selectedCellBindings: string[] = [];
   const selectedCellConsumers: string[] = [];
@@ -1011,7 +1043,8 @@ function validateCommonCss(css: string): void {
   assert(css.includes(":where(.bf-theme) :where(a) {\n  color: var(--bf-color-link);\n  text-decoration: none;"), "Expected raw links to omit their underline in the resting state.");
   assert(css.includes(":where(.bf-theme) :where(a:is(:hover, :active)) {\n  text-decoration: underline;"), "Expected raw links to expose an underline only while hovered or pressed.");
   assert(css.includes(":where(.bf-theme) :where(a:visited) {\n  color: var(--bf-color-link-visited);"), "Expected generated CSS to style visited links through the semantic theme token.");
-  assert(css.includes(":where(.bf-theme) :where(a:focus-visible) {\n  outline: 0.125rem solid var(--bf-color-focus);"), "Expected generated CSS to style raw link focus with the semantic focus token.");
+  assertRuleHasDecl(parseCss(css), ":where(.bf-theme) :where(a:focus-visible)", { outline: "0.125rem solid var(--bf-color-focus)", "outline-offset": "-0.125rem" }, "Expected generated CSS to style raw link focus with the semantic focus token, inset by its own width.");
+  assertRuleHasDecl(parseCss(css), ":where(.bf-theme) :where(:focus-visible)", { outline: "0.125rem solid var(--bf-color-focus)", "outline-offset": "-0.125rem" }, "Expected every BF focusable without its own indicator to get the inset ring instead of the browser's outward default (SP-17).");
   assert(css.includes(":where(.bf-theme) :where(a.bf-text-link) {\n  display: inline-block;") && css.includes("padding-block: var(--bf-body-nudge-start) 0;"), "Expected standalone text links to expose an element-qualified canonical body metric box without changing raw prose anchors.");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(hr)", {
     "background": "var(--bf-color-rule)",

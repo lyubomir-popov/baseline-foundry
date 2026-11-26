@@ -108,7 +108,7 @@ ${bodyTypeStyles}  color: var(--bf-color-text-muted);
 
 :where(.bf-theme) :where(.bf-in-page-navigation-link:focus-visible) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-in-page-navigation-link.is-active, .bf-in-page-navigation-link[aria-current]) {
@@ -489,7 +489,7 @@ ${bodyTypeStyles}  border-block: 0;
 
 :where(.bf-theme) :where(.bf-table-of-contents-link:focus-visible) {
   outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: 0.125rem;
+  outline-offset: -0.125rem;
 }
 
 :where(.bf-theme) :where(.bf-table-of-contents-link.is-active, .bf-table-of-contents-link[aria-current]) {

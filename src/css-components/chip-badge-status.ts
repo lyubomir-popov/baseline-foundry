@@ -187,13 +187,6 @@ ${bodyTypeStyles}  align-items: baseline;
   outline: none;
 }
 
-@media (forced-colors: active) {
-  :where(.bf-theme) :where(.bf-chip, .bf-chip.is-positive, .bf-chip.is-caution, .bf-chip.is-negative, .bf-chip.is-information):focus-visible {
-    outline: 0.125rem solid Highlight;
-    outline-offset: -0.1875rem;
-  }
-
-}
 
 :where(.bf-theme) :where(.bf-chip-lead, .bf-chip-value) {
 ${bodyTypeStyles}  color: var(--bf-color-text-default);

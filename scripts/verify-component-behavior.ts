@@ -377,17 +377,20 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
     const forcedFieldPaint = await number.evaluate(element => {
       const owner = element.closest<HTMLElement>(".bf-field-boundary");
       if (!owner) throw new Error("Missing forced-colour number field owner.");
+      // Live declaration: it reflects the blurred state after blur().
       const overlay = getComputedStyle(owner, "::after");
-      const ownerStyle = getComputedStyle(owner);
-      return {
-        boundaryStyle: overlay.borderBlockEndStyle,
+      const focused = {
         boundaryWidth: Number.parseFloat(overlay.borderBlockEndWidth),
-        focusOffset: Number.parseFloat(ownerStyle.outlineOffset),
-        focusStyle: ownerStyle.outlineStyle,
+        focusOffset: Number.parseFloat(overlay.outlineOffset),
+        focusStyle: overlay.outlineStyle,
+        focusWidth: Number.parseFloat(overlay.outlineWidth),
         pointerEvents: overlay.pointerEvents
       };
+      element.blur();
+      return { ...focused, blurredBoundaryStyle: overlay.borderBlockEndStyle, blurredBoundaryWidth: Number.parseFloat(overlay.borderBlockEndWidth) };
     });
-    assert(forcedFieldPaint.boundaryStyle === "solid" && forcedFieldPaint.boundaryWidth > 0 && forcedFieldPaint.focusStyle !== "none" && forcedFieldPaint.focusOffset < 0 && forcedFieldPaint.pointerEvents === "none", `Expected the one-sided field rule and inward focus cue to remain explicit system-colour paint inside clipping parents: ${JSON.stringify(forcedFieldPaint)}.`);
+    // SP-17: the 2px inset system ring replaces the one-sided rule while focused.
+    assert(forcedFieldPaint.focusStyle === "solid" && forcedFieldPaint.focusWidth === 2 && forcedFieldPaint.focusOffset === -2 && forcedFieldPaint.boundaryWidth === 0 && forcedFieldPaint.pointerEvents === "none" && forcedFieldPaint.blurredBoundaryStyle === "solid" && forcedFieldPaint.blurredBoundaryWidth > 0, `Expected the forced-colours inset focus ring to replace the one-sided field rule inside clipping parents, and the rule to return on blur: ${JSON.stringify(forcedFieldPaint)}.`);
     await page.emulateMedia({ forcedColors: "none" });
     const textareaResize = await page.locator("textarea").evaluate(element => {
       const owner = element.closest<HTMLElement>(".bf-field-boundary");
@@ -5389,12 +5392,13 @@ async function verifyCommandPaintOwners(origin: string): Promise<void> {
       const forcedFocusPaint = await baseButtons.first().evaluate(element => ({
         borderWidths: [getComputedStyle(element).borderBlockStartWidth, getComputedStyle(element).borderBlockEndWidth, getComputedStyle(element).borderInlineStartWidth, getComputedStyle(element).borderInlineEndWidth].map(Number.parseFloat),
         focusVisible: element.matches(":focus-visible"),
-        outlineOffset: Number.parseFloat(getComputedStyle(element).outlineOffset),
-        outlineStyle: getComputedStyle(element).outlineStyle,
-        outlineWidth: Number.parseFloat(getComputedStyle(element).outlineWidth),
+        // SP-17: the 2px inset ring paints on the overlay above the label.
+        outlineOffset: Number.parseFloat(getComputedStyle(element, "::after").outlineOffset),
+        outlineStyle: getComputedStyle(element, "::after").outlineStyle,
+        outlineWidth: Number.parseFloat(getComputedStyle(element, "::after").outlineWidth),
         overlayPointerEvents: getComputedStyle(element, "::after").pointerEvents
       }));
-      assert(forcedFocusPaint.focusVisible && forcedFocusPaint.borderWidths.every(width => width === 0) && forcedFocusPaint.outlineStyle === "solid" && forcedFocusPaint.outlineWidth > 0 && forcedFocusPaint.outlineOffset < 0 && forcedFocusPaint.overlayPointerEvents === "none", `Expected ${tier} base text Button forced-colors keyboard focus to remain explicit, inward and layout-neutral: ${JSON.stringify(forcedFocusPaint)}.`);
+      assert(forcedFocusPaint.focusVisible && forcedFocusPaint.borderWidths.every(width => width === 0) && forcedFocusPaint.outlineStyle === "solid" && forcedFocusPaint.outlineWidth === 2 && forcedFocusPaint.outlineOffset === -2 && forcedFocusPaint.overlayPointerEvents === "none", `Expected ${tier} base text Button forced-colors keyboard focus to remain explicit, inward and layout-neutral: ${JSON.stringify(forcedFocusPaint)}.`);
       await page.emulateMedia({ forcedColors: "none" });
     }
 
@@ -5502,18 +5506,27 @@ async function verifyCommandPaintOwners(origin: string): Promise<void> {
     const forced = await active.evaluate(element => {
       const owner = getComputedStyle(element);
       const overlay = getComputedStyle(element, "::after");
-      return {
-        boundaryOutlineStyle: overlay.outlineStyle,
-        boundaryOutlineWidth: Number.parseFloat(overlay.outlineWidth),
-        focusOutlineStyle: owner.outlineStyle,
-        focusOutlineWidth: Number.parseFloat(owner.outlineWidth),
+      const focused = {
+        focusOutlineStyle: overlay.outlineStyle,
+        focusOutlineWidth: Number.parseFloat(overlay.outlineWidth),
+        focusOutlineOffset: Number.parseFloat(overlay.outlineOffset),
+        focusSelectionWidth: Number.parseFloat(overlay.borderBlockEndWidth),
+        ownerOutlineStyle: owner.outlineStyle,
         ownerPosition: owner.position,
-        selectionBorderStyle: overlay.borderBlockEndStyle,
-        selectionBorderWidth: Number.parseFloat(overlay.borderBlockEndWidth),
         strokeShadow: overlay.boxShadow
       };
+      element.blur();
+      return {
+        ...focused,
+        boundaryOutlineStyle: overlay.outlineStyle,
+        boundaryOutlineWidth: Number.parseFloat(overlay.outlineWidth),
+        selectionBorderStyle: overlay.borderBlockEndStyle,
+        selectionBorderWidth: Number.parseFloat(overlay.borderBlockEndWidth)
+      };
     });
-    assert(forced.boundaryOutlineStyle === "solid" && forced.boundaryOutlineWidth > 0 && forced.selectionBorderStyle === "solid" && forced.selectionBorderWidth >= 3 && forced.focusOutlineStyle === "solid" && forced.focusOutlineWidth >= 2 && forced.ownerPosition === "relative" && forced.strokeShadow === "none", `Expected forced colors to expose distinct system boundary, selected edge and keyboard focus on the bounded leaf accessibility layer; got ${JSON.stringify(forced)}.`);
+    // SP-17: while focused, the 2px inset system ring replaces the boundary and
+    // selected edge on the overlay; both return once focus leaves.
+    assert(forced.focusOutlineStyle === "solid" && forced.focusOutlineWidth === 2 && forced.focusOutlineOffset === -2 && forced.focusSelectionWidth === 0 && forced.ownerOutlineStyle === "none" && forced.ownerPosition === "relative" && forced.strokeShadow === "none" && forced.boundaryOutlineStyle === "solid" && forced.boundaryOutlineWidth > 0 && forced.boundaryOutlineWidth < 2 && forced.selectionBorderStyle === "solid" && forced.selectionBorderWidth >= 3, `Expected forced colors to expose distinct system boundary and selected edge, replaced by the inset keyboard focus ring while focused; got ${JSON.stringify(forced)}.`);
     await active.blur();
     const forcedSelected = await active.evaluate(element => ({
       borderBlockEndStyle: getComputedStyle(element, "::after").borderBlockEndStyle,
@@ -7107,7 +7120,11 @@ async function verifyRenewalCompositionContracts(origin: string): Promise<void> 
       await page.keyboard.press("End");
       const endTabs = await measureLongTabs();
       assert(endTabs !== null && endTabs.activeIndex === 5 && endTabs.focusIndex === 5 && endTabs.activeVisible && endTabs.scrollLeft > 0, `Expected End to select, focus and scroll the last ${tier} tab into view: ${JSON.stringify(endTabs)}.`);
-      assert(endTabs.activeOccupiedGap !== null && endTabs.activeOccupiedGap <= 1.1 && endTabs.activeVisibleGap !== null && Math.abs(endTabs.activeVisibleGap) <= 1.1 && Math.abs(endTabs.stripInset) <= 1.1 && endTabs.activeCompensation >= 0 && endTabs.activeBoxShadow.includes("-3px"), `Expected the scrolled ${tier} active tab underline to meet the strip and its container to close the block: ${JSON.stringify(endTabs)}.`);
+      assert(endTabs.activeOccupiedGap !== null && endTabs.activeOccupiedGap <= 1.1 && endTabs.activeVisibleGap !== null && Math.abs(endTabs.activeVisibleGap) <= 1.1 && Math.abs(endTabs.stripInset) <= 1.1 && endTabs.activeCompensation >= 0 && !endTabs.activeBoxShadow.includes("-3px"), `Expected the scrolled ${tier} active tab to meet the strip, its container to close the block, and its focus ring to replace the underline while focused (SP-17): ${JSON.stringify(endTabs)}.`);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      const blurredTabs = await measureLongTabs();
+      assert(blurredTabs !== null && blurredTabs.activeBoxShadow.includes("-3px"), `Expected the scrolled ${tier} active tab underline to return once focus leaves: ${JSON.stringify(blurredTabs)}.`);
+      await page.locator(`${longListSelector} .bf-tabs-link[aria-selected='true']`).focus();
       await page.keyboard.press("Home");
       const homeTabs = await measureLongTabs();
       assert(homeTabs !== null && homeTabs.activeIndex === 0 && homeTabs.focusIndex === 0 && homeTabs.activeVisible, `Expected Home to return the ${tier} long tab list to its first tab: ${JSON.stringify(homeTabs)}.`);

@@ -1,4 +1,4 @@
-import { allSidedStrokeSelfPaintCss, blockEndStrokeOverlayCss } from "./stroke-paint.js";
+import { allSidedStrokeSelfPaintCss, blockEndStrokeOverlayCss, focusReplacesStrokeCss } from "./stroke-paint.js";
 
 type TabsChoiceBreadcrumbsCssOptions = {
   bodyCaseTypeStyles: string;
@@ -317,13 +317,7 @@ ${bodyTypeStyles}  align-items: center;
   z-index: 2;
 }
 
-@media (forced-colors: active) {
-  :where(.bf-theme) :where(.bf-choice-row:has(:focus-visible), .bf-segmented-control-button:focus-visible, .bf-tab-buttons-button:focus-visible) {
-    outline: 0.125rem solid Highlight;
-    outline-offset: -0.1875rem;
-  }
-
-}
+${focusReplacesStrokeCss(choiceRowSelector, ":has(:focus-visible)")}
 
 :where(.bf-theme) :where(.bf-breadcrumbs) {
   /* Contain the trail's one trailing metric compensation. */
