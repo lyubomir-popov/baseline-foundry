@@ -391,7 +391,9 @@ ${typeStyles(body, { includeCase: false })}  appearance: none;
   outline: none;
 }
 
-:where(.bf-theme) :where(.bf-field-boundary, .bf-color-control, .bf-search-box, .bf-search-and-filter-search-container):has(:focus-visible) {
+/* The group ring stands for its entry. A focused action inside the group
+   paints its own ring, so the group then silences its stroke instead. */
+:where(.bf-theme) :where(.bf-field-boundary, .bf-color-control, .bf-search-box, .bf-search-and-filter-search-container):has(:is(input, select, textarea):focus-visible) {
   --bf-overlay-focus-layer: inset 0 0 0 0.125rem var(--bf-color-focus);
 }
 
@@ -489,10 +491,12 @@ ${typeStyles(body, { includeCase: false })}  appearance: none;
 
 ${fieldStroke.painter}
 
-${focusReplacesStrokeCss(fieldBoundarySelector, ":has(:focus-visible)")}
+${focusReplacesStrokeCss(fieldBoundarySelector, ":has(:focus-visible)", "none")}
+
+${focusReplacesStrokeCss(fieldBoundarySelector, ":has(:is(input, select, textarea):focus-visible)")}
 
 @media (forced-colors: active) {
-  :where(.bf-theme) :where(.bf-field-boundary, .bf-color-control, .bf-search-box, .bf-search-and-filter-search-container):not(:has(:focus-visible)) {
+  :where(.bf-theme) :where(.bf-field-boundary, .bf-color-control, .bf-search-box, .bf-search-and-filter-search-container):not(:has(:is(input, select, textarea):focus-visible)) {
     outline: none;
   }
 
@@ -618,6 +622,11 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
 :where(.bf-theme) :where(.bf-radio-input:focus-visible + .bf-radio-label)::before {
   outline: 0.125rem solid var(--bf-color-focus);
   outline-offset: -0.125rem;
+}
+
+/* The visible square or circle carries the ring, not the hidden input. */
+:where(.bf-theme) :where(.bf-checkbox-input, .bf-radio-input, .bf-switch-input):focus-visible {
+  outline: none;
 }
 
 :where(.bf-theme) :where(.bf-switch) {
@@ -862,7 +871,8 @@ ${typeStyles(body, { includeCase: false })}  border-block: 0;
   inset-block-start: 0;
 }
 
-:where(.bf-theme) :where(input[type='range']):focus:not(:focus-visible) {
+/* The thumb is the keyboard stop's visible owner and carries the ring. */
+:where(.bf-theme) :where(input[type='range']):focus {
   outline: none;
 }
 
@@ -945,6 +955,11 @@ ${typeStyles(body, { includeCase: false })}  border-block: 0;
     box-shadow: none;
     outline: var(--bf-border-width) solid CanvasText;
     outline-offset: calc(var(--bf-border-width) * -1);
+  }
+
+  :where(.bf-theme) :where(.bf-checkbox-input:focus-visible + .bf-checkbox-label, .bf-radio-input:focus-visible + .bf-radio-label)::before {
+    outline: 0.125rem solid Highlight;
+    outline-offset: -0.125rem;
   }
 }
 
@@ -2095,9 +2110,7 @@ ${applicationAsideStroke.painter}
   cursor: ew-resize;
   display: none;
   inset-block: 0;
-  /* The aside scrolls, so it clips anything outside it: the handle and its
-     focus ring stay inside, with the visible line on the aside's edge. */
-  inset-inline-start: 0;
+  inset-inline-start: calc(var(--bf-inline-unit) * -3);
   outline: none;
   position: absolute;
   touch-action: none;
@@ -2118,11 +2131,23 @@ ${applicationAsideStroke.painter}
   border-radius: 62.4375rem;
   content: "";
   inset-block: var(--bf-panel-padding-block);
-  inset-inline-start: 0;
+  inset-inline-start: calc(50% - 0.0625rem);
   opacity: 0.95;
   position: absolute;
   transition: background-color 120ms ease, opacity 120ms ease;
   width: 0.125rem;
+}
+
+/* The aside scrolls and clips the handle's outer half, so the separator's
+   ring is a strip along the aside edge, inside the aside and its padding.
+   The hit area keeps its original reach. */
+:where(.bf-theme) :where(.bf-application-aside-resize-handle)::before {
+  content: "";
+  inline-size: 0.5rem;
+  inset-block: 0;
+  inset-inline-start: calc(var(--bf-inline-unit) * 3);
+  pointer-events: none;
+  position: absolute;
 }
 
 :where(.bf-theme) :where(.bf-application-aside-resize-handle):hover::after,
@@ -2132,6 +2157,10 @@ ${applicationAsideStroke.painter}
 }
 
 :where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible {
+  outline: none;
+}
+
+:where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible::before {
   outline: 0.125rem solid var(--bf-color-focus);
   outline-offset: -0.125rem;
 }

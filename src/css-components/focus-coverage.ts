@@ -21,15 +21,48 @@ export function focusCoverageCss(): string {
     [":where(.bf-theme) :where(.bf-navigation-drawer)", ":has(.bf-side-navigation-link:focus-visible)"]
   ];
 
-  return `/* SP-17: current and selected marks give way to the focus ring. */
-:where(.bf-theme) :where(.bf-side-navigation-link:is(.is-active, [aria-current='page'], [aria-current='true']):focus-visible)::after,
-:where(.bf-theme) :where(.bf-top-navigation-item:is(.is-selected, .is-dropdown-toggle.is-active)) > :where(.bf-top-navigation-link:focus-visible)::before,
-:where(.bf-theme) :where(.bf-top-navigation-link[aria-current='page']:focus-visible)::before,
-:where(.bf-theme) :where(.bf-in-page-navigation-link:is(.is-active, [aria-current]):focus-visible)::before,
+  return `/* SP-17: current and selected marks give way to the focus ring. Forced
+   colors keep the current bar as the only visual state cue, moved inside the
+   ring band instead. */
+@media (forced-colors: none) {
+  :where(.bf-theme) :where(.bf-side-navigation-link:is(.is-active, [aria-current='page'], [aria-current='true']):focus-visible)::after,
+  :where(.bf-theme) :where(.bf-top-navigation-item:is(.is-selected, .is-dropdown-toggle.is-active)) > :where(.bf-top-navigation-link:focus-visible)::before,
+  :where(.bf-theme) :where(.bf-top-navigation-link[aria-current='page']:focus-visible)::before,
+  :where(.bf-theme) :where(.bf-in-page-navigation-link:is(.is-active, [aria-current]):focus-visible)::before {
+    visibility: hidden;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.bf-theme) :where(.bf-side-navigation-link:is(.is-active, [aria-current='page'], [aria-current='true']):focus-visible)::after,
+  :where(.bf-theme) :where(.bf-top-navigation-item:is(.is-selected, .is-dropdown-toggle.is-active)) > :where(.bf-top-navigation-link:focus-visible)::before,
+  :where(.bf-theme) :where(.bf-top-navigation-link[aria-current='page']:focus-visible)::before,
+  :where(.bf-theme) :where(.bf-in-page-navigation-link:is(.is-active, [aria-current]):focus-visible)::before {
+    block-size: auto;
+    inset-block: 0.125rem;
+    inset-inline-start: 0.125rem;
+  }
+}
+
+@media (forced-colors: active) and (min-width: 64.75rem) {
+  :where(.bf-theme) :where(.bf-top-navigation-item:is(.is-selected, .is-dropdown-toggle.is-active)) > :where(.bf-top-navigation-link:focus-visible)::before,
+  :where(.bf-theme) :where(.bf-top-navigation-link[aria-current='page']:focus-visible)::before {
+    block-size: var(--bf-bar-thickness);
+    inline-size: auto;
+    inset-block: auto 0.125rem;
+    inset-inline: 0.125rem;
+  }
+}
+
 :where(.bf-theme) :where(.bf-accordion-group:has(> .bf-accordion-heading .bf-accordion-tab:focus-visible))::after,
 :where(.bf-theme) :where(.bf-in-page-navigation-list:has(> .bf-in-page-navigation-item > .bf-in-page-navigation-link:focus-visible))::after,
 :where(.bf-theme) :where(.bf-application-aside-resize-handle:focus-visible)::after {
   visibility: hidden;
+}
+
+/* A positioned divider spanning a focused card stops at the ring band. */
+:where(.bf-theme) :where(a.bf-linked-logo-section-card:focus-visible) :where(.bf-linked-logo-section-card-rule)::after {
+  inset-inline: 0.125rem;
 }
 
 /* The knob and the Canonical tag stay; the ring paints above them. */
@@ -62,10 +95,11 @@ export function focusCoverageCss(): string {
   outline-offset: -0.125rem;
 }
 
-/* Link-style buttons have no inline padding, so their text meets the edge:
-   an outline paints above the text where the inset slot cannot. */
+/* Link-style buttons have no inline padding, and the compact password
+   reveal lets a descender reach the band: an outline paints above the
+   content where the inset slot cannot. */
 @media (forced-colors: none) {
-  :where(.bf-theme) :where(.bf-button.is-link):focus-visible {
+  :where(.bf-theme) :where(.bf-button:is(.is-link, .bf-password-reveal)):focus-visible {
     --bf-overlay-focus-layer: 0 0 0 0 transparent;
     outline: 0.125rem solid var(--bf-color-focus);
     outline-offset: -0.125rem;

@@ -192,7 +192,9 @@ ${buttonStrokeCss}
   position: relative;
 }
 
-:where(.bf-theme) :where(.bf-button.is-icon:not(.is-nested):not(:has(.bf-button-label)):focus-visible) {
+/* The pseudo pair is taken, so the ring is the owner's outline. It must
+   outrank the shared button rule that moves focus onto the overlay slot. */
+:where(.bf-theme) :where(.bf-button.is-icon:not(.is-nested):not(:has(.bf-button-label))):focus-visible {
   outline: 0.125rem solid var(--bf-color-focus);
   outline-offset: -0.125rem;
 }
