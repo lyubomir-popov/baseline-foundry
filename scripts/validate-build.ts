@@ -1778,6 +1778,7 @@ function validateCommonCss(css: string): void {
     ":where(.bf-theme) :where(.bf-side-navigation-toggle, .bf-side-navigation-toggle.is-in-drawer) => var(--bf-radius)",
     ":where(.bf-theme) :where(.bf-side-navigation-toggle, .bf-side-navigation-toggle.is-in-drawer)::after => inherit",
     ":where(.bf-theme) :where(.bf-switch-slider) => var(--bf-control-visual-size)",
+    ":where(.bf-theme) :where(.bf-switch-slider)::after => inherit",
     ":where(.bf-theme) :where(.bf-switch-slider)::before => 50%",
     ":where(.bf-theme) :where(.bf-table-mobile-card-frame > .bf-table.is-mobile-card > tbody > tr)::after => inherit",
     ":where(.bf-theme) :where(.bf-tabs-link.is-active, .bf-tabs-link[aria-selected='true'])::after => inherit",
@@ -1785,6 +1786,7 @@ function validateCommonCss(css: string): void {
     ":where(.bf-theme) :where(.bf-token-row)::after => inherit",
     ":where(.bf-theme) :where(.bf-top-navigation)::after => inherit",
     ":where(.bf-theme) :where(.bf-top-navigation-dropdown)::after => inherit",
+    ":where(.bf-theme) :where(.bf-top-navigation-logo) :where(.bf-top-navigation-link)::after => inherit",
     ":where(.bf-theme) :where(.bf-top-navigation-search)::after => inherit",
     ":where(.bf-theme) :where(.bf-top-navigation.is-reduced) :where(.bf-top-navigation-search)::after => inherit",
     ":where(.bf-theme) :where(.bf-tooltip-message)::after => inherit",
@@ -2266,7 +2268,7 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle):hover::after,\n:where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible::after,\n:where(.bf-theme) :where(.bf-application.is-resizing-aside) :where(.bf-application-aside-resize-handle)::after", {
     "background": "var(--bf-application-resize-handle-active)"
   }, "pinned-aside resize handles reveal the thicker interaction rail only while active");
-  assert(css.includes(":where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible {\n  outline: 0.125rem solid var(--bf-application-resize-handle-focus-ring);"), "Expected the pinned-aside resize handle to expose the shared authoring focus-ring token.");
+  assert(css.includes(":where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible {\n  outline: 0.125rem solid var(--bf-color-focus);"), "Expected the pinned-aside resize handle to expose the shared authoring focus-ring token.");
   assert(css.includes("background: var(--bf-application-resize-handle-active);"), "Expected the pinned-aside resize handle active state to use its theme-owned component color.");
   assert(css.includes("cursor: ew-resize;"), "Expected generated CSS to make the resize handle advertise horizontal resizing.");
   assert(css.includes("touch-action: none;"), "Expected generated CSS to make the resize handle safe for pointer dragging.");

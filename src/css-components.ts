@@ -32,6 +32,7 @@ import { tabSectionCss } from "./css-components/tab-section.js";
 import { tabsChoiceBreadcrumbsCss } from "./css-components/tabs-choice-breadcrumbs.js";
 import { tieredListEqualHeightRowCss } from "./css-components/tiered-list-equal-height-row.js";
 import { componentContractsCss } from "./css-component-contracts.js";
+import { focusCoverageCss } from "./css-components/focus-coverage.js";
 import { foundryComponentColorVars } from "./vanilla-theme-colors.js";
 import type { ThemeSurface, ThemeTokens, TypographyToken } from "./types.js";
 
@@ -2094,7 +2095,9 @@ ${applicationAsideStroke.painter}
   cursor: ew-resize;
   display: none;
   inset-block: 0;
-  inset-inline-start: calc(var(--bf-inline-unit) * -3);
+  /* The aside scrolls, so it clips anything outside it: the handle and its
+     focus ring stay inside, with the visible line on the aside's edge. */
+  inset-inline-start: 0;
   outline: none;
   position: absolute;
   touch-action: none;
@@ -2115,7 +2118,7 @@ ${applicationAsideStroke.painter}
   border-radius: 62.4375rem;
   content: "";
   inset-block: var(--bf-panel-padding-block);
-  inset-inline-start: calc(50% - 0.0625rem);
+  inset-inline-start: 0;
   opacity: 0.95;
   position: absolute;
   transition: background-color 120ms ease, opacity 120ms ease;
@@ -2129,7 +2132,7 @@ ${applicationAsideStroke.painter}
 }
 
 :where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible {
-  outline: 0.125rem solid var(--bf-application-resize-handle-focus-ring);
+  outline: 0.125rem solid var(--bf-color-focus);
   outline-offset: -0.125rem;
 }
 
@@ -2209,5 +2212,7 @@ ${documentNavigationCss({
 })}
 
 ${tieredListEqualHeightRowCss()}
+
+${focusCoverageCss()}
 `;
 }

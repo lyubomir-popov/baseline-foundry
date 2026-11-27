@@ -19,8 +19,11 @@ export const FOCUS_RING_WIDTH = "0.125rem";
  * positioned children; `paintOn: "owner"` is for owners whose ::after is not
  * an inset-0 overlay. `focusState` is `:focus-visible` for self-focused
  * owners and `:has(:focus-visible)` for owners that show a descendant's focus.
+ * `paintOn: "none"` only silences a container's stroke while a descendant
+ * whose own ring meets that stroke is focused (FR-063h: the descendant focus
+ * cue stays clear of the overlay).
  */
-export function focusReplacesStrokeCss(ownerSelector: string, focusState = ":focus-visible", paintOn: "after" | "owner" = "after"): string {
+export function focusReplacesStrokeCss(ownerSelector: string, focusState = ":focus-visible", paintOn: "after" | "owner" | "none" = "after"): string {
   const focused = `:is(${ownerSelector}):is(${focusState})`;
   const ring = `outline: ${FOCUS_RING_WIDTH} solid Highlight;
     outline-offset: calc(${FOCUS_RING_WIDTH} * -1);`;
@@ -29,11 +32,11 @@ export function focusReplacesStrokeCss(ownerSelector: string, focusState = ":foc
   --bf-overlay-selection-layer: 0 0 0 0 transparent;
 }
 
-@media (forced-colors: active) {
+@media (forced-colors: active) {${paintOn === "none" ? "" : `
   ${focused} {
     ${paintOn === "owner" ? ring : "outline: none;"}
   }
-
+`}
   ${focused}::after {
     border-width: 0;
     ${paintOn === "after" ? ring : "outline: none;"}
