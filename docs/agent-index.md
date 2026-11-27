@@ -7,7 +7,7 @@ does not own product invariants, live state, cross-spec order, or spec status.
 
 | Concern | Owner |
 |---|---|
-| Theme config and tier values | `config/foundation-theme.json`, `config/tiers/*.json` |
+| Theme config and tier values | `config/tiers/*.json` (Editorial is the default) |
 | Token and manifest construction | `src/build.ts`, `src/types.ts`, `src/presets.ts` |
 | Typography/layout CSS | `src/css.ts`, `src/css-grid.ts`, `src/css-app-tier.ts` |
 | Component assembly | `src/css-components.ts`, `src/css-components/*.ts` |
