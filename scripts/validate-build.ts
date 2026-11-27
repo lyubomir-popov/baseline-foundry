@@ -2268,7 +2268,18 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle):hover::after,\n:where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible::after,\n:where(.bf-theme) :where(.bf-application.is-resizing-aside) :where(.bf-application-aside-resize-handle)::after", {
     "background": "var(--bf-application-resize-handle-active)"
   }, "pinned-aside resize handles reveal the thicker interaction rail only while active");
-  assert(css.includes(":where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible {\n  outline: 0.125rem solid var(--bf-color-focus);"), "Expected the pinned-aside resize handle to expose the shared authoring focus-ring token.");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle)", {
+    "inset-inline-start": "calc(var(--bf-inline-unit) * -3)"
+  }, "pinned-aside resize handles keep their hit area straddling the aside edge");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle)::before", {
+    "inline-size": "0.5rem",
+    "inset-inline-start": "calc(var(--bf-inline-unit) * 3)",
+    "pointer-events": "none"
+  }, "pinned-aside resize handles paint their ring as a strip inside the clipping aside");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible::before", {
+    "outline": "0.125rem solid var(--bf-color-focus)",
+    "outline-offset": "-0.125rem"
+  }, "pinned-aside resize handles expose the shared authoring focus-ring token");
   assert(css.includes("background: var(--bf-application-resize-handle-active);"), "Expected the pinned-aside resize handle active state to use its theme-owned component color.");
   assert(css.includes("cursor: ew-resize;"), "Expected generated CSS to make the resize handle advertise horizontal resizing.");
   assert(css.includes("touch-action: none;"), "Expected generated CSS to make the resize handle safe for pointer dragging.");

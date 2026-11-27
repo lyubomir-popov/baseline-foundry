@@ -172,6 +172,11 @@ ${bodyTypeStyles}  align-items: center;
   margin: 0;
 }
 
+/* The row is the keyboard stop's visible owner and carries the one ring. */
+:where(.bf-theme) :where(.bf-choice-row input[type='radio']):focus-visible {
+  outline: none;
+}
+
 :where(.bf-theme) :where(.bf-choice-row-name) {
 ${bodyTypeStyles}  display: block;
   margin: 0;

@@ -168,8 +168,7 @@ const FOUNDRY_COMPONENT_COLOR_SOURCES = {
 } as const satisfies Record<CssVarName, CssVarName>;
 
 const FOUNDRY_COMPONENT_FIXED_COLORS = {
-  "--bf-application-resize-handle-active": "rgba(246, 183, 60, 0.95)",
-  "--bf-application-resize-handle-focus-ring": "rgba(246, 183, 60, 0.55)"
+  "--bf-application-resize-handle-active": "rgba(246, 183, 60, 0.95)"
 } as const satisfies CssVarMap;
 
 function cssVarBlock(vars: CssVarMap): string {

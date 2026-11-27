@@ -92,7 +92,8 @@
     "build:app": "tsx examples/app-tier/build.ts",
     "demo:app": "npm run build:app && vite --host 127.0.0.1 --port 4175 --strictPort --open /examples/app-tier/",
     "build:app-tier": "tsx examples/app-tier/build.ts",
-    "demo:app-tier": "npm run demo:app"
+    "demo:app-tier": "npm run demo:app",
+    "qa:focus": "npm run build && tsx scripts/verify-focus-coverage.ts"
   },
   "keywords": [
     "baseline-grid",
