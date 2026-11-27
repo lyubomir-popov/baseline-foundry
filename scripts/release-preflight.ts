@@ -175,7 +175,7 @@ async function validatePackageContents(): Promise<void> {
   const required = [
     "LICENSE",
     "README.md",
-    "config/foundation-theme.json",
+    "config/tiers/editorial.json",
     "dist/index.js",
     "dist/index.d.ts",
     "dist/styles.css",
