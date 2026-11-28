@@ -277,7 +277,10 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-muted);
   column-gap: 0;
 }
 
-:where(.bf-theme) :where(.bf-field.is-checkbox) :where(.bf-control) {
+/* SP-6 (owner, 2026-11-28): stacked plain options are root-size text rows
+   that abut. Each row's SP-16 text seat separates them, so consecutive
+   options step one control seat apart. */
+:where(.bf-theme) :where(.bf-field.is-checkbox, .bf-field.is-radio) :where(.bf-control) {
   gap: 0;
 }
 

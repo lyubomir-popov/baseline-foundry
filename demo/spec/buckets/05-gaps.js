@@ -16,6 +16,7 @@ const fieldReference = id => `<div class="bf-field bucket-stack-content" data-ga
   <div class="bf-control"><span class="bf-field-boundary"><input class="bf-input" id="${id}" type="text" value="Atlas" aria-label="Project name" /></span></div>
   <p class="bf-form-help">${longHelp}</p>
 </div>`;
+const plainOptions = kind => `<div class="bf-field is-${kind} bucket-stack-content"><span class="bf-form-label">Visibility</span><div class="bf-control" data-gap-owner="self" data-guide-owner="self" data-plain-options="${kind}">${["Private", "Team members and invited guests from partner organisations", "Public"].map((name, index) => `<div class="bf-${kind}"><input class="bf-${kind}-input" id="gap-${kind}-${index}" name="gap-${kind}" type="${kind}"${index ? "" : " checked"} /><label class="bf-${kind}-label" for="gap-${kind}-${index}"${index ? "" : " data-target"}>${name}</label></div>`).join("")}</div></div>`;
 const footerButtons = '<button class="bf-button is-base" type="button" data-target>Cancel</button><button class="bf-button" type="button">Save</button>';
 
 const rows = [
@@ -29,6 +30,10 @@ const rows = [
     ["Modal footer · selected inline role", `<div class="bf-modal-footer" data-gap-owner="self" data-guide-owner="self">${footerButtons}</div>`, ".bf-modal-footer", ".bf-modal-footer"],
     ["Range · label, slider and number", '<div class="bf-field is-range" data-gap-owner="self" data-guide-owner="self"><label class="bf-form-label" for="gap-range" data-target>Grid density</label><div class="bf-control"><div class="bf-slider"><input id="gap-range" type="range" min="0" max="100" value="64" /><span class="bf-field-boundary"><input class="bf-slider-input" type="number" min="0" max="100" value="64" aria-label="Grid density value" /></span></div></div></div>', ".bf-field.is-range", ".bf-field.is-range"],
     ["Choices · wrapped option columns", '<div class="bf-inline-options"><div class="bf-inline-options-heading">Background Operator</div><div class="bf-inline-options-options" data-gap-owner="self" data-guide-owner="self"><label class="bf-inline-options-option" data-target><input type="radio" name="gap-choice" checked /><span>Halo</span></label><label class="bf-inline-options-option"><input type="radio" name="gap-choice" /><span>Rays</span></label><label class="bf-inline-options-option"><input type="radio" name="gap-choice" /><span>Field</span></label></div></div>', ".bf-inline-options-options", ".bf-inline-options-options"]
+  ]],
+  ["Plain option stacks · rows abut, one control seat apart", [
+    ["Radio · gap 0; a two-line label adds one body line", plainOptions("radio"), "[data-plain-options]", "[data-plain-options]"],
+    ["Checkbox · gap 0; a two-line label adds one body line", plainOptions("checkbox"), "[data-plain-options]", "[data-plain-options]"]
   ]],
   ["Group spacing", [
     ["Paragraph · reference", '<p class="bf-body" data-gap-owner="self" data-guide-owner="self" data-target>Workspace summary sits here before its related settings.</p>', "[data-gap-owner]", "[data-guide-owner]"],
