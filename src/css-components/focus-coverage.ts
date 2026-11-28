@@ -70,6 +70,13 @@ export function focusCoverageCss(): string {
   z-index: 1;
 }
 
+/* FR-063h: the collapsed filter section's bottom stroke (its ::after) starts
+   a sub-pixel below the last chip row and lands on the ring's outer device
+   row. A focused chip paints above it. */
+:where(.bf-theme) :where(.bf-filter-panel-section-chips > .bf-chip):focus-visible {
+  z-index: 1;
+}
+
 /* A trailing status Chip is positioned, so it paints over the row's own
    outline. The ring is an overlay that paints above the row's content. */
 :where(.bf-theme) :where(.bf-side-navigation-link:focus-visible) {
