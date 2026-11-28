@@ -9,7 +9,7 @@
  *   npm run qa:focus -- --pages=a,b --tiers=os --modes=forced --zooms=1.5
  *
  * Every occurrence is measured: a repeated component can sit in different
- * surroundings. Unmeasured or known-open states must match an exact specimen
+ * surroundings. Unmeasured, known-open or accepted states must match an exact specimen
  * below, with its configurations, verified condition and count.
  */
 import fs from "node:fs/promises";
@@ -71,7 +71,7 @@ const proofPages = componentPages.filter(page => page.verification !== "screensh
  * configuration and tier has. Any other skip, a different count, a failed
  * condition or a different failure fails the proof. */
 interface Specimen {
-  kind: "skip" | "known-open";
+  kind: "skip" | "known-open" | "accepted";
   page: string;
   status: string;
   signature: string;
@@ -95,8 +95,8 @@ const specimens: Specimen[] = [
   { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,,", zooms: [1.5], count: 6, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
   { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-accordion-button|bf-side-navigation-item|,,,true", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
   { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,page,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "known-open", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 2, condition: "ring-shade-apex", note: "no paint covers the apex: with every other paint removed, Chromium still composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black); owner decision pending" },
-  { kind: "known-open", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-information.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 1, condition: "ring-shade-apex", note: "no paint covers the apex: with every other paint removed, Chromium still composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black); owner decision pending" }
+  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 2, condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" },
+  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-information.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 1, condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" }
 ];
 const specimenApplies = (entry: Specimen, zoom: number, mode: string, tier: string) =>
   (!entry.tiers || entry.tiers.includes(tier)) && (!entry.modes || entry.modes.includes(mode)) && (!entry.zooms || entry.zooms.includes(zoom));
@@ -610,7 +610,7 @@ function applySpecimens(configs: ConfigResult[], pages: string[], tiers: string[
         result.reason = `${result.reason}; specimen condition ${entry.condition} does not hold`;
         continue;
       }
-      result.status = entry.kind === "skip" ? "skipped" : "known-open";
+      result.status = entry.kind === "skip" ? "skipped" : entry.kind;
       result.specimen = specimens.indexOf(entry);
       result.reason = `${result.reason} (${entry.note})`;
     }
@@ -638,6 +638,7 @@ function summarise(configs: ConfigResult[]) {
     skipped: results.filter(result => result.status === "skipped").length,
     failed: results.filter(result => result.status === "failed").length,
     knownOpen: results.filter(result => result.status === "known-open").length,
+    accepted: results.filter(result => result.status === "accepted").length,
     errors: errors.length
   }));
 }
@@ -710,12 +711,13 @@ async function main() {
       const skips = configs.flatMap(({ zoom, mode, results }) => results.filter(result => result.status === "skipped").map(result => ({ zoom, mode, page: result.page, tier: result.tier, signature: result.signature, reason: result.reason })));
       const errors = configs.flatMap(({ zoom, mode, errors: list }) => list.map(message => ({ zoom, mode, message })));
       const noStops = [...new Set(configs.flatMap(config => config.noStops))].sort();
+      const accepted = configs.flatMap(({ results }) => results.filter(result => result.status === "accepted"));
       const open = configs.flatMap(({ zoom, mode, results }) => results.filter(result => result.status === "known-open").map(result => ({ zoom, mode, page: result.page, tier: result.tier, signature: result.signature, reason: result.reason })));
       await fs.writeFile(path.join(outDir, "report.json"), `${JSON.stringify({ pages: pages.map(page => page.name), excluded: Object.fromEntries(excludedPages), summary, configs }, null, 2)}\n`);
       await fs.writeFile(path.join(outDir, "failures.json"), `${JSON.stringify({ failures, errors, specimenProblems, skips, knownOpen: open, noStops }, null, 2)}\n`);
       console.table(summary);
       const stops = summary.reduce((total, config) => total + config.stops, 0);
-      console.log(`Focus coverage: ${pages.length} pages, ${stops} keyboard stops, ${failures.length} failures, ${skips.length} allowed skips, ${open.length} known-open, ${errors.length} page errors.`);
+      console.log(`Focus coverage: ${pages.length} pages, ${stops} keyboard stops, ${failures.length} failures, ${skips.length} allowed skips, ${accepted.length} owner-accepted, ${open.length} known-open, ${errors.length} page errors.`);
       for (const entry of open) console.log(`  known-open ${entry.zoom}x ${entry.mode} ${entry.tier} ${entry.page}: ${entry.reason}`);
       console.log(`Pages without keyboard stops: ${noStops.join(", ") || "none"}.`);
       for (const failure of failures.slice(0, 40)) console.log(`  ${failure.zoom}x ${failure.mode} ${failure.tier} ${failure.page} ${failure.signature}: ${failure.reason}`);
