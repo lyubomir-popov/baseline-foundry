@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>23 · Surface insets and box gaps · Baseline Foundry</title>
+    <link rel="stylesheet" href="../../demo-fonts.css" />
+    <link rel="stylesheet" href="../../../dist/styles.css" />
+    <link rel="stylesheet" href="./23-surface-insets-box-gaps.css" />
+    <style>
+      body { margin: 0; }
+      .b23-page { padding: 1rem; }
+      .b23-intro { max-inline-size: 72ch; }
+      .b23-section { padding-block: 1.5rem; }
+      .b23-tier { padding-block: .5rem; }
+      .b23-tier-name { display: block; margin-block-end: .25rem; font: 700 .75rem/1.25 ui-monospace, monospace; }
+      .b23-track { position: relative; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 2rem; overflow-x: auto; padding: .5rem; background: var(--bf-color-background-alt); }
+      .b23-sample { flex: 0 0 auto; inline-size: max-content; min-inline-size: 0; }
+      .b23-caption { display: block; max-inline-size: 18rem; margin-block-start: .5rem; font: 400 .75rem/1.25 system-ui, sans-serif; }
+      .b23-caption.is-proposed { font-weight: 700; }
+      .b23-probe { position: relative; display: flow-root; inline-size: max-content; }
+      .b23-reference { inline-size: 14rem; }
+      .b23-card { inline-size: 18rem; }
+      .b23-stack { inline-size: 18rem; }
+      .b23-modal { inline-size: 26rem; }
+      .b23-panel { inline-size: 20rem; }
+      .b23-frame { display: block; border: 0; background: var(--bf-color-background-default); }
+      .b23-flag { color: #b35c00; }
+      .bucket-measured-text { display: inline; }
+      .bucket-baseline-marker { display: inline-block; inline-size: 0; block-size: 0; padding: 0; margin: 0; border: 0; vertical-align: baseline; }
+      .bucket-external-rig { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: inline-block; visibility: hidden; pointer-events: none; white-space: nowrap; }
+      .bucket-guide-layer { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: 100; pointer-events: none; }
+      .bucket-guide-mark { position: absolute; pointer-events: none; }
+      .bucket-guide-mark.is-top, .bucket-guide-mark.is-end { background: #d32229; }
+      .bucket-guide-mark.is-baseline { background: #116bb8; }
+      .bucket-guide-mark.is-tick { transform: translateY(-.25rem); block-size: .5rem !important; inline-size: .0625rem !important; }
+      .b23-band { position: absolute; pointer-events: none; opacity: .28; }
+      .b23-band.is-group { background: #0e8420; }
+      .b23-band.is-gutter { background: #b35c00; }
+      .b23-band.is-other { background: #6b6b6b; }
+      .b23-band.is-inset { background: #d32229; opacity: .16; }
+      .b23-sample pre { display: none; }
+      .b23-key { font: .8rem/1.4 ui-monospace, monospace; }
+      .b23-key b { color: #c33; } .b23-key i { color: #2379cb; font-style: normal; }
+      .b23-key .is-group { color: #0e8420; } .b23-key .is-gutter { color: #b35c00; } .b23-key .is-other { color: #6b6b6b; }
+    </style>
+  </head>
+  <body>
+    <main class="bf-theme bf-tier-editorial b23-page" id="b23-page">
+      <header class="bf-stack is-dense b23-intro">
+        <h1>23 · Surface insets and box gaps</h1>
+        <p>Each row is one tier. It starts with a paragraph and a Button for reference, then the current BF rendering, then the proposed one. Proposed specimens only: BF defaults are unchanged.</p>
+        <p class="b23-key"><b>Red</b> = border-box start and occupied end · <i>Blue</i> = real text baseline · bands: <span class="is-group">green</span> one root line (group gap), <span class="is-gutter">orange</span> grid gutter, <span class="is-other">grey</span> another current gap, <b>pale red</b> overlay block inset. Scroll each row sideways.</p>
+      </header>
+      <div id="b23-sections"></div>
+    </main>
+    <script type="module" src="./23-surface-insets-box-gaps.js"></script>
+  </body>
+</html>

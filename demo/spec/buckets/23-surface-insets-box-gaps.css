@@ -1,0 +1,35 @@
+/* Proposed values only. Current specimens never sit inside .b23-proposed, so
+   they keep BF's shipped defaults; this file is the whole proposal. */
+
+/* Boxes stacked on top of each other are one root line height apart; boxes
+   side by side in grid columns are one grid gutter apart. */
+.b23-proposed .bf-option-grid {
+  column-gap: var(--bf-grid-gap-inline);
+  row-gap: var(--bf-section-space-shallow);
+}
+
+/* Major overlays: 1.5rem on Sites, 1rem on Docs and Apps. OS has no owner value
+   yet and shows the App value. */
+.b23-proposed {
+  --b23-overlay-block-inset: 1rem;
+}
+
+.bf-tier-editorial .b23-proposed {
+  --b23-overlay-block-inset: 1.5rem;
+}
+
+/* Later and equally specific, so the nearest tier wins inside a Site page. */
+:is(.bf-tier-documentation, .bf-tier-app, .bf-tier-os) .b23-proposed {
+  --b23-overlay-block-inset: 1rem;
+}
+
+/* The header and footer carry dividers, so each part is its own surface and
+   pads its own block edges; the frame adds no block padding or gap. */
+.b23-proposed :is(.bf-modal-dialog, .bf-panel) {
+  gap: 0;
+  padding-block: 0;
+}
+
+.b23-proposed :is(.bf-modal-header, .bf-modal-body, .bf-modal-footer, .bf-panel-header, .bf-panel-content, .bf-panel-footer) {
+  padding-block: var(--b23-overlay-block-inset);
+}
