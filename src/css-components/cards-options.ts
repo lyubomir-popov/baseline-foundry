@@ -197,16 +197,18 @@ ${optionStroke.owner}
   transform: translateY(-0.0625rem);
 }
 
-:where(.bf-theme) :where(.bf-option-card.is-active),
 :where(.bf-theme) :where(button.bf-option-card:disabled) {
   background: color-mix(in srgb, var(--bf-color-background-active) 82%, var(--bf-color-focus) 18%);
   --bf-stroke-color: var(--bf-color-focus);
   color: var(--bf-color-text-default);
 }
 
+/* Vanilla has no selectable card. Selected keeps BF's tinted active fill,
+   because the card's resting fill already equals Vanilla's active grey in
+   light mode, and keeps the resting boundary. */
 :where(.bf-theme) :where(.bf-option-card.is-active) {
-  --bf-overlay-selection-block-start-width: var(--bf-bar-thickness);
-  --bf-overlay-selection-layer: inset 0 var(--bf-bar-thickness) 0 var(--bf-color-focus);
+  background: color-mix(in srgb, var(--bf-color-background-active) 82%, var(--bf-color-focus) 18%);
+  color: var(--bf-color-text-default);
 }
 
 :where(.bf-theme) :where(button.bf-option-card:focus-visible) {

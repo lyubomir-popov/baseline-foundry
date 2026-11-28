@@ -197,9 +197,6 @@ ${bodyTypeStyles}  color: var(--bf-color-text-muted);
 
 :where(.bf-theme) :where(.bf-choice-row.is-active),
 :where(.bf-theme) :where(.bf-choice-row:has(input[type='radio']:checked)) {
-  --bf-overlay-selection-block-end-width: var(--bf-bar-thickness);
-  --bf-overlay-selection-layer: inset 0 calc(var(--bf-bar-thickness) * -1) 0 var(--bf-color-focus);
-  --bf-stroke-color: var(--bf-color-focus);
   background: var(--bf-color-background-active);
 }
 
@@ -311,8 +308,6 @@ ${bodyTypeStyles}  align-items: center;
 }
 
 :where(.bf-theme) :where(.bf-segmented-control-button.is-active, .bf-tab-buttons-button.is-active, .bf-segmented-control-button[aria-pressed='true'], .bf-tab-buttons-button[aria-pressed='true'], .bf-segmented-control-button[aria-selected='true'], .bf-tab-buttons-button[aria-selected='true']) {
-  --bf-overlay-selection-block-end-width: var(--bf-bar-thickness);
-  --bf-overlay-selection-layer: inset 0 calc(var(--bf-bar-thickness) * -1) 0 var(--bf-color-text-default);
   background-color: var(--bf-color-background-active);
   color: var(--bf-color-text-default);
   z-index: 1;

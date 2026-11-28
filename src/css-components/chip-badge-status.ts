@@ -171,8 +171,6 @@ ${bodyTypeStyles}  align-items: baseline;
 }
 
 :where(.bf-theme) :where(.bf-chip, .bf-chip.is-positive, .bf-chip.is-caution, .bf-chip.is-negative, .bf-chip.is-information):is(:active, [aria-pressed='true'], .is-selected) {
-  --bf-overlay-selection-block-end-width: var(--bf-bar-thickness);
-  --bf-overlay-selection-layer: inset 0 calc(var(--bf-bar-thickness) * -1) 0 var(--bf-ui-chip-border-active);
   --bf-stroke-color: var(--bf-ui-chip-border-active);
   background-color: var(--bf-ui-chip-background-active);
 }
