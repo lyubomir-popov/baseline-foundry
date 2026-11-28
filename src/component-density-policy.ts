@@ -21,8 +21,19 @@ const tableCellTextareaSubscribers = [
 // F1: native cells, ARIA cells and .bf-table cells share one cell layout.
 export const tableCellHosts = ["td", "th", "[role='cell']", "[role='gridcell']", "[role='rowheader']", "[role='columnheader']"] as const;
 
-// Context selection is separate from the existing, geometry-bearing enrollment.
-// No control consumes this channel until its own construction is adopted.
+export const compoundSearchSeat = {
+  owner: ".bf-search-box",
+  entry: ".bf-search-box-input.bf-input"
+} as const;
+
+export function seatedEntryCss(inset: string): string {
+  return `block-size: auto;
+line-height: var(--bf-body-line-height);
+margin-block: 0;
+padding-block: var(${inset});`;
+}
+
+// Context selection is separate from legacy table enrollment.
 export const cellProviderContextPolicy = {
   currentMember: "--_bf-cell-control-block-current",
   defaultMember: "--bf-control-block-inset-comfortable",
@@ -103,7 +114,12 @@ export function tableCellDensityPolicySelectors(policy: TableCellDensityPolicy =
   // cannot enroll an outer field boundary merely by containing its own input.
   const entryLeaves = [singleLineEntries, textareas].join(", ");
   const fieldBoundaries = boundedProviderSubscriberSelector(`.bf-field-boundary:has(:where(${entryLeaves}))`, policy);
-  const members = [chips, boxedButtons, singleLineEntries, textareas].filter(Boolean).join(", ");
+  // Search uses the existing host seat and binds its own entry separately.
+  const searchEntry = boundedProviderSubscriberSelector(
+    `:where(${compoundSearchSeat.owner}:not(.bf-theme)) > :where(${compoundSearchSeat.entry})`,
+    policy
+  );
+  const members = [chips, boxedButtons, singleLineEntries, textareas, searchEntry].filter(Boolean).join(", ");
 
   return {
     boxedButtons,

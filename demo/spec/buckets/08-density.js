@@ -3,11 +3,37 @@ import { installBaselineMarker, renderGuides } from "./bucket-guides.js";
 
 const bodyCopy = "Active";
 const stylesheet = document.querySelector("#spec-tier-stylesheet");
+const searchTrack = document.querySelector("#density-search-track");
 const tableTrack = document.querySelector("#density-track");
 const osTrack = document.querySelector("#density-os-track");
 const indicatorTrack = document.querySelector("#density-indicator-track");
 const deferredTrack = document.querySelector("#density-deferred-track");
 const markedTargets = new WeakSet();
+
+const searchForm = searchTrack.querySelector(".bf-search-box");
+searchForm.addEventListener("submit", event => event.preventDefault());
+const searchPeers = [...searchTrack.querySelectorAll("td")].map(sample => {
+  const target = sample.querySelector("input, .density-search-text");
+  installBaselineMarker(target);
+  return { sample, target, owner: sample, metrics: "" };
+});
+
+function measureSearchRow() {
+  const search = searchPeers.at(-1);
+  const cell = search.sample.getBoundingClientRect();
+  const paint = searchForm.getBoundingClientRect();
+  const entry = search.target.getBoundingClientRect();
+  const style = getComputedStyle(search.target);
+  const [reset, submit] = [...searchForm.querySelectorAll("button")].map(button => button.getBoundingClientRect().height);
+  search.metrics = [
+    `loaded bundle ${bundleVersion()}${bundleVersion() === "before" ? " (historical comparison)" : ""}`,
+    `entry padding start/end ${style.paddingBlockStart}/${style.paddingBlockEnd}`,
+    `entry/reset/search height ${px(entry.height)}/${px(reset)}/${px(submit)}`,
+    `cell occupied height ${px(cell.height)}`,
+    `paint clearance start/end ${px(paint.top - cell.top)}/${px(cell.bottom - paint.bottom)}`
+  ].join("\n");
+  renderGuides(searchTrack, searchPeers, 0, undefined, { baselineReference: 1 });
+}
 
 const cellTracks = [...document.querySelectorAll(".density-cell-track")].map(track => ({
   track,
@@ -384,6 +410,7 @@ function measure() {
     ? "OS generated table controls"
     : "Supported table seats and standalone defaults";
   document.querySelector("#density-before-note").hidden = bundleVersion() !== "before";
+  measureSearchRow();
   measureCellTracks();
   measureTrack(tableTrack, tableSamples);
   measureTrack(osTrack, osSamples);

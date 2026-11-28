@@ -72,8 +72,12 @@ function measureExternalBaseline(sample, target, box) {
   return match ? box.top + rig.querySelector(".bucket-baseline-marker").getBoundingClientRect().top - cloneBox.top : null;
 }
 
-export function renderGuides(track, peers, reference, groups) {
+export function renderGuides(track, peers, reference, groups, { baselineReference = reference } = {}) {
   const trackBox = track.getBoundingClientRect();
+  const rtl = getComputedStyle(track).direction === "rtl";
+  const inlineStart = box => rtl
+    ? trackBox.right - box.right - track.scrollLeft
+    : box.left - trackBox.left + track.scrollLeft;
   const layer = track.querySelector(".bucket-guide-layer");
   layer.replaceChildren();
   const observations = peers.map(({ sample, target, owner, metrics, firstLineOnly = false }) => {
@@ -90,7 +94,7 @@ export function renderGuides(track, peers, reference, groups) {
     }
     const end = ownerBox.bottom + (parseFloat(getComputedStyle(owner).marginBlockEnd) || 0) - trackBox.top;
     const top = box.top - trackBox.top;
-    const x = box.left - trackBox.left + track.scrollLeft;
+    const x = inlineStart(box);
     const reading = { top, baseline, end, x };
     sample.dataset.guideTop = format(top);
     sample.dataset.guideBaseline = baseline === null ? firstLineOnly ? "unavailable (native first line requires painted-text check)" : "unavailable (icon only or unmatched native rig)" : format(baseline);
@@ -122,8 +126,8 @@ export function renderGuides(track, peers, reference, groups) {
     for (const group of groups) {
       const startBox = peers[group.start].sample.getBoundingClientRect();
       const endBox = peers[group.end].sample.getBoundingClientRect();
-      const x = startBox.left - trackBox.left + track.scrollLeft;
-      const length = endBox.right - startBox.left;
+      const x = inlineStart(startBox);
+      const length = rtl ? startBox.right - endBox.left : endBox.right - startBox.left;
       const reading = observations[group.reference];
       addMark("top", x, reading.top, true, length, group.name);
       addMark("baseline", x, reading.baseline, true, length, group.name);
@@ -131,7 +135,7 @@ export function renderGuides(track, peers, reference, groups) {
     }
   } else {
     addMark("top", 0, referenceReading.top, true);
-    addMark("baseline", 0, referenceReading.baseline, true);
+    addMark("baseline", 0, observations[baselineReference].baseline, true);
     addMark("end", 0, referenceReading.end, true);
   }
   for (const { top, baseline, end, x } of observations) {

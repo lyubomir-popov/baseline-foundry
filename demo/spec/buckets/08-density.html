@@ -48,6 +48,12 @@
       .density-aria-table { display: table; }
       .density-aria-row { display: table-row; }
       .density-aria-row > [role='cell'] { display: table-cell; }
+      .density-search-track { inline-size: max-content; max-inline-size: 100%; }
+      .density-search-track table { inline-size: 32rem; min-inline-size: 32rem; }
+      .density-search-track .bucket-probe { inline-size: auto; }
+      .density-search-track .density-search-reference { inline-size: 9rem; }
+      .density-search-text { white-space: nowrap; }
+      .density-search-track .bf-search-box { min-inline-size: 13rem; }
 
       /* Review-only OS candidate. It is active on After bundle comparisons
          and uses the existing OS 0 inset; it is not a published selector. */
@@ -72,7 +78,7 @@
     <main class="bf-page is-fill density-page">
       <header class="bf-stack is-dense density-intro">
         <h1>08 · Density</h1>
-        <p>In the After bundle, every table cell, BF-styled, native or ARIA, applies dense control padding to the repaired primitive boxed Buttons, Chips, text inputs, Select and Textarea in all four tiers. OS uses its existing zero control inset. Standalone controls keep their defaults. Compound Search/Color control layouts and segmented/pagination actions remain coverage gaps. Static Chips in SideNavigation trailing status slots select the generated dense member automatically. Tabs support static Badge indicators; Chips are not valid tab children.</p>
+        <p>In the After bundle, every table cell, BF-styled, native or ARIA, applies dense control padding to boxed Buttons, Chips, text inputs, Select, Textarea and compound Search in all four tiers. Compound Color controls, Segmented controls and Pagination remain open. OS uses its existing zero control inset. Standalone controls keep their defaults. Static Chips in SideNavigation trailing status slots select the generated dense member automatically. Tabs support static Badge indicators; Chips are not valid tab children.</p>
         <p class="density-note">Compared single-line table members use the same text, Active. Standalone diagnostics retain their own values and default spacing. Red lines mark reference row bounds. Blue marks the reference text baseline for table cells, multiline first lines and standalone defaults. Textarea preserves its native viewport; compare its first line, not its exported bottom CSS baseline. The OS track keeps generated controls beside the earlier After-only override so every displayed result stays visible. Both now use the existing OS inset; source controls must align independently of that override. Exported native CSS baselines are recorded separately from painted text.</p>
         <p id="density-before-note" class="density-note" hidden>Before loads the pinned historical Spec 028 bundle for comparison. The results stated on this page describe the After bundle; under Before, the guides and readings show the historical measurements, which those statements do not claim.</p>
       </header>
@@ -94,6 +100,39 @@
         <h2 id="density-navigation-heading" class="bf-h6">Static Tab badges and SideNavigation Chips</h2>
         <p class="density-note">The Status / 3 tab uses a static Badge inside the tab's single action. Ordinary and equal Tabs compare plain, one-digit and long-count Badge indicators without changing tab height. Linked and inert SideNavigation rows retain their plain, Chip and Badge-in-Chip comparisons and automatic dense Chip binding through neutral wrappers. Selected and focus paint remains layout-neutral. BF has no SideTab API; interactive nested controls remain outside this static anatomy proof.</p>
         <div id="density-deferred-track" class="density-track"></div>
+      </section>
+      <section class="density-row">
+        <h2 id="density-search-heading" class="bf-h6">Compound Search and its table peers</h2>
+        <p class="density-note">The blue line follows the plain-text baseline. Short input marks show exported CSS baselines. In the After bundle, the bucket 08 painted-text proof confirms that all three text lines align. Before is the historical comparison, which predates compound Search's cell fit; its lines are shown as measured, not as claimed.</p>
+        <div id="density-search-track" class="density-track density-search-track">
+          <div class="bucket-guide-layer" aria-hidden="true"></div>
+          <table class="bf-table" aria-labelledby="density-search-heading">
+            <tbody>
+              <tr>
+                <td class="bucket-sample">
+                  <div class="bucket-probe density-search-reference">
+                    <span class="bf-field-boundary"><input class="bf-input" type="text" value="Active" aria-label="Reference entry" /></span>
+                  </div>
+                  <pre hidden></pre>
+                </td>
+                <td class="bucket-sample">
+                  <span class="density-search-text">Active</span>
+                  <pre hidden></pre>
+                </td>
+                <td class="bucket-sample">
+                  <div class="bucket-probe">
+                    <form class="bf-search-box" role="search">
+                      <input class="bf-search-box-input bf-input" type="search" value="Active" aria-label="Search the row" />
+                      <button class="bf-search-box-reset" type="reset">Reset</button>
+                      <button class="bf-search-box-button" type="submit">Search</button>
+                    </form>
+                  </div>
+                  <pre hidden></pre>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       <section class="density-row">
         <h2 id="density-cell-layout-heading" class="bf-h6">Shared cell layout: BF-styled, native and ARIA cells</h2>

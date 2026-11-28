@@ -1,3 +1,4 @@
+import { cellProviderContextPolicy, compoundSearchSeat, seatedEntryCss } from "../component-density-policy.js";
 import { allSidedStrokeOverlayCss, blockEndStrokeOverlayCss, inlineStartStrokeOverlayCss } from "./stroke-paint.js";
 
 type SearchBoxAndFilterCssOptions = {
@@ -16,6 +17,8 @@ export function searchBoxAndFilterCss(options: SearchBoxAndFilterCssOptions): st
   const panelStroke = allSidedStrokeOverlayCss(panelSelector, { anchor: "existing" });
   const sectionStroke = blockEndStrokeOverlayCss(":where(.bf-theme) :where(.bf-filter-panel-section:not(:last-child))", { anchor: "relative", color: "var(--bf-color-border-low-contrast)" });
   const searchActionStroke = inlineStartStrokeOverlayCss(":where(.bf-theme) :where(.bf-search-box-button)", { anchor: "existing" });
+  const cell = `:is(${cellProviderContextPolicy.providers.join(", ")})`;
+  const cellSearch = `:where(:scope${cell}, :scope ${cell}) :where(${compoundSearchSeat.owner})`;
 
   return `${panelStroke.owner}
 ${sectionStroke.owner}
@@ -35,6 +38,18 @@ ${searchActionStroke.owner}
 :where(.bf-theme) :where(.bf-search-box-input) {
   margin-bottom: 0;
   padding-inline-end: calc(var(--bf-search-box-trailing-inline-size) + var(--bf-component-inline-inset-field));
+}
+
+/* The cell supplies the baseline seat. The compound owns the field paint
+   and removes its standalone end compensation while the actions fill it. */
+@scope (:where(.bf-theme)) to (:where(.bf-theme)) {
+  ${cellSearch} {
+    margin-block-end: 0;
+  }
+
+  ${cellSearch} > :where(${compoundSearchSeat.entry}) {
+${seatedEntryCss(cellProviderContextPolicy.currentMember).split("\n").map(declaration => `    ${declaration}`).join("\n")}
+  }
 }
 
 :where(.bf-theme) :where(.bf-search-box-reset, .bf-search-box-button) {

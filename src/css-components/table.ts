@@ -1,4 +1,4 @@
-import { componentDensityPolicy, tableCellDensityPolicySelectors, tableCellDensityScopedCss, tableCellHosts } from "../component-density-policy.js";
+import { componentDensityPolicy, seatedEntryCss, tableCellDensityPolicySelectors, tableCellDensityScopedCss, tableCellHosts } from "../component-density-policy.js";
 import { blockEndStrokeOverlayCss } from "./stroke-paint.js";
 
 type TableCssOptions = {
@@ -37,11 +37,7 @@ ${tableCellDensityScopedCss(tableDensityScopes, selectors.labeledIconButtons, `a
 
 ${tableCellDensityScopedCss(tableDensityScopes, `${selectors.labeledIconButtons} > .bf-icon`, `align-self: center;`)}
 
-${tableCellDensityScopedCss(tableDensityScopes, `${selectors.singleLineEntries}, ${selectors.textareas}`, `${density.componentBindings.entry}: var(${density.currentMember});
-block-size: auto;
-line-height: var(--bf-body-line-height);
-margin-block: 0;
-padding-block: var(${density.componentBindings.entry});`)}
+${tableCellDensityScopedCss(tableDensityScopes, `${selectors.singleLineEntries}, ${selectors.textareas}`, `${density.componentBindings.entry}: var(${density.currentMember});\n${seatedEntryCss(density.componentBindings.entry)}`)}
 
 ${tableCellDensityScopedCss(tableDensityScopes, selectors.textareas, `min-block-size: calc((var(--bf-interface-row-occupied-block-size) * 2) - var(--bf-interface-row-compensation-block-end) - ((var(--bf-interface-row-padding-block) - var(${density.componentBindings.entry})) * 2));`)}
 
