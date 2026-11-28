@@ -8,8 +8,8 @@ const gaps = [
   { a: "field-path-label", b: "field-path-control", owner: "field-path", ownerName: "Field", role: "attached" },
   { a: "field-path-control", b: "field-path-message", owner: "field-path", ownerName: "Field", role: "attached" },
   { a: "choices-label", b: "choices-list", owner: "choices", ownerName: "Field", role: "attached" },
-  { a: "choice-1", b: "choice-2", owner: "choices-list", ownerName: "Choices list", role: "item" },
-  { a: "choice-2", b: "choice-3", owner: "choices-list", ownerName: "Choices list", role: "item" },
+  { a: "choice-1", b: "choice-2", owner: "choices-list", ownerName: "attached rows", role: "rows" },
+  { a: "choice-2", b: "choice-3", owner: "choices-list", ownerName: "attached rows", role: "rows" },
   { a: "field-name", b: "field-path", owner: "form", ownerName: "Form", role: "group" },
   { a: "field-path", b: "choices", owner: "form", ownerName: "Form", role: "group" },
   { a: "choices", b: "boxed-side", owner: "form", ownerName: "Form", role: "group" },
@@ -27,6 +27,7 @@ const gaps = [
 
 const roles = {
   attached: { token: null, label: "0, attached field rule", tone: "attached" },
+  rows: { token: null, label: "0, plain options abut; each row's text seat separates them", tone: "attached" },
   item: { token: "spacing.gap.item.block", property: "--spacing-gap-item-block", tone: "item" },
   "item-inline": { token: "spacing.gap.item.inline", property: "--spacing-gap-item-inline", tone: "item" },
   group: { token: "spacing.gap.group.block", property: "--spacing-gap-group-block", tone: "group" },
@@ -88,7 +89,7 @@ function render() {
     layer.append(band);
 
     let detail;
-    if (gap.role === "attached") {
+    if (gap.role === "attached" || gap.role === "rows") {
       detail = `${role.label}${edges}${edges ? " (text metrics)" : ""}`;
     } else if (gap.role === "undecided") {
       detail = `undecided: current ${px(ownerGap)} · candidate ${gap.candidate}${edges}`;

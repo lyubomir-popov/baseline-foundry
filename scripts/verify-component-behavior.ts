@@ -7884,6 +7884,65 @@ async function verifyNarrowTierSwitchRangeGeometry(origin: string): Promise<void
   }
 }
 
+/* SP-6 (owner, 2026-11-28): stacked plain radio and checkbox options abut
+ * (row gap 0) and each row's SP-16 text seat separates them. On bucket 05,
+ * consecutive option baselines step one control seat (a Button's occupied
+ * block, measured live) apart, plus one body line after a two-line label. */
+async function verifyPlainOptionPitch(origin: string): Promise<void> {
+  const browser = await openBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+    await page.addInitScript("globalThis.__name = value => value;");
+    await page.goto(`${origin}/demo/spec/buckets/05-gaps.html?bundle=after`, { waitUntil: "networkidle" });
+    let checked = 0;
+    for (const tier of ["editorial", "documentation", "app", "os"]) {
+      await page.locator("[data-page-chrome-tier-select]").selectOption(tier);
+      await page.waitForFunction(expected => document.body.dataset.bfTier === expected, tier);
+      await waitForFonts(page);
+      const stacks = await page.evaluate(() => {
+        const host = document.querySelector("main")!;
+        const button = document.createElement("button");
+        button.className = "bf-button";
+        button.type = "button";
+        button.textContent = "Seat";
+        host.append(button);
+        const buttonStyle = getComputedStyle(button);
+        const seat = button.getBoundingClientRect().height + Number.parseFloat(buttonStyle.marginBlockStart) + Number.parseFloat(buttonStyle.marginBlockEnd);
+        button.remove();
+        return [...document.querySelectorAll<HTMLElement>("[data-plain-options]")].map(control => {
+          const labels = [...control.querySelectorAll<HTMLElement>(":scope > div > label")];
+          const lines = labels.map(label => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            // The bucket's zero-width baseline marker adds an empty rect.
+            return [...range.getClientRects()].filter(rect => rect.width > 0).map(rect => rect.bottom);
+          });
+          return {
+            kind: control.dataset.plainOptions,
+            rowGap: getComputedStyle(control).rowGap,
+            seat,
+            bodyLine: Number.parseFloat(getComputedStyle(labels[0]).lineHeight),
+            lineCounts: lines.map(rows => new Set(rows.map(value => Math.round(value))).size),
+            pitches: lines.slice(1).map((rows, index) => rows[0] - lines[index][0])
+          };
+        });
+      });
+      assert(stacks.length === 2, `Expected bucket 05 to show a radio and a checkbox plain option stack in ${tier}; got ${stacks.length}.`);
+      for (const stack of stacks) {
+        assert(stack.rowGap === "0px", `Expected ${tier} ${stack.kind} options to abut with row gap 0; got ${stack.rowGap}.`);
+        assert(stack.lineCounts.join(",") === "1,2,1", `Expected the ${tier} ${stack.kind} fixture's middle label to wrap to exactly two lines; got ${stack.lineCounts.join(",")}.`);
+        const expected = [stack.seat, stack.seat + stack.bodyLine];
+        assert(stack.pitches.every((pitch, index) => Math.abs(pitch - expected[index]) <= 0.05), `Expected ${tier} ${stack.kind} option baselines one control seat apart (${expected[0]}px), plus one body line after a two-line label (${expected[1]}px); got ${JSON.stringify(stack.pitches)}.`);
+        checked++;
+      }
+    }
+    console.log(`Plain option pitch passed: ${checked} stacks across four tiers, row gap 0, one control seat between options and one more body line after a two-line label.`);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+}
+
 async function verifyRangeAndSurfaceRepair(origin: string): Promise<void> {
   const tiers = ["editorial", "documentation", "app", "os"] as const;
   const tierExpectations = {
@@ -8818,6 +8877,10 @@ async function main(): Promise<void> {
       console.log("Indicator fit behavior verification passed.");
       return;
     }
+    if (process.argv.includes("--plain-options")) {
+      await verifyPlainOptionPitch(origin);
+      return;
+    }
     if (process.argv.includes("--range-surfaces")) {
       await verifyRangeAndSurfaceRepair(origin);
       console.log("Range and surface repair behavior verification passed.");
@@ -8869,6 +8932,7 @@ async function main(): Promise<void> {
     await verifyDtcgSpacingMatrix(origin);
     await verifyNarrowTierSwitchRangeGeometry(origin);
     await verifyRangeAndSurfaceRepair(origin);
+    await verifyPlainOptionPitch(origin);
     await verifyNestedGridScoping(origin);
     await verifySkipLink(origin);
     await verifyParityInteractions(origin);
