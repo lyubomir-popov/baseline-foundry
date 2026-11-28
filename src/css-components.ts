@@ -571,13 +571,17 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
   background: var(--bf-color-background-hover);
 }
 
+/* SP-17: the check never reaches the 0.125rem focus band. Below a 1rem box the
+   check shrinks about its own centre by a share of the shortfall; at 1rem and
+   larger the shrink is zero and the check keeps its original geometry. */
 :where(.bf-theme) :where(.bf-checkbox-label)::after {
-  block-size: calc(var(--bf-control-visual-size) * 0.35);
+  --_bf-check-shrink: max(0rem, calc(1rem - var(--bf-control-visual-size)));
+  block-size: calc((var(--bf-control-visual-size) * 0.35) - (var(--_bf-check-shrink) * 0.25));
   border-bottom: calc(var(--bf-border-width) * 2) solid var(--bf-color-background-default);
   border-left: calc(var(--bf-border-width) * 2) solid var(--bf-color-background-default);
-  inline-size: calc(var(--bf-control-visual-size) * 0.6);
-  inset-inline-start: calc(var(--bf-control-visual-size) * 0.2);
-  inset-block-start: calc(var(--bf-tick-box-offset) + (var(--bf-control-visual-size) * 0.18) + (var(--bf-border-width) * 2));
+  inline-size: calc((var(--bf-control-visual-size) * 0.6) - (var(--_bf-check-shrink) * 0.55));
+  inset-inline-start: calc((var(--bf-control-visual-size) * 0.2) + (var(--_bf-check-shrink) * 0.275));
+  inset-block-start: calc(var(--bf-tick-box-offset) + (var(--bf-control-visual-size) * 0.18) + (var(--bf-border-width) * 2) + (var(--_bf-check-shrink) * 0.125));
   opacity: 0;
   transform: rotate(-45deg);
 }

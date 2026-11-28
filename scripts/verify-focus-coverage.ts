@@ -69,7 +69,6 @@ const allowedSkips: Array<{ page?: string; status: string; signature: RegExp; co
 /* Covers the owner has deliberately left open. They are reported on every run
  * and do not pass; they stop failing the run only while the decision is open. */
 const knownOpen: Array<{ page?: string; signature: RegExp; reason: RegExp; note: string }> = [
-  { signature: /^input\|checkbox\|\|bf-checkbox-input\|[^|]*\|.*,checked$/, reason: /^(top|bottom|left|right) edge covered at \d+\/\d+ positions(; (top|bottom|left|right) edge covered at \d+\/\d+ positions)*$/, note: "check glyph meets the ring on small squares; owner decision pending" },
   { page: "search-and-filter", signature: /^button\|button\|\|bf-chip[^|]*\.is-inline[^|]*\|bf-filter-panel-section-chips\|/, reason: /^bottom edge covered at 1\/1 positions$/, note: "the collapsed chip row's overflow clip meets the pill apex by a sub-pixel at 150%; changing the clip is a spacing decision" }
 ];
 
