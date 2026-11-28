@@ -1,6 +1,7 @@
 import { verifyBreadcrumbParagraphLeading } from "./behavior/breadcrumb-paragraph.ts";
 import { verifyCompactSurfaceContext } from "./behavior/compact-surface-context.ts";
 import { verifySurfacePartGaps } from "./behavior/surface-part-gaps.ts";
+import { verifySurfaceInsetsBoxGaps } from "./behavior/surface-insets-box-gaps.ts";
 import { verifyCellProviderContext } from "./behavior/cell-provider-context.ts";
 import { verifyReviewFrame } from "./behavior/review-frame.ts";
 import { verifyDrawerElevation } from "./behavior/drawer-elevation.ts";
@@ -8901,11 +8902,16 @@ async function main(): Promise<void> {
       await verifyHeadingWeightsAndEmphasis(origin);
       return;
     }
+    if (process.argv.includes("--surface-insets")) {
+      await verifySurfaceInsetsBoxGaps(origin);
+      return;
+    }
     await verifyDrawerElevation(origin);
     await verifyProseLinkAlignment(origin);
     await verifyBreadcrumbParagraphLeading(origin);
     await verifyCompactSurfaceContext(origin);
     await verifySurfacePartGaps(origin);
+    await verifySurfaceInsetsBoxGaps(origin);
     await verifyCellProviderContext(origin);
     await verifyReviewFrame(origin);
     await verifyNativeNumberStepper(origin);
