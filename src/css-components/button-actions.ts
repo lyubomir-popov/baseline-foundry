@@ -75,11 +75,6 @@ ${buttonStrokeCss}
   outline: none;
 }
 
-:where(.bf-theme) :where(.bf-button[aria-pressed='true']) {
-  --bf-overlay-selection-block-end-width: var(--bf-bar-thickness);
-  --bf-overlay-selection-layer: inset 0 calc(var(--bf-bar-thickness) * -1) 0 var(--bf-color-text-default);
-}
-
 /* ------------------------------------------------------------------ */
 /* Button — semantic positive modifier (Vanilla parity).               */
 /* Vanilla uses themed positive tokens for default/hover/active        */
@@ -226,11 +221,6 @@ ${buttonStrokeCss}
     box-shadow: none;
     outline: var(--bf-stroke-width) solid CanvasText;
     outline-offset: calc(var(--bf-stroke-width, var(--bf-border-width)) * -1);
-  }
-
-  :where(.bf-theme) :where(.bf-button.is-icon:not(.is-nested):not(:has(.bf-button-label))[aria-pressed='true']) {
-    outline-style: double;
-    outline-width: var(--bf-bar-thickness);
   }
 
 }

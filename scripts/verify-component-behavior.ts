@@ -5506,10 +5506,17 @@ async function verifyCommandPaintOwners(origin: string): Promise<void> {
     const forced = await active.evaluate(element => {
       const owner = getComputedStyle(element);
       const overlay = getComputedStyle(element, "::after");
+      const probe = document.createElement("span");
+      probe.style.cssText = "background-color: SelectedItem; color: SelectedItemText; position: absolute;";
+      element.append(probe);
+      const system = { fill: getComputedStyle(probe).backgroundColor, text: getComputedStyle(probe).color };
+      probe.remove();
       const focused = {
+        system,
         focusOutlineStyle: overlay.outlineStyle,
         focusOutlineWidth: Number.parseFloat(overlay.outlineWidth),
         focusOutlineOffset: Number.parseFloat(overlay.outlineOffset),
+        focusOutlineColor: overlay.outlineColor,
         focusSelectionWidth: Number.parseFloat(overlay.borderBlockEndWidth),
         ownerOutlineStyle: owner.outlineStyle,
         ownerPosition: owner.position,
@@ -5524,16 +5531,17 @@ async function verifyCommandPaintOwners(origin: string): Promise<void> {
         selectionBorderWidth: Number.parseFloat(overlay.borderBlockEndWidth)
       };
     });
-    // SP-17: while focused, the 2px inset system ring replaces the boundary and
-    // selected edge on the overlay; both return once focus leaves.
-    assert(forced.focusOutlineStyle === "solid" && forced.focusOutlineWidth === 2 && forced.focusOutlineOffset === -2 && forced.focusSelectionWidth === 0 && forced.ownerOutlineStyle === "none" && forced.ownerPosition === "relative" && forced.strokeShadow === "none" && forced.boundaryOutlineStyle === "solid" && forced.boundaryOutlineWidth > 0 && forced.boundaryOutlineWidth < 2 && forced.selectionBorderStyle === "solid" && forced.selectionBorderWidth >= 3, `Expected forced colors to expose distinct system boundary and selected edge, replaced by the inset keyboard focus ring while focused; got ${JSON.stringify(forced)}.`);
+    // Selection is the system selection pair, not an edge mark (owner,
+    // 2026-11-28). SP-17: while focused, the 2px inset ring replaces the
+    // boundary on the overlay, in SelectedItemText so it contrasts with the fill.
+    assert(forced.focusOutlineStyle === "solid" && forced.focusOutlineWidth === 2 && forced.focusOutlineOffset === -2 && forced.focusOutlineColor === forced.system.text && forced.focusSelectionWidth === 0 && forced.ownerOutlineStyle === "none" && forced.ownerPosition === "relative" && forced.strokeShadow === "none" && forced.boundaryOutlineStyle === "solid" && forced.boundaryOutlineWidth > 0 && forced.boundaryOutlineWidth < 2 && forced.selectionBorderWidth === 0, `Expected forced colors to expose the system boundary, no selected edge, and an inset SelectedItemText keyboard ring while focused; got ${JSON.stringify(forced)}.`);
     await active.blur();
     const forcedSelected = await active.evaluate(element => ({
-      borderBlockEndStyle: getComputedStyle(element, "::after").borderBlockEndStyle,
-      borderBlockEndWidth: Number.parseFloat(getComputedStyle(element, "::after").borderBlockEndWidth),
+      background: getComputedStyle(element).backgroundColor,
+      color: getComputedStyle(element).color,
       outlineStyle: getComputedStyle(element).outlineStyle
     }));
-    assert(forcedSelected.borderBlockEndStyle === "solid" && forcedSelected.borderBlockEndWidth >= 3 && forcedSelected.outlineStyle === "none", `Expected the unfocused selected leaf to retain its one-sided forced-colors system border without a focus outline; got ${JSON.stringify(forcedSelected)}.`);
+    assert(forcedSelected.background === forced.system.fill && forcedSelected.color === forced.system.text && forcedSelected.outlineStyle === "none", `Expected the unfocused selected leaf to paint the forced-colors selection pair without a focus outline; got ${JSON.stringify({ forcedSelected, system: forced.system })}.`);
     await page.emulateMedia({ forcedColors: "none" });
   } finally {
     await page.close();

@@ -33,6 +33,7 @@ import { tabsChoiceBreadcrumbsCss } from "./css-components/tabs-choice-breadcrum
 import { tieredListEqualHeightRowCss } from "./css-components/tiered-list-equal-height-row.js";
 import { componentContractsCss } from "./css-component-contracts.js";
 import { focusCoverageCss } from "./css-components/focus-coverage.js";
+import { selectionCss } from "./css-components/selection.js";
 import { foundryComponentColorVars } from "./vanilla-theme-colors.js";
 import type { ThemeSurface, ThemeTokens, TypographyToken } from "./types.js";
 
@@ -1441,8 +1442,6 @@ ${typeStyles(body, { includeCase: false })}  align-items: center;
 }
 
 :where(.bf-theme) :where(.bf-pagination-link.is-active, .bf-pagination-link[aria-current='page'], .bf-pagination-link[aria-current='true']) {
-  --bf-overlay-selection-block-end-width: var(--bf-bar-thickness);
-  --bf-overlay-selection-layer: inset 0 calc(var(--bf-bar-thickness) * -1) 0 var(--bf-color-text-default);
   background-color: var(--bf-color-background-active);
 }
 
@@ -2252,5 +2251,7 @@ ${documentNavigationCss({
 ${tieredListEqualHeightRowCss()}
 
 ${focusCoverageCss()}
+
+${selectionCss()}
 `;
 }

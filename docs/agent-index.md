@@ -45,7 +45,7 @@ surfaces. `npm run qa:focus` is the SP-17 focus coverage proof: every occurrence
 every keyboard stop on every component page, four tiers, light/dark/forced,
 100%/150%, must show one whole 2px inward ring (the native Range thumb is
 located from the raster). `-- --self-test` confirms it still rejects eight known
-covers and gate escapes. Skips and known-open states are exact specimens in
+covers and gate escapes. Skips, known-open and owner-accepted states are exact specimens in
 `scripts/verify-focus-coverage.ts`: page, signature, configurations, verified
 condition and count; a new skip, a changed count or a larger failure fails.
 `-- --record` lists every non-passing occurrence for maintaining that list.

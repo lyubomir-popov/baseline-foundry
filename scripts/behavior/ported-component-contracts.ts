@@ -1786,15 +1786,21 @@ export async function verifyContentCardGeometry(origin: string): Promise<void> {
     const forcedState = await page.locator("button.bf-option-card.is-active").evaluate(element => {
       const owner = getComputedStyle(element);
       const overlay = getComputedStyle(element, "::after");
-      return { ownerOutline: owner.outlineStyle, overlayOutline: overlay.outlineStyle, overlayOutlineWidth: overlay.outlineWidth, overlayOutlineOffset: overlay.outlineOffset, selectedBorder: overlay.borderBlockStartStyle, selectedWidth: overlay.borderBlockStartWidth };
+      const probe = document.createElement("span");
+      probe.style.cssText = "background-color: SelectedItem; color: SelectedItemText; position: absolute;";
+      element.append(probe);
+      const system = { fill: getComputedStyle(probe).backgroundColor, text: getComputedStyle(probe).color };
+      probe.remove();
+      return { system, ownerOutline: owner.outlineStyle, ownerBackground: owner.backgroundColor, overlayOutline: overlay.outlineStyle, overlayOutlineWidth: overlay.outlineWidth, overlayOutlineOffset: overlay.outlineOffset, overlayOutlineColor: overlay.outlineColor, selectedWidth: overlay.borderBlockStartWidth };
     });
-    assert(forcedState.ownerOutline === "none" && forcedState.overlayOutline === "solid" && Number.parseFloat(forcedState.overlayOutlineWidth) === 2 && Number.parseFloat(forcedState.overlayOutlineOffset) === -2 && Number.parseFloat(forcedState.selectedWidth) === 0, `Expected forced-colours OptionCard focus to paint the 2px inset ring on the above-content overlay, replacing its selected cue (SP-17); got ${JSON.stringify(forcedState)}.`);
+    assert(forcedState.ownerOutline === "none" && forcedState.ownerBackground === forcedState.system.fill && forcedState.overlayOutline === "solid" && Number.parseFloat(forcedState.overlayOutlineWidth) === 2 && Number.parseFloat(forcedState.overlayOutlineOffset) === -2 && forcedState.overlayOutlineColor === forcedState.system.text && Number.parseFloat(forcedState.selectedWidth) === 0, `Expected forced-colours selected OptionCard focus to paint the 2px inset SelectedItemText ring on the above-content overlay over the SelectedItem fill (SP-17); got ${JSON.stringify(forcedState)}.`);
     const forcedSelected = await page.locator("button.bf-option-card.is-active").evaluate(element => {
       element.blur();
+      const owner = getComputedStyle(element);
       const overlay = getComputedStyle(element, "::after");
-      return { selectedBorder: overlay.borderBlockStartStyle, selectedWidth: overlay.borderBlockStartWidth, overlayOutlineWidth: overlay.outlineWidth };
+      return { background: owner.backgroundColor, color: owner.color, selectedWidth: overlay.borderBlockStartWidth, overlayOutlineWidth: overlay.outlineWidth };
     });
-    assert(forcedSelected.selectedBorder === "solid" && Number.parseFloat(forcedSelected.selectedWidth) > 0 && Number.parseFloat(forcedSelected.overlayOutlineWidth) < 2, `Expected the forced-colours selected OptionCard cue to return once focus leaves; got ${JSON.stringify(forcedSelected)}.`);
+    assert(forcedSelected.background === forcedState.system.fill && forcedSelected.color === forcedState.system.text && Number.parseFloat(forcedSelected.selectedWidth) === 0 && Number.parseFloat(forcedSelected.overlayOutlineWidth) < 2, `Expected the forced-colours selected OptionCard to keep the system selection pair, without an edge mark, once focus leaves; got ${JSON.stringify(forcedSelected)}.`);
     await page.goto(`${origin}/demo/components/cards.html`, { waitUntil: "networkidle" });
     await waitForFonts(page);
     const linkedCard = page.locator("a.bf-card");
