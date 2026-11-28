@@ -187,6 +187,25 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
     assert(Math.abs(alignmentGeometry.radioDotCenterX - alignmentGeometry.radioCenter) < 0.01 && Math.abs(alignmentGeometry.radioDotCenterY - alignmentGeometry.radioCenterY) < 0.01, "Expected the radio inner dot to be concentric with the outer circle.");
     assert(Math.abs(alignmentGeometry.radioDotWidth - alignmentGeometry.expectedRadioDotWidth) < 0.01, "Expected the radio inner dot to be one scalable border unit wider than its previous proportional size.");
     assert(Math.abs(alignmentGeometry.checkboxCenterY - alignmentGeometry.checkboxCheckCenterY) <= alignmentGeometry.borderWidth * 0.5, "Expected the checkbox check to sit optically within half a scalable border unit of the outer-box centre.");
+    // SP-17 small-box check: boxes of 14px and smaller shrink the check by
+    // their shortfall from 1rem; larger boxes keep the original geometry.
+    const checkSizes = await page.evaluate(() => {
+      const label = document.querySelector<HTMLElement>(".bf-checkbox-label")!;
+      const host = label.parentElement!;
+      const rows = [12, 14, 15, 16, 18].map(size => {
+        host.style.setProperty("--bf-control-visual-size", `${size}px`);
+        const style = getComputedStyle(label, "::after");
+        return { size, width: Number.parseFloat(style.width), height: Number.parseFloat(style.height), left: Number.parseFloat(style.left) };
+      });
+      host.style.removeProperty("--bf-control-visual-size");
+      return rows;
+    });
+    const checkMismatch = checkSizes.filter(({ size, width, height, left }) => {
+      const shrink = size <= 14 ? 16 - size : 0;
+      // Layout snaps to 1/64px.
+      return Math.abs(width - (size * 0.6 - shrink * 0.55)) > 0.02 || Math.abs(height - (size * 0.35 - shrink * 0.25)) > 0.02 || Math.abs(left - (size * 0.2 + shrink * 0.275)) > 0.02;
+    });
+    assert(!checkMismatch.length, `Expected the checkbox check to shrink only in boxes of 14px and smaller and keep its original geometry above; got ${JSON.stringify(checkMismatch)}.`);
     assert(alignmentGeometry.markedTextStarts.every(start => Math.abs(start - alignmentGeometry.blueStart) < 0.51), `Expected prose-list, list-row, checkbox, and radio text to share the blue continuation keyline: ${JSON.stringify({ starts: alignmentGeometry.markedTextStarts, blue: alignmentGeometry.blueStart })}.`);
     assert(alignmentGeometry.fieldTextStarts.every(start => Math.abs(start - alignmentGeometry.greenStart) < 0.51), "Expected table-cell and status-label text to share the green field-inset keyline.");
     assert(alignmentGeometry.commandTextStarts.every(start => Math.abs(start - alignmentGeometry.redStart) < 0.51), `Expected button, chip, segmented-control, tab, and pagination text to share the red Action keyline: ${JSON.stringify({ starts: alignmentGeometry.commandTextStarts, red: alignmentGeometry.redStart })}.`);
