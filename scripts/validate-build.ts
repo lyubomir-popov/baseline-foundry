@@ -2271,15 +2271,14 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle)", {
     "inset-inline-start": "calc(var(--bf-inline-unit) * -3)"
   }, "pinned-aside resize handles keep their hit area straddling the aside edge");
-  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle)::before", {
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-aside:has(> .bf-application-aside-resize-handle:focus-visible))::before", {
     "inline-size": "0.5rem",
-    "inset-inline-start": "calc(var(--bf-inline-unit) * 3)",
-    "pointer-events": "none"
-  }, "pinned-aside resize handles paint their ring as a strip inside the clipping aside");
-  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible::before", {
+    "inset-inline-start": "0",
     "outline": "0.125rem solid var(--bf-color-focus)",
-    "outline-offset": "-0.125rem"
-  }, "pinned-aside resize handles expose the shared authoring focus-ring token");
+    "outline-offset": "-0.125rem",
+    "pointer-events": "none",
+    "z-index": "6"
+  }, "a focused pinned-aside resize handle's ring is a strip the aside paints inside its clip, above its sticky header");
   assert(css.includes("background: var(--bf-application-resize-handle-active);"), "Expected the pinned-aside resize handle active state to use its theme-owned component color.");
   assert(css.includes("cursor: ew-resize;"), "Expected generated CSS to make the resize handle advertise horizontal resizing.");
   assert(css.includes("touch-action: none;"), "Expected generated CSS to make the resize handle safe for pointer dragging.");

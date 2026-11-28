@@ -126,6 +126,18 @@ ${bodyTypeStyles}  color: var(--bf-color-text-muted);
   position: absolute;
 }
 
+/* Forced colors replace a currentColor background with Canvas and paint the
+   list rail in opaque CanvasText; the outward bar is clipped by the scrolling
+   nav. The forced current bar therefore lies on the rail, inside the nav, in
+   the selection system colour BF's forced selection painters use. */
+@media (forced-colors: active) {
+  :where(.bf-theme) :where(.bf-in-page-navigation-link.is-active, .bf-in-page-navigation-link[aria-current])::before {
+    background: SelectedItem;
+    inset-inline-start: 0;
+    z-index: 1;
+  }
+}
+
 :where(.bf-theme) :where(.bf-in-page-navigation-list .bf-in-page-navigation-list) {
   border: 0;
   margin: 0;
