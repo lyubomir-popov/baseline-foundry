@@ -44,10 +44,14 @@ non-screenshot gate. `npm run qa:components` captures and verifies component
 surfaces. `npm run qa:focus` is the SP-17 focus coverage proof: every occurrence of
 every keyboard stop on every component page, four tiers, light/dark/forced,
 100%/150%, must show one whole 2px inward ring (the native Range thumb is
-located from the raster). `-- --self-test` confirms it still rejects eight known
-covers and gate escapes. Skips, known-open and owner-accepted states are exact specimens in
+located from the raster and compared focused, blurred and clipped). A ring
+band hidden by page chrome or a revealed tooltip fails, as does a page with
+fewer keyboard stops than its entry in `expectedStops`. `-- --self-test`
+confirms it still rejects fourteen known covers and gate escapes. Skips,
+known-open and owner-accepted states are exact specimens in
 `scripts/verify-focus-coverage.ts`: page, signature, configurations, verified
-condition and count; a new skip, a changed count or a larger failure fails.
+condition and the occurrences they cover; a new skip, a moved or changed
+occurrence or a larger failure fails.
 `-- --record` lists every non-passing occurrence for maintaining that list.
 
 Package publication and downstream migration are documented in

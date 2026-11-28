@@ -49,6 +49,8 @@ interface TargetResult {
   hiddenChanges?: string[];
   outside?: number;
   clipped?: number;
+  persistent?: number;
+  thumbRing?: { focused: number; blurred: number };
   ring?: { owner: string; part: string; expected: Rgb; edges: Record<string, EdgeResult> };
 }
 interface ConfigResult { zoom: number; mode: string; errors: string[]; results: TargetResult[]; noStops: string[]; }
@@ -65,11 +67,12 @@ const excludedPages = new Map([["engine-smoke", "locked engine surface; not a co
 const proofPages = componentPages.filter(page => page.verification !== "screenshot-only" && !excludedPages.has(page.name));
 
 /* The only states that may go unmeasured (skip) or stay unresolved
- * (known-open). Each entry is one verified specimen: an exact page and
- * signature, the configurations it occurs in, the condition the proof
- * verifies on every occurrence, and how many occurrences each matching
- * configuration and tier has. Any other skip, a different count, a failed
- * condition or a different failure fails the proof. */
+ * (known-open, accepted). Each entry is one verified specimen: an exact page
+ * and signature, the configurations it occurs in, the condition the proof
+ * verifies on every occurrence, and which occurrences of that signature
+ * (1-based, in document order) it covers in each matching configuration and
+ * tier. Any other skip, a different occurrence, a failed condition or a
+ * different failure fails the proof. */
 interface Specimen {
   kind: "skip" | "known-open" | "accepted";
   page: string;
@@ -79,25 +82,29 @@ interface Specimen {
   tiers?: string[];
   modes?: string[];
   zooms?: number[];
-  count: number;
+  occurrences: number[];
   condition: string;
   note: string;
 }
 const specimens: Specimen[] = [
-  { kind: "skip", page: "basic-section", status: "fragmented", signature: "a|||bf-basic-section-title-link|bf-basic-section-header|,,,", tiers: ["editorial"], zooms: [1], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
-  { kind: "skip", page: "basic-section", status: "fragmented", signature: "a|||bf-basic-section-title-link|bf-basic-section-header|,,,", tiers: ["editorial","documentation"], zooms: [1.5], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
-  { kind: "skip", page: "rich-list-vertical", status: "fragmented", signature: "a||||bf-rich-list-copy|,,,", tiers: ["editorial","documentation"], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
-  { kind: "skip", page: "media-object", status: "fragmented", signature: "a||||bf-media-object-title|,,,", tiers: ["editorial","documentation"], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
-  { kind: "skip", page: "application-layout", status: "fragmented", signature: "a||||bf-table|,,,", tiers: ["editorial"], zooms: [1.5], count: 2, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
-  { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-toggle|bf-side-navigation|,,,true", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "skip", page: "side-navigation", status: "covered", signature: "div||separator|bf-application-aside-resize-handle|bf-aside|,,,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-top-navigation-link|bf-top-navigation-logo|,,,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,,", zooms: [1.5], count: 6, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-accordion-button|bf-side-navigation-item|,,,true", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,page,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 2, condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" },
-  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-information.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 1, condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" }
+  { kind: "skip", page: "basic-section", status: "fragmented", signature: "a|||bf-basic-section-title-link|bf-basic-section-header|,,,", tiers: ["editorial"], zooms: [1], occurrences: [1], condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "basic-section", status: "fragmented", signature: "a|||bf-basic-section-title-link|bf-basic-section-header|,,,", tiers: ["editorial","documentation"], zooms: [1.5], occurrences: [1], condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "rich-list-vertical", status: "fragmented", signature: "a||||bf-rich-list-copy|,,,", tiers: ["editorial","documentation"], occurrences: [1], condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "media-object", status: "fragmented", signature: "a||||bf-media-object-title|,,,", tiers: ["editorial","documentation"], occurrences: [1], condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "application-layout", status: "fragmented", signature: "a||||bf-table|,,,", tiers: ["editorial"], zooms: [1.5], occurrences: [1, 3], condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-toggle|bf-side-navigation|,,,true", zooms: [1.5], occurrences: [1], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "div||separator|bf-application-aside-resize-handle|bf-aside|,,,", zooms: [1.5], occurrences: [1], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-top-navigation-link|bf-top-navigation-logo|,,,", zooms: [1.5], occurrences: [2], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,,", zooms: [1.5], occurrences: [10, 11, 12, 13, 14, 15], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-accordion-button|bf-side-navigation-item|,,,true", zooms: [1.5], occurrences: [2], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,page,", zooms: [1.5], occurrences: [2], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], occurrences: [1, 2], condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" },
+  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-information.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], occurrences: [1], condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" }
 ];
+/* Keyboard stops each page must have in every tier and mode, at 100% and,
+ * where its 960px layout differs, at 150%. Fewer stops fail: a stop that is
+ * no longer focusable or visible is a stop the proof no longer measures. */
+const expectedStops: Record<string, number | [number, number]> = {"typography":0,"prose":1,"layout":0,"grid":0,"docs-layout":[3,1],"page-shell":[3,1],"application-shell":2,"application-layout":17,"stage-shell":0,"drawer-panel":7,"form-atlas":40,"button":16,"actions":11,"text-input":1,"color-input":2,"select":1,"checkbox":1,"radio":1,"range":4,"file-input":1,"validation":3,"credential-validation":6,"switch":1,"chip":11,"badge":1,"status-label":0,"icon":0,"list":0,"inline-list":6,"tiered-list":1,"cta-block":5,"basic-section":2,"cta-section":3,"text-spotlight":1,"hero":4,"quote-wrapper":2,"rich-list-horizontal":3,"rich-list-vertical":4,"tab-section":11,"sticky-footer":6,"equal-height-row":0,"equal-heights":13,"empty-state":7,"figure":0,"aspect":0,"table":2,"table-sortable":6,"table-expanding":3,"table-mobile-card":0,"logo-section":7,"linked-logo-section":13,"media-object":1,"data-spotlight":4,"divided-section":0,"table-of-contents":11,"search-box":3,"search-and-filter":15,"code-snippet":3,"list-tree":4,"tabs":8,"panel-tabs":3,"accordion":2,"side-navigation":[23,25],"top-navigation":[7,3],"in-page-navigation":10,"navigation-reduced":[5,3],"modal":6,"choice-row":3,"inline-options":3,"segmented-control":3,"breadcrumbs":2,"pagination":5,"article-pagination":8,"skip-link":1,"contextual-menu":1,"tooltip":2,"cards":5,"content-card":[18,16],"option-card":2,"notice":0,"notification":4,"panel-pressure":0,"editorial-pressure":0,"narrow-panel":7};
 const specimenApplies = (entry: Specimen, zoom: number, mode: string, tier: string) =>
   (!entry.tiers || entry.tiers.includes(tier)) && (!entry.modes || entry.modes.includes(mode)) && (!entry.zooms || entry.zooms.includes(zoom));
 
@@ -115,7 +122,7 @@ const pixel = (image: Image, x: number, y: number): Rgb => {
 };
 const distance = (a: Rgb, b: Rgb) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
 
-async function runConfig(browser: Browser, origin: string, zoom: number, mode: string, pages: typeof proofPages, tiers: string[], injectCss: string): Promise<ConfigResult> {
+async function runConfig(browser: Browser, origin: string, zoom: number, mode: string, pages: typeof proofPages, tiers: string[], injectCss: string, injectJs = ""): Promise<ConfigResult> {
   const context = await browser.newContext({
     viewport: { width: Math.round(1440 / zoom), height: Math.round(900 / zoom) },
     deviceScaleFactor: zoom,
@@ -134,6 +141,7 @@ async function runConfig(browser: Browser, origin: string, zoom: number, mode: s
       await page.goto(origin + route, { waitUntil: "networkidle" });
       await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }" });
       if (injectCss) await page.addStyleTag({ content: injectCss });
+      if (injectJs) await page.addScriptTag({ content: injectJs });
       const tierSelect = page.locator("[data-page-chrome-tier-select]");
       if (!(await tierSelect.count())) throw new Error("no tier selector");
       for (const tier of tiers) {
@@ -422,7 +430,9 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
 
 /* The native Range thumb has no inspectable box. The proof paints it a unique
  * colour for one locating capture, then samples the real focused thumb's band
- * against the resolved focus colour: a missing thumb ring fails. */
+ * against the resolved focus colour: a missing thumb ring fails. Blurred and
+ * clipped captures of the same thumb fail a ring that is there without focus,
+ * focus paint outside the thumb, and focus paint a clip would cut. */
 async function measureRangeThumb(page: Page, index: number, zoom: number, range: NonNullable<Setup["range"]>, base: { owners: string[]; hiddenChanges: string[] }): Promise<Omit<TargetResult, "page" | "tier" | "signature">> {
   const viewport = page.viewportSize()!;
   const step = Number.isInteger(zoom) ? 1 : 2;
@@ -444,8 +454,41 @@ async function measureRangeThumb(page: Page, index: number, zoom: number, range:
   if (!Number.isFinite(minX)) return { ...base, status: "no-thumb" };
   const rect = { left: clip.x + minX / zoom, top: clip.y + minY / zoom, right: clip.x + (maxX + 1) / zoom, bottom: clip.y + (maxY + 1) / zoom };
   const expected = (range.expected.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number) as Rgb;
+  // The same thumb blurred, and focused under a clip hugging the range's box.
+  await page.evaluate(target => document.querySelector<HTMLElement>(`[data-focus-proof="${target}"]`)!.blur(), index);
+  const blurredImage = decode(await page.screenshot({ clip, animations: "disabled", caret: "hide" }));
+  await page.evaluate(target => {
+    const node = document.querySelector<HTMLElement>(`[data-focus-proof="${target}"]`)!;
+    node.focus();
+    node.dataset.focusProofClip = node.style.clipPath;
+    node.style.clipPath = "inset(0)";
+  }, index);
+  const clippedImage = decode(await page.screenshot({ clip, animations: "disabled", caret: "hide" }));
+  await page.evaluate(target => {
+    const node = document.querySelector<HTMLElement>(`[data-focus-proof="${target}"]`)!;
+    node.style.clipPath = node.dataset.focusProofClip ?? "";
+    delete node.dataset.focusProofClip;
+  }, index);
+  // Focus paint is whatever focus changes. Outside the thumb (one device
+  // pixel of antialiasing aside) it must not exist, and under the clip it
+  // must survive. Focus must also add the ring: in forced colors the 1px
+  // resting stroke can share the ring's colour and fill up to about a third
+  // of the focused ring's pixels (0.35 measured); a ring already there while
+  // blurred fills all of them.
+  const slack = 1;
+  const onThumb = (x: number, y: number) => x >= minX - slack && x <= maxX + slack && y >= minY - slack && y <= maxY + slack;
+  let outside = 0, clipped = 0, focusedRing = 0, blurredRing = 0;
+  for (let y = 0; y < focusedImage.height; y++) for (let x = 0; x < focusedImage.width; x++) {
+    const focusedPixel = pixel(focusedImage, x, y), blurredPixel = pixel(blurredImage, x, y);
+    const changed = distance(focusedPixel, blurredPixel) > changeThreshold;
+    if (changed && !onThumb(x, y)) outside++;
+    if (changed && distance(focusedPixel, pixel(clippedImage, x, y)) > changeThreshold) clipped++;
+    if (onThumb(x, y) && distance(focusedPixel, expected) <= ringTolerance) focusedRing++;
+    if (onThumb(x, y) && distance(blurredPixel, expected) <= ringTolerance) blurredRing++;
+  }
+  const persistent = blurredRing > focusedRing * 0.75 ? blurredRing : 0;
   const edges = sampleRingEdges(focusedImage, clip, zoom, rect, (rect.right - rect.left) / 2, expected, []);
-  return { ...base, status: "measured", outside: 0, clipped: 0, ring: { owner: "input::-webkit-slider-thumb", part: "thumb", expected, edges } };
+  return { ...base, status: "measured", outside, clipped, persistent, thumbRing: { focused: focusedRing, blurred: blurredRing }, ring: { owner: "input::-webkit-slider-thumb", part: "thumb", expected, edges } };
 }
 
 /* Samples the 2px inward band of a ring owner's box on every edge. */
@@ -577,8 +620,12 @@ function classify(result: TargetResult): TargetResult & { raw: string; detail: s
   const reasons: string[] = [];
   if (result.outside) reasons.push(`${result.outside} focus pixels outside the component`);
   if (result.clipped) reasons.push(`${result.clipped} focus pixels a clipping parent would cut`);
+  if (result.persistent) reasons.push(`${result.persistent} ring-coloured thumb pixels already painted while blurred`);
   for (const [name, edge] of Object.entries(result.ring!.edges)) {
     if (edge.broken) reasons.push(`${name} edge covered at ${edge.broken}/${edge.sampled} positions`);
+    // Chrome or a revealed tooltip over the band hides the ring as surely as
+    // component paint; the page must be measurable without it.
+    if (edge.masked) reasons.push(`${name} edge masked at ${edge.masked}/${edge.positions} positions`);
     if (!edge.sampled) reasons.push(`${name} edge never sampled (${edge.masked} masked)`);
   }
   if (!reasons.length) return { ...result, raw: "measured", detail: "", status: "passed" };
@@ -595,16 +642,17 @@ const conditionHolds: Record<string, (result: Classified) => boolean> = {
 };
 type Classified = ReturnType<typeof classify>;
 
-/* Applies the specimen list to a finished run. A failure becomes a skip or
- * known-open only if it matches a specimen exactly and its condition holds;
- * every specimen must then occur exactly its count in each configuration and
- * tier that ran. */
+/* Applies the specimen list to a finished run. A failure becomes a skip,
+ * known-open or accepted only if it matches a specimen and one of its
+ * occurrences exactly and its condition holds; each specimen must then cover
+ * exactly its occurrences in each configuration and tier that ran, and each
+ * page must keep its expected keyboard stops. */
 function applySpecimens(configs: ConfigResult[], pages: string[], tiers: string[]): string[] {
   const problems: string[] = [];
   for (const config of configs) {
     for (const result of config.results as Classified[]) {
       if (result.status !== "failed") continue;
-      const entry = specimens.find(candidate => candidate.page === result.page && candidate.signature === result.signature && candidate.status === result.raw && (candidate.reason === undefined || candidate.reason === result.detail) && specimenApplies(candidate, config.zoom, config.mode, result.tier));
+      const entry = specimens.find(candidate => candidate.page === result.page && candidate.signature === result.signature && candidate.occurrences.includes(result.occurrence!) && candidate.status === result.raw && (candidate.reason === undefined || candidate.reason === result.detail) && specimenApplies(candidate, config.zoom, config.mode, result.tier));
       if (!entry) continue;
       if (!conditionHolds[entry.condition](result)) {
         result.reason = `${result.reason}; specimen condition ${entry.condition} does not hold`;
@@ -617,17 +665,29 @@ function applySpecimens(configs: ConfigResult[], pages: string[], tiers: string[
     for (const [index, entry] of specimens.entries()) {
       if (!pages.includes(entry.page)) continue;
       for (const tier of tiers) {
-        const expected = specimenApplies(entry, config.zoom, config.mode, tier) ? entry.count : 0;
-        const observed = (config.results as Classified[]).filter(result => result.tier === tier && result.specimen === index).length;
-        if (observed !== expected) problems.push(`${config.zoom}x ${config.mode} ${tier} ${entry.page} ${entry.signature}: ${entry.kind} specimen expected ${expected}, observed ${observed}`);
+        const expected = specimenApplies(entry, config.zoom, config.mode, tier) ? entry.occurrences.join(",") : "";
+        const observed = (config.results as Classified[]).filter(result => result.tier === tier && result.specimen === index).map(result => result.occurrence).sort((a, b) => a! - b!).join(",");
+        if (observed !== expected) problems.push(`${config.zoom}x ${config.mode} ${tier} ${entry.page} ${entry.signature}: ${entry.kind} specimen expected occurrences [${expected}], observed [${observed}]`);
+      }
+    }
+    for (const page of pages) {
+      const table = expectedStops[page];
+      if (table === undefined) {
+        problems.push(`${page}: no expected keyboard stop count`);
+        continue;
+      }
+      const expected = Array.isArray(table) ? table[config.zoom === 1 ? 0 : 1] : table;
+      for (const tier of tiers) {
+        const observed = config.results.filter(result => result.page === page && result.tier === tier).length;
+        if (observed < expected) problems.push(`${config.zoom}x ${config.mode} ${tier} ${page}: expected ${expected} keyboard stops, found ${observed}`);
       }
     }
   }
   return problems;
 }
 
-async function runMatrix(browser: Browser, origin: string, options: { pages: typeof proofPages; tiers: string[]; modes: string[]; zooms: number[]; injectCss?: string }) {
-  return Promise.all(options.zooms.flatMap(zoom => options.modes.map(mode => runConfig(browser, origin, zoom, mode, options.pages, options.tiers, options.injectCss ?? ""))));
+async function runMatrix(browser: Browser, origin: string, options: { pages: typeof proofPages; tiers: string[]; modes: string[]; zooms: number[]; injectCss?: string; injectJs?: string }) {
+  return Promise.all(options.zooms.flatMap(zoom => options.modes.map(mode => runConfig(browser, origin, zoom, mode, options.pages, options.tiers, options.injectCss ?? "", options.injectJs ?? ""))));
 }
 
 function summarise(configs: ConfigResult[]) {
@@ -645,10 +705,10 @@ function summarise(configs: ConfigResult[]) {
 
 /* Regression set. Each mutation must fail the full verdict on its subset,
  * and the same subset without it must pass. The first four are covers of
- * the tagged logo link's ring (Codex review, 2026-11-27); the last four are
- * gate escapes (Codex re-check, 2026-11-28). */
+ * the tagged logo link's ring (Codex review, 2026-11-27); the rest are gate
+ * escapes found by the Codex re-checks of rounds 2 and 4 (2026-11-28). */
 const negativeCover = (left: string, right: string, height: string, background: string) => `.bf-top-navigation-logo .bf-top-navigation-link:focus-visible::before { content: "" !important; position: absolute !important; display: block !important; inset: auto ${right} 0 ${left} !important; width: auto !important; height: ${height} !important; background: ${background} !important; z-index: 1 !important; pointer-events: none !important; visibility: visible !important; }`;
-interface SelfTest { name: string; css: string; pages: string[]; tiers: string[]; modes: string[]; zooms: number[]; }
+interface SelfTest { name: string; css: string; js?: string; pages: string[]; tiers: string[]; modes: string[]; zooms: number[]; }
 const logoSubset = { pages: ["top-navigation"], tiers: ["editorial"], modes: ["light"] };
 const negatives: SelfTest[] = [
   { name: "negative-full-2px", css: negativeCover("0", "0", "2px", "rgb(255, 0, 0)"), ...logoSubset, zooms: [1] },
@@ -658,12 +718,19 @@ const negatives: SelfTest[] = [
   { name: "sticky-cover", css: ".pc-footer { position: fixed !important; inset: 0 !important; z-index: 999999 !important; background: red !important; pointer-events: auto !important; }", ...logoSubset, zooms: [1] },
   { name: "deduplicated-card", css: ".bf-linked-logo-section-card:nth-of-type(2):focus-visible { outline: none !important; box-shadow: none !important; }", pages: ["linked-logo-section"], tiers: ["os"], modes: ["light"], zooms: [1] },
   { name: "no-range-thumb", css: ".bf-theme input[type=range]:focus-visible::-webkit-slider-thumb { outline: none !important; box-shadow: none !important; }", pages: ["range"], tiers: ["editorial", "os"], modes: ["light"], zooms: [1] },
-  { name: "known-open-cover", css: ".bf-checkbox-input:checked:focus-visible + .bf-checkbox-label::after { content: \"\" !important; position: absolute !important; display: block !important; inset: 0 !important; height: 1em !important; width: 1em !important; background: red !important; transform: none !important; z-index: 5 !important; opacity: 1 !important; forced-color-adjust: none !important; }", pages: ["drawer-panel"], tiers: ["editorial", "os"], modes: ["forced"], zooms: [1] }
+  { name: "known-open-cover", css: ".bf-checkbox-input:checked:focus-visible + .bf-checkbox-label::after { content: \"\" !important; position: absolute !important; display: block !important; inset: 0 !important; height: 1em !important; width: 1em !important; background: red !important; transform: none !important; z-index: 5 !important; opacity: 1 !important; forced-color-adjust: none !important; }", pages: ["drawer-panel"], tiers: ["editorial", "os"], modes: ["forced"], zooms: [1] },
+  // Final round (Codex re-check of round 4, 2026-11-28).
+  { name: "range-permanent-blur", css: ".bf-theme input[type=range]:not(:focus-visible)::-webkit-slider-thumb { outline: 2px solid var(--bf-color-focus) !important; outline-offset: -2px !important; }", pages: ["range"], tiers: ["editorial", "os"], modes: ["light"], zooms: [1] },
+  { name: "range-outward-red", css: ".bf-theme input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px red !important; }", pages: ["range"], tiers: ["editorial", "os"], modes: ["light"], zooms: [1] },
+  { name: "edge-chrome-late", css: "", js: "let cover; const edge = () => { const target = document.querySelector('.pc-content button.bf-button:not([disabled])'); if (document.activeElement !== target || !document.body.classList.contains('is-dark')) { if (cover) cover.style.display = 'none'; return; } if (!cover) { cover = Object.assign(document.createElement('div'), { id: 'review-chrome-late' }); document.body.append(cover); cover.style.cssText = 'position:fixed;z-index:999999;background:red;pointer-events:auto;'; } const r = target.getBoundingClientRect(); Object.assign(cover.style, { display: 'block', left: (r.left + r.width * 0.25) + 'px', top: (r.bottom - 2) + 'px', width: r.width * 0.5 + 'px', height: '2px' }); }; document.addEventListener('focusin', edge); document.addEventListener('focusout', () => { if (cover) cover.style.display = 'none'; }); window.addEventListener('scroll', edge, true);", pages: ["button"], tiers: ["editorial"], modes: ["dark"], zooms: [1] },
+  { name: "empty-top-navigation", css: ".pc-content :is(a[href], button, input, select, textarea, summary, [tabindex]) { visibility: hidden !important; }", pages: ["top-navigation"], tiers: ["editorial"], modes: ["light"], zooms: [1] },
+  { name: "fragment-swap", css: "", js: "const links = document.querySelectorAll('.bf-table tbody td > a'); links[0].style.whiteSpace = 'nowrap'; links[1].innerHTML = 'maas-<br>db-03';", pages: ["application-layout"], tiers: ["editorial"], modes: ["light"], zooms: [1.5] },
+  { name: "fragment-new", css: "", js: "const links = document.querySelectorAll('.bf-table tbody td > a'); links[1].innerHTML = 'maas-<br>db-03';", pages: ["application-layout"], tiers: ["editorial"], modes: ["light"], zooms: [1.5] }
 ];
 
 async function gate(browser: Browser, origin: string, test: Omit<SelfTest, "name">) {
   const pages = proofPages.filter(page => test.pages.includes(page.name));
-  const configs = await runMatrix(browser, origin, { pages, tiers: test.tiers, modes: test.modes, zooms: test.zooms, injectCss: test.css });
+  const configs = await runMatrix(browser, origin, { pages, tiers: test.tiers, modes: test.modes, zooms: test.zooms, injectCss: test.css, injectJs: test.js });
   const problems = applySpecimens(configs, test.pages, test.tiers);
   const failures = configs.flatMap(config => config.results.filter(result => result.status === "failed").map(result => `${config.zoom}x ${config.mode} ${result.tier} ${result.page} ${result.signature}#${result.occurrence}: ${result.reason}`));
   const errors = configs.flatMap(config => config.errors);
@@ -682,7 +749,7 @@ async function main() {
       for (const test of negatives) {
         const subset = JSON.stringify({ pages: test.pages, tiers: test.tiers, modes: test.modes, zooms: test.zooms });
         if (!controls.has(subset)) {
-          const control = await gate(browser, origin, { ...test, css: "" });
+          const control = await gate(browser, origin, { ...test, css: "", js: "" });
           controls.set(subset, control);
           const ok = control.passed && control.stops > 0;
           report.push({ test: `control ${subset}`, expected: "pass", ok, ...control });
@@ -724,9 +791,9 @@ async function main() {
       for (const error of errors.slice(0, 10)) console.log(`  error ${error.zoom}x ${error.mode}: ${error.message}`);
       for (const problem of specimenProblems) console.log(`  specimen ${problem}`);
       if (args.has("record")) {
-        const groups = new Map<string, number>();
-        for (const { zoom, mode, results } of configs) for (const result of results as Classified[]) if (result.status !== "passed") { const key = JSON.stringify({ page: result.page, status: result.raw, signature: result.signature, reason: result.raw === "measured" ? result.detail : undefined, conditions: Object.keys(conditionHolds).filter(name => conditionHolds[name](result)), cfg: `${zoom}|${mode}|${result.tier}` }); groups.set(key, (groups.get(key) ?? 0) + 1); }
-        await fs.writeFile(path.join(outDir, "record.json"), `${JSON.stringify([...groups].map(([key, count]) => ({ ...JSON.parse(key), count })), null, 2)}\n`);
+        const groups = new Map<string, number[]>();
+        for (const { zoom, mode, results } of configs) for (const result of results as Classified[]) if (result.status !== "passed") { const key = JSON.stringify({ page: result.page, status: result.raw, signature: result.signature, reason: result.raw === "measured" ? result.detail : undefined, conditions: Object.keys(conditionHolds).filter(name => conditionHolds[name](result)), cfg: `${zoom}|${mode}|${result.tier}` }); groups.set(key, [...(groups.get(key) ?? []), result.occurrence!]); }
+        await fs.writeFile(path.join(outDir, "record.json"), `${JSON.stringify([...groups].map(([key, occurrences]) => ({ ...JSON.parse(key), occurrences })), null, 2)}\n`);
       }
       if (failures.length || errors.length || specimenProblems.length) exitCode = 1;
     }
