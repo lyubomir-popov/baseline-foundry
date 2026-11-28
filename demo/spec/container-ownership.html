@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-spec-root="../..">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Container ownership · Baseline Foundry</title>
+    <link id="spec-tier-stylesheet" rel="stylesheet" href="../../dist/tiers/editorial/styles.css" />
+    <link rel="stylesheet" href="../spec-shell.css" />
+    <style>
+      .ownership-page { max-inline-size: none; }
+      .ownership-intro { max-inline-size: 68ch; }
+      .ownership-layout { display: grid; grid-template-columns: minmax(0, 38rem) minmax(16rem, 1fr); column-gap: 2rem; align-items: start; }
+      .ownership-canvas { position: relative; }
+      .ownership-gutter { position: relative; min-block-size: 1rem; }
+      .ownership-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+      .ownership-band { position: absolute; opacity: 0.45; }
+      .ownership-band.is-zero { opacity: 0.9; }
+      .ownership-leader { position: absolute; block-size: 0.0625rem; opacity: 0.6; }
+      .ownership-label { position: absolute; inset-inline: 0; font: 0.75rem/1.3 ui-monospace, monospace; padding: 0.125rem 0.25rem; border-inline-start: 0.1875rem solid currentColor; background: var(--bf-color-background-default); }
+      .ownership-label b { font-weight: 700; }
+      .ownership-label span { display: block; color: var(--bf-color-text-default); }
+      .ownership-key { font: 0.8rem/1.4 ui-monospace, monospace; }
+      .is-role-attached { color: #6b6b6b; background-color: #6b6b6b; }
+      .is-role-item { color: #2379cb; background-color: #2379cb; }
+      .is-role-group { color: #0e8420; background-color: #0e8420; }
+      .is-role-section { color: #c7162b; background-color: #c7162b; }
+      .is-role-undecided { color: #b35c00; background-color: #b35c00; }
+      .ownership-label.is-role-attached, .ownership-label.is-role-item, .ownership-label.is-role-group, .ownership-label.is-role-section, .ownership-label.is-role-undecided { background-color: var(--bf-color-background-default); }
+      .ownership-narrow { inline-size: 18rem; }
+      .ownership-footer { inline-size: max-content; }
+    </style>
+  </head>
+  <body class="bf-theme bf-tier-editorial" data-page-tier-options="editorial,documentation,app,os" data-page-baseline-default="off" data-page-section-label="Spacing">
+    <main class="bf-page is-fill ownership-page">
+      <header class="bf-stack is-dense ownership-intro">
+        <h1>Container ownership</h1>
+        <p>An explanatory example, not a place to judge values. One composition of real BF components; every gap is labelled with the size its owning container sets, that container, and the semantic role the spacing catalog assigns (“Which gap belongs between these children?”). Switch tiers to see each role resolve. Where text metrics make the painted edges differ from that size, the label also gives the edge distance; where BF’s current binding differs from the role, the label says so.</p>
+        <p class="ownership-key">Grey: 0, attached field rule · Blue: item · Green: group · Red: section · Orange: undecided box-to-box gap (current value shown; candidates noted).</p>
+      </header>
+
+      <div class="ownership-layout">
+        <div class="ownership-canvas" id="ownership-canvas">
+          <div class="bf-stack is-section" data-ann="page">
+            <section class="bf-section bf-stack" data-ann="section-1">
+              <h2 class="bf-h4" data-ann="section-1-heading">Project settings</h2>
+
+              <form class="bf-stack" data-ann="form" onsubmit="return false">
+                <div class="bf-field" data-ann="field-name">
+                  <label class="bf-form-label" for="ownership-name" data-ann="field-name-label">Project name</label>
+                  <div class="bf-control" data-ann="field-name-control"><span class="bf-field-boundary"><input class="bf-input" id="ownership-name" type="text" value="Atlas" /></span></div>
+                  <p class="bf-form-help" data-ann="field-name-help">Teammates see this name in lists and search.</p>
+                </div>
+
+                <div class="bf-field is-error" data-ann="field-path">
+                  <label class="bf-form-label" for="ownership-path" data-ann="field-path-label">Export path</label>
+                  <div class="bf-control" data-ann="field-path-control"><span class="bf-field-boundary"><input class="bf-input" id="ownership-path" type="text" placeholder="Choose a path" /></span></div>
+                  <p class="bf-validation-message" data-ann="field-path-message">A writable export destination is required.</p>
+                </div>
+
+                <div class="bf-field is-radio" data-ann="choices">
+                  <span class="bf-form-label" id="ownership-visibility">Visibility</span>
+                  <div class="bf-control" role="radiogroup" aria-labelledby="ownership-visibility" data-ann="choices-list">
+                    <div class="bf-radio" data-ann="choice-1"><input class="bf-radio-input" id="ownership-private" name="ownership-visibility" type="radio" checked /><label class="bf-radio-label" for="ownership-private">Private</label></div>
+                    <div class="bf-radio" data-ann="choice-2"><input class="bf-radio-input" id="ownership-team" name="ownership-visibility" type="radio" /><label class="bf-radio-label" for="ownership-team">Team</label></div>
+                    <div class="bf-radio" data-ann="choice-3"><input class="bf-radio-input" id="ownership-public" name="ownership-visibility" type="radio" /><label class="bf-radio-label" for="ownership-public">Public</label></div>
+                  </div>
+                </div>
+
+                <div class="bf-option-grid" data-ann="boxed-side">
+                  <button class="bf-option-card is-active" type="button" data-ann="boxed-side-1"><span class="bf-option-card-label">Landscape</span><span class="bf-option-card-meta">1280 × 720</span></button>
+                  <button class="bf-option-card" type="button" data-ann="boxed-side-2"><span class="bf-option-card-label">Portrait</span><span class="bf-option-card-meta">1080 × 1920</span></button>
+                </div>
+
+                <div class="bf-choice-list ownership-narrow" data-ann="boxed-stack">
+                  <label class="bf-choice-row" data-ann="boxed-stack-1"><input type="radio" name="ownership-format" checked /><span class="bf-choice-row-name">Square</span><span class="bf-choice-row-meta">1080 × 1080</span></label>
+                  <label class="bf-choice-row" data-ann="boxed-stack-2"><input type="radio" name="ownership-format" /><span class="bf-choice-row-name">Story</span><span class="bf-choice-row-meta">1080 × 1920</span></label>
+                </div>
+
+                <div class="bf-panel-footer ownership-footer" data-ann="footer">
+                  <button class="bf-button is-base" type="button" data-ann="footer-cancel">Cancel</button>
+                  <button class="bf-button is-positive" type="submit" data-ann="footer-save">Save</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="bf-section bf-stack" data-ann="section-2">
+              <h2 class="bf-h4" data-ann="section-2-heading">Recent projects</h2>
+              <div class="bf-stack" data-ann="cards">
+                <article class="bf-card bf-stack" data-ann="card-1">
+                  <header class="bf-card-header" data-ann="card-1-header"><h3 class="bf-h5">Workspace</h3><p class="bf-h4">Atlas</p></header>
+                  <div class="bf-card-content" data-ann="card-1-content"><p class="bf-body">Edited two hours ago by the brand team.</p></div>
+                </article>
+                <article class="bf-card bf-stack" data-ann="card-2">
+                  <header class="bf-card-header"><h3 class="bf-h5">Workspace</h3><p class="bf-h4">Summit</p></header>
+                  <div class="bf-card-content"><p class="bf-body">Edited yesterday by the events team.</p></div>
+                </article>
+              </div>
+            </section>
+          </div>
+          <div class="ownership-layer" id="ownership-layer" aria-hidden="true"></div>
+        </div>
+        <div class="ownership-gutter" id="ownership-gutter" aria-label="Gap annotations"></div>
+      </div>
+    </main>
+    <script type="module" src="./container-ownership.js"></script>
+  </body>
+</html>
