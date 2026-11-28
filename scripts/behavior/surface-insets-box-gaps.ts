@@ -11,7 +11,7 @@ type Expectations = {
   gutter: Record<Viewport, Record<Tier, number>>;
   overlay: Record<Tier, number>;
   current: {
-    cardInner: Record<Tier, number>;
+    itemGap: Record<Tier, number>;
     optionGap: Record<Tier, number>;
     overlayFrame: Record<Tier, number>;
     gutter: Record<Viewport, Record<Tier, number>>;
@@ -21,8 +21,8 @@ type Expectations = {
 const tiers: Tier[] = ["editorial", "documentation", "app", "os"];
 const pagePath = "/demo/spec/buckets/23-surface-insets-box-gaps.html";
 
-// Brief 23 values (px at a 16px root). OS rows: the tier group gap, the App
-// gutter and the App overlay inset, flagged on the page.
+// Brief 23 values (px at a 16px root). OS: the tier group gap, the live page
+// grid gutter and, flagged on the page, the App overlay inset.
 export const surfaceInsetExpectations: Expectations = {
   group: { editorial: 24, documentation: 20, app: 20, os: 24 },
   gutter: {
@@ -32,7 +32,7 @@ export const surfaceInsetExpectations: Expectations = {
   overlay: { editorial: 24, documentation: 16, app: 16, os: 16 },
   // Shipped main values the current specimens must keep.
   current: {
-    cardInner: { editorial: 8, documentation: 4, app: 4, os: 4 },
+    itemGap: { editorial: 8, documentation: 4, app: 4, os: 4 },
     optionGap: { editorial: 16, documentation: 12, app: 12, os: 8 },
     overlayFrame: { editorial: 16, documentation: 12, app: 12, os: 8 },
     gutter: {
@@ -71,10 +71,11 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
         const title = sample.querySelector("[data-title-part]")!;
         const content = sample.querySelector("[data-content-part]")!;
         const inner = title.parentElement!.matches(".bf-card-inner");
-        near(`${label} title → content`, blockGap(title, content), proposed || !inner ? expect.group[tier] : expect.current.cardInner[tier]);
-      } else if (kind === "option-stack" || kind === "card-stack") {
+        near(`${label} title → content`, blockGap(title, content), proposed || !inner ? expect.group[tier] : expect.current.itemGap[tier]);
+      } else if (kind === "option-stack" || kind === "choice-stack" || kind === "card-stack") {
         const [a, b] = sample.querySelector("[data-gap-owner]")!.children;
-        near(`${label} box → box`, blockGap(a, b), proposed || kind === "card-stack" ? expect.group[tier] : expect.current.optionGap[tier]);
+        const current = kind === "card-stack" ? expect.group[tier] : kind === "choice-stack" ? expect.current.itemGap[tier] : expect.current.optionGap[tier];
+        near(`${label} box → box`, blockGap(a, b), proposed ? expect.group[tier] : current);
       } else if (kind === "grid") {
         const viewport = sample.dataset.viewport as Viewport;
         const frame = sample.querySelector("iframe")!;
@@ -98,12 +99,22 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
         const frame = proposed ? 0 : expect.current.overlayFrame[tier];
         near(`${label} frame block start`, parseFloat(style.paddingBlockStart), frame);
         near(`${label} frame block end`, parseFloat(style.paddingBlockEnd), frame);
-        for (const part of parts) {
+        // Shipped dividers: Modal header (block end), Modal and SidePanel
+        // footers (block start). The SidePanel header has none.
+        const dividerEnd = (part: Element) => part.matches(".bf-modal-header");
+        const dividerStart = (part: Element) => part.matches(".bf-modal-footer, .bf-panel-footer");
+        parts.forEach((part, index) => {
           const partStyle = getComputedStyle(part);
+          const previous = parts[index - 1];
+          // A seam without a divider gets one inset: the later part drops its start.
+          const undividedSeam = previous && !dividerEnd(previous) && !dividerStart(part);
           const inset = proposed ? expect.overlay[tier] : 0;
-          near(`${label} ${part.className} block start`, parseFloat(partStyle.paddingBlockStart), inset);
+          near(`${label} ${part.className} block start`, parseFloat(partStyle.paddingBlockStart), undividedSeam ? 0 : inset);
           near(`${label} ${part.className} block end`, parseFloat(partStyle.paddingBlockEnd), inset);
-        }
+          if (proposed && undividedSeam) {
+            near(`${label} undivided seam ${previous.className} → ${part.className} insets`, parseFloat(getComputedStyle(previous).paddingBlockEnd) + parseFloat(partStyle.paddingBlockStart), expect.overlay[tier]);
+          }
+        });
         for (let index = 1; index < parts.length; index++) {
           near(`${label} ${parts[index - 1].className} → ${parts[index].className}`, blockGap(parts[index - 1], parts[index]), proposed ? 0 : expect.group[tier]);
         }
@@ -144,7 +155,8 @@ export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> 
       ...tiers.map(tier => ({ name: `group gap ${tier}`, selector: `[data-section="stacked-boxes"] .b23-tier[data-tier="${tier}"]`, property: "--bf-section-space-shallow", frame: false, expect: new RegExp(`stacked-boxes/${tier}/Proposed`) })),
       ...tiers.map(tier => ({ name: `card title group gap ${tier}`, selector: `[data-section="card-title"] .b23-tier[data-tier="${tier}"]`, property: "--bf-section-space-shallow", frame: false, expect: new RegExp(`card-title/${tier}/Proposed`) })),
       ...(["large", "small"] as const).flatMap(viewport => tiers.map(tier => ({ name: `gutter ${viewport} ${tier}`, selector: `[data-section="grid-${viewport}"] .b23-tier[data-tier="${tier}"] .b23-sample[data-variant="proposed"] iframe`, property: "--bf-grid-gap-inline", frame: true, expect: new RegExp(`grid-${viewport}/${tier}/Proposed.*option → option`) }))),
-      ...tiers.map(tier => ({ name: `overlay inset ${tier}`, selector: `[data-section="overlays"] .b23-tier[data-tier="${tier}"] .b23-sample[data-variant="proposed"] .b23-proposed`, property: "--b23-overlay-block-inset", frame: false, expect: new RegExp(`overlays/${tier}/Proposed`) }))
+      ...tiers.map(tier => ({ name: `overlay inset ${tier}`, selector: `[data-section="overlays"] .b23-tier[data-tier="${tier}"] .b23-sample[data-variant="proposed"] .b23-proposed`, property: "--b23-overlay-block-inset", frame: false, expect: new RegExp(`overlays/${tier}/Proposed`) })),
+      ...tiers.map(tier => ({ name: `undivided seam ${tier}`, selector: `[data-section="overlays"] .b23-tier[data-tier="${tier}"] .b23-sample[data-variant="proposed"] .bf-panel-content`, property: "padding-block-start", frame: false, expect: new RegExp(`overlays/${tier}/Proposed · SidePanel.*undivided seam`) }))
     ];
     for (const mutation of mutationsToRun) {
       await page.evaluate(({ selector, property, frame }) => {

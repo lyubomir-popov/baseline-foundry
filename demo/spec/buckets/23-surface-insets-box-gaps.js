@@ -10,6 +10,8 @@ const cardWithHeader = (title, span = "") => `<article class="bf-card b23-card${
 const cardWithInner = title => `<article class="bf-card b23-card" data-box><div class="bf-card-inner"><p class="bf-h4" data-title-part>${title}</p><p class="bf-body" data-content-part>${body}</p></div></article>`;
 const optionCard = (label, meta, active = false) => `<button class="bf-option-card${active ? " is-active" : ""}" type="button" data-box><span class="bf-option-card-label">${label}</span><span class="bf-option-card-meta">${meta}</span></button>`;
 const optionCards = optionCard("Landscape", "1280 × 720", true) + optionCard("Portrait", "1080 × 1920");
+const choiceRow = (name, meta, checked = false) => `<label class="bf-choice-row"><input type="radio" name="__GROUP__"${checked ? " checked" : ""} /><span class="bf-choice-row-name">${name}</span><span class="bf-choice-row-meta">${meta}</span></label>`;
+const choiceRows = choiceRow("Square", "1080 × 1080", true) + choiceRow("Story", "1080 × 1920");
 const modal = `<div class="bf-modal-dialog b23-modal" data-overlay="modal" data-owner><header class="bf-modal-header"><h2 class="bf-modal-title">Export image</h2><button class="bf-modal-close" type="button">Close</button></header><div class="bf-modal-body"><p class="bf-body">Choose a format and a destination for the exported image.</p></div><footer class="bf-modal-footer"><button class="bf-button is-base" type="button">Cancel</button><button class="bf-button" type="button">Export</button></footer></div>`;
 const panel = `<section class="bf-panel b23-panel" data-overlay="panel" data-owner aria-label="Quick settings"><header class="bf-panel-header"><h2 class="bf-panel-title">Quick settings</h2><button class="bf-panel-toggle" type="button">Close</button></header><div class="bf-panel-content"><p class="bf-body">Keep this surface close to its related workspace controls.</p></div><footer class="bf-panel-footer"><button class="bf-button is-base" type="button">Cancel</button><button class="bf-button" type="button">Apply</button></footer></section>`;
 
@@ -28,11 +30,13 @@ const sections = [
   {
     id: "stacked-boxes",
     title: "Stacked boxes",
-    note: "Proposed: stacked Option Cards and stacked Cards are one root line height apart.",
+    note: "Proposed: stacked Option Cards, boxed Choice Rows and Cards are one root line height apart. A Choice Row's trailing baseline compensation adds to the visible distance.",
     specimens: [
       ["option-stack", "Current · Option Card stack", `<div class="bf-option-grid b23-stack" data-gap-owner>${optionCards}</div>`, false],
+      ["choice-stack", "Current · Choice Row list", `<div class="bf-choice-list b23-stack" data-gap-owner>${choiceRows}</div>`, false],
       ["card-stack", "Current · Card stack", `<div class="bf-stack b23-stack" data-gap-owner>${cardWithHeader("Atlas")}${cardWithHeader("Summit")}</div>`, false],
       ["option-stack", "Proposed · Option Card stack", `<div class="bf-option-grid b23-stack" data-gap-owner>${optionCards}</div>`, true],
+      ["choice-stack", "Proposed · Choice Row list", `<div class="bf-choice-list b23-stack" data-gap-owner>${choiceRows}</div>`, true],
       ["card-stack", "Proposed · Card stack", `<div class="bf-stack b23-stack" data-gap-owner>${cardWithHeader("Atlas")}${cardWithHeader("Summit")}</div>`, true]
     ]
   },
@@ -42,6 +46,7 @@ const sections = [
     note: viewport === "large"
       ? "Proposed: boxes side by side in grid columns are one grid gutter apart. At Large the gutter is 32px on Site and Docs and 24px on App. Each frame is a real viewport, and the gap is read from its page grid."
       : "At Small the grid gutter is 24px in every tier.",
+    flag: viewport === "large" ? "OS has no gutter value of its own: it reads the live page grid, 32px at Large, not App's 24px." : null,
     specimens: [
       ["grid", `Current · Cards in the page grid and an Option Card row`, viewport, false],
       ["grid", `Proposed · both one grid gutter apart`, viewport, true]
@@ -50,13 +55,13 @@ const sections = [
   {
     id: "overlays",
     title: "Overlay block inset",
-    note: "Proposed: Modal and SidePanel header, content and footer block inset of 24px on Site and 16px on Docs and App. Inline gutters are unchanged. Both overlays are rendered open in place.",
+    note: "Proposed: Modal and SidePanel header, content and footer block inset of 24px on Site and 16px on Docs and App. Each divided part pads its own edges; seams without a divider get one inset. Inline gutters are unchanged. Both overlays are rendered open in place.",
     flag: "OS has no owner value yet. The proposed OS specimens show the App value.",
     specimens: [
       ["overlay", "Current · Modal", modal, false],
       ["overlay", "Proposed · Modal", modal, true],
       ["overlay", "Current · SidePanel", panel, false],
-      ["overlay", "Proposed · SidePanel", panel, true]
+      ["overlay", "Proposed · SidePanel · header without divider", panel, true]
     ]
   }
 ];
@@ -69,6 +74,7 @@ function frameDocument(tier, proposed) {
 
 const root = document.querySelector("#b23-sections");
 const frames = [];
+let radioGroups = 0;
 for (const section of sections) {
   const element = document.createElement("section");
   element.className = "b23-section";
@@ -97,7 +103,7 @@ for (const section of sections) {
         frame.srcdoc = frameDocument(tier, proposed);
         frames.push(new Promise(resolve => frame.addEventListener("load", resolve, { once: true })));
       } else {
-        sample.innerHTML = `<div class="b23-probe bucket-probe${proposed ? " b23-proposed" : ""}">${markup}</div>`;
+        sample.innerHTML = `<div class="b23-probe bucket-probe${proposed ? " b23-proposed" : ""}">${markup.replaceAll("__GROUP__", `b23-choice-${++radioGroups}`)}</div>`;
       }
       sample.insertAdjacentHTML("beforeend", `<span class="b23-caption${proposed ? " is-proposed" : ""}">${captionText}</span><pre hidden aria-label="Computed evidence"></pre>`);
       track.append(sample);
@@ -125,10 +131,10 @@ function measure(sample) {
     const content = sample.querySelector("[data-content-part]");
     return { titleToContent: blockGap(title, content), ownerRowGap: parseFloat(getComputedStyle(title.parentElement).rowGap) };
   }
-  if (kind === "option-stack" || kind === "card-stack") {
+  if (kind === "option-stack" || kind === "choice-stack" || kind === "card-stack") {
     const owner = sample.querySelector("[data-gap-owner]");
     const [a, b] = owner.children;
-    return { boxToBox: blockGap(a, b), ownerRowGap: parseFloat(getComputedStyle(owner).rowGap) };
+    return { boxToBox: blockGap(a, b), visibleBoxToBox: b.getBoundingClientRect().top - a.getBoundingClientRect().bottom, ownerRowGap: parseFloat(getComputedStyle(owner).rowGap) };
   }
   if (kind === "grid") {
     const doc = sample.querySelector("iframe").contentDocument;
@@ -181,7 +187,7 @@ function paintBands(sample, track, layer) {
     const content = sample.querySelector("[data-content-part]");
     // A title in the Card header is separated by the Card frame's group gap.
     band(layer, track, title.parentElement.matches(".bf-card") ? "group" : "other", between(title, content, "block"));
-  } else if (kind === "option-stack" || kind === "card-stack") {
+  } else if (kind === "option-stack" || kind === "choice-stack" || kind === "card-stack") {
     const [a, b] = sample.querySelector("[data-gap-owner]").children;
     band(layer, track, proposed || kind === "card-stack" ? "group" : "other", between(a, b, "block"));
   } else if (kind === "grid") {
@@ -244,7 +250,7 @@ function baselineTarget(sample) {
   if (sample.dataset.kind === "reference") return sample.querySelector("[data-target]");
   if (sample.dataset.kind === "overlay") return sample.querySelector(".bf-modal-title, .bf-panel-title");
   if (sample.dataset.kind === "grid") return null;
-  return sample.querySelector("[data-title-part] .bf-h4, p[data-title-part], .bf-option-card-label, .bf-card-header .bf-h4");
+  return sample.querySelector("[data-title-part] .bf-h4, p[data-title-part], .bf-option-card-label, .bf-choice-row-name, .bf-card-header .bf-h4");
 }
 
 function installOverlayMarkers() {

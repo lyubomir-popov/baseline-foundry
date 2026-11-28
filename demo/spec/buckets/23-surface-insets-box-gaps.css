@@ -8,6 +8,10 @@
   row-gap: var(--bf-section-space-shallow);
 }
 
+.b23-proposed .bf-choice-list {
+  row-gap: var(--bf-section-space-shallow);
+}
+
 /* Major overlays: 1.5rem on Sites, 1rem on Docs and Apps. OS has no owner value
    yet and shows the App value. */
 .b23-proposed {
@@ -23,8 +27,8 @@
   --b23-overlay-block-inset: 1rem;
 }
 
-/* The header and footer carry dividers, so each part is its own surface and
-   pads its own block edges; the frame adds no block padding or gap. */
+/* A part with its own divider is a surface and pads its own block edges; the
+   frame adds no block padding or gap. */
 .b23-proposed :is(.bf-modal-dialog, .bf-panel) {
   gap: 0;
   padding-block: 0;
@@ -32,4 +36,10 @@
 
 .b23-proposed :is(.bf-modal-header, .bf-modal-body, .bf-modal-footer, .bf-panel-header, .bf-panel-content, .bf-panel-footer) {
   padding-block: var(--b23-overlay-block-inset);
+}
+
+/* Adjacent insets never add up in a seam. The SidePanel header has no
+   divider, so the content below it drops its block-start inset. */
+.b23-proposed .bf-panel-header + .bf-panel-content {
+  padding-block-start: 0;
 }
