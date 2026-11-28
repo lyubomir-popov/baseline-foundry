@@ -98,8 +98,6 @@ const specimens: Specimen[] = [
   { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,,", zooms: [1.5], occurrences: [10, 11, 12, 13, 14, 15], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
   { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-accordion-button|bf-side-navigation-item|,,,true", zooms: [1.5], occurrences: [2], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
   { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,page,", zooms: [1.5], occurrences: [2], condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
-  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], occurrences: [1, 2], condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" },
-  { kind: "accepted", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-information.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], occurrences: [1], condition: "ring-shade-apex", note: "owner accepted, 2026-11-28: invisible sub-pixel; no paint covers the apex, Chromium composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black)" }
 ];
 /* Keyboard stops each page must have in every tier and mode, at 100% and,
  * where its 960px layout differs, at 150%. Fewer stops fail: a stop that is
@@ -516,13 +514,14 @@ function sampleRingEdges(focusedImage: Image, clip: { x: number; y: number }, zo
     const residual = Math.max(...value.map((channel, i) => Math.abs(channel - (background[i] + share * axis[i]))));
     return residual <= blendResidual ? share : 0;
   };
-  // A ring shade is the ring colour scaled toward black: Chromium composites
-  // the antialiased pixels of a ring's full-radius apex toward black instead
-  // of the background at 150%. It only explains a bounded known-open
+  // A ring shade is the ring colour scaled toward black: at 150% Chromium
+  // composites a ring row that a container clips by a sub-pixel toward black
+  // instead of the background (k 0.89-0.95 measured). Opaque or near-black
+  // paint is not a shade. It only explains a bounded owner-accepted
   // specimen; it never passes an edge on its own.
   const isShade = (value: Rgb) => {
     const k = (value[0] + value[1] + value[2]) / (expected[0] + expected[1] + expected[2]);
-    return k < 1 && value.every((channel, i) => Math.abs(channel - expected[i] * k) <= 6);
+    return k >= 0.75 && k < 1 && value.every((channel, i) => Math.abs(channel - expected[i] * k) <= 6);
   };
   // Each antialiased neighbour blends ring with the pixel beyond it.
   const ringMass = (pixels: Array<Rgb | null>, shade = false) => {
@@ -546,7 +545,9 @@ function sampleRingEdges(focusedImage: Image, clip: { x: number; y: number }, zo
   };
   const L = (rect.left - clip.x) * zoom, R = (rect.right - clip.x) * zoom;
   const T = (rect.top - clip.y) * zoom, B = (rect.bottom - clip.y) * zoom;
-  const corner = radius * zoom + band;
+  // Corner radii larger than half the box resolve to half of it, as CSS
+  // scales them, so a pill keeps its straight top and bottom runs.
+  const corner = Math.min(radius, (rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2) * zoom + band;
   const isRing = (x: number, y: number, shade = false) => x >= 0 && y >= 0 && x < focusedImage.width && y < focusedImage.height && (distance(pixel(focusedImage, x, y), expected) <= ringTolerance || (shade && isShade(pixel(focusedImage, x, y))));
   const edgeDefs = {
     top: { from: L, to: R, outer: Math.round(T), dir: 1, horizontal: true },
@@ -636,9 +637,10 @@ function classify(result: TargetResult): TargetResult & { raw: string; detail: s
 const conditionHolds: Record<string, (result: Classified) => boolean> = {
   "open-drawer-covers-it": result => Boolean(result.conditions?.includes("open-drawer-covers-it")),
   "multiple-line-fragments": result => Boolean(result.conditions?.includes("multiple-line-fragments")),
-  // Every broken position is on a curved apex and is fully explained by ring
-  // shades: nothing but the ring itself paints there.
-  "ring-shade-apex": result => Boolean(result.ring) && Object.values(result.ring!.edges).every(edge => !edge.broken || (edge.curved && edge.broken === edge.shadeExplained)) && !result.outside && !result.clipped
+  // Only the bottom band breaks, every one of its sampled positions breaks
+  // and each is fully explained by ring shades: nothing but the ring itself
+  // paints there. A cover beside the sampled run or of opaque black fails.
+  "ring-shade-band": result => Boolean(result.ring) && Object.entries(result.ring!.edges).every(([name, edge]) => edge.sampled > 0 && (name === "bottom" ? edge.broken === edge.sampled && edge.broken === edge.shadeExplained : !edge.broken)) && !result.outside && !result.clipped
 };
 type Classified = ReturnType<typeof classify>;
 
@@ -725,7 +727,10 @@ const negatives: SelfTest[] = [
   { name: "edge-chrome-late", css: "", js: "let cover; const edge = () => { const target = document.querySelector('.pc-content button.bf-button:not([disabled])'); if (document.activeElement !== target || !document.body.classList.contains('is-dark')) { if (cover) cover.style.display = 'none'; return; } if (!cover) { cover = Object.assign(document.createElement('div'), { id: 'review-chrome-late' }); document.body.append(cover); cover.style.cssText = 'position:fixed;z-index:999999;background:red;pointer-events:auto;'; } const r = target.getBoundingClientRect(); Object.assign(cover.style, { display: 'block', left: (r.left + r.width * 0.25) + 'px', top: (r.bottom - 2) + 'px', width: r.width * 0.5 + 'px', height: '2px' }); }; document.addEventListener('focusin', edge); document.addEventListener('focusout', () => { if (cover) cover.style.display = 'none'; }); window.addEventListener('scroll', edge, true);", pages: ["button"], tiers: ["editorial"], modes: ["dark"], zooms: [1] },
   { name: "empty-top-navigation", css: ".pc-content :is(a[href], button, input, select, textarea, summary, [tabindex]) { visibility: hidden !important; }", pages: ["top-navigation"], tiers: ["editorial"], modes: ["light"], zooms: [1] },
   { name: "fragment-swap", css: "", js: "const links = document.querySelectorAll('.bf-table tbody td > a'); links[0].style.whiteSpace = 'nowrap'; links[1].innerHTML = 'maas-<br>db-03';", pages: ["application-layout"], tiers: ["editorial"], modes: ["light"], zooms: [1.5] },
-  { name: "fragment-new", css: "", js: "const links = document.querySelectorAll('.bf-table tbody td > a'); links[1].innerHTML = 'maas-<br>db-03';", pages: ["application-layout"], tiers: ["editorial"], modes: ["light"], zooms: [1.5] }
+  { name: "fragment-new", css: "", js: "const links = document.querySelectorAll('.bf-table tbody td > a'); links[1].innerHTML = 'maas-<br>db-03';", pages: ["application-layout"], tiers: ["editorial"], modes: ["light"], zooms: [1.5] },
+  // Covers over the owner-accepted OS chip apex (Codex final check, 2026-11-28).
+  { name: "chip-black-apex-cover", css: ".bf-filter-panel-section-chips > .bf-chip.is-inline:not(.is-positive):first-child:focus-visible::before { content: '' !important; position: absolute !important; display: block !important; inset: auto 30% 0 !important; width: auto !important; height: 2px !important; z-index: 99 !important; background: black !important; forced-color-adjust: none !important; pointer-events: none !important; }", pages: ["search-and-filter"], tiers: ["os"], modes: ["light"], zooms: [1.5] },
+  { name: "chip-beside-apex-cover", css: ".bf-filter-panel-section-chips > .bf-chip.is-inline:not(.is-positive):first-child:focus-visible::before { content: '' !important; position: absolute !important; display: block !important; inset: auto 58% 0 20% !important; width: auto !important; height: 2px !important; z-index: 99 !important; background: red !important; forced-color-adjust: none !important; pointer-events: none !important; }", pages: ["search-and-filter"], tiers: ["os"], modes: ["light"], zooms: [1.5] }
 ];
 
 async function gate(browser: Browser, origin: string, test: Omit<SelfTest, "name">) {
