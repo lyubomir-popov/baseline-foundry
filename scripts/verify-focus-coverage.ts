@@ -7,6 +7,10 @@
  *   npm run qa:focus                      full matrix
  *   npm run qa:focus -- --self-test       the proof must reject known covers
  *   npm run qa:focus -- --pages=a,b --tiers=os --modes=forced --zooms=1.5
+ *
+ * Every occurrence is measured: a repeated component can sit in different
+ * surroundings. Unmeasured or known-open states must match an exact specimen
+ * below, with its configurations, verified condition and count.
  */
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -28,13 +32,17 @@ interface Setup {
   hiddenChanges: string[];
   covered: boolean;
   cover: string;
+  coverIsOpenDrawer: boolean;
+  range: { rect: Box; expected: string } | null;
   rangeHostRing: boolean;
 }
-interface EdgeResult { positions: number; sampled: number; masked: number; broken: number; curved: boolean; firstBroken?: { at: number; pixels: Rgb[] }; }
+interface EdgeResult { positions: number; sampled: number; masked: number; broken: number; curved: boolean; shadeExplained: number; firstBroken?: { at: number; pixels: Rgb[] }; }
 interface TargetResult {
   page: string;
   tier: string;
   signature: string;
+  occurrence?: number;
+  conditions?: string[];
   status: string;
   reason?: string;
   owners?: string[];
@@ -56,21 +64,42 @@ const outDir = path.resolve(args.get("out") ?? "tmp/qa/focus-coverage");
 const excludedPages = new Map([["engine-smoke", "locked engine surface; not a component"]]);
 const proofPages = componentPages.filter(page => page.verification !== "screenshot-only" && !excludedPages.has(page.name));
 
-/* The only states that may go unmeasured, each with its reason. Anything else
- * that is covered, offscreen or has no visible ring fails the proof. */
-const allowedSkips: Array<{ page?: string; status: string; signature: RegExp; cover?: RegExp; reason: string }> = [
-  { page: "drawer-panel", status: "covered", signature: /,true$/, cover: /^drawer /, reason: "the open drawer covers its own opener" },
-  { page: "side-navigation", status: "covered", signature: /^button\|button\|\|bf-side-navigation-toggle\|.*,true$/, cover: /^drawer /, reason: "the open drawer covers its own opener" },
-  { status: "covered", signature: /./, cover: /^chrome /, reason: "at the page's scroll limit the demo's sticky chrome covers it" },
-  { status: "no-ring", signature: /^input\|range\|/, reason: "the ring paints on the native thumb part, which has no inspectable box; the proof fails a range host that draws a second ring" },
-  { status: "fragmented", signature: /^a\|/, reason: "the link wraps, so its outline paints per line fragment with no single edge to sample" }
+/* The only states that may go unmeasured (skip) or stay unresolved
+ * (known-open). Each entry is one verified specimen: an exact page and
+ * signature, the configurations it occurs in, the condition the proof
+ * verifies on every occurrence, and how many occurrences each matching
+ * configuration and tier has. Any other skip, a different count, a failed
+ * condition or a different failure fails the proof. */
+interface Specimen {
+  kind: "skip" | "known-open";
+  page: string;
+  status: string;
+  signature: string;
+  reason?: string;
+  tiers?: string[];
+  modes?: string[];
+  zooms?: number[];
+  count: number;
+  condition: string;
+  note: string;
+}
+const specimens: Specimen[] = [
+  { kind: "skip", page: "basic-section", status: "fragmented", signature: "a|||bf-basic-section-title-link|bf-basic-section-header|,,,", tiers: ["editorial"], zooms: [1], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "basic-section", status: "fragmented", signature: "a|||bf-basic-section-title-link|bf-basic-section-header|,,,", tiers: ["editorial","documentation"], zooms: [1.5], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "rich-list-vertical", status: "fragmented", signature: "a||||bf-rich-list-copy|,,,", tiers: ["editorial","documentation"], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "media-object", status: "fragmented", signature: "a||||bf-media-object-title|,,,", tiers: ["editorial","documentation"], count: 1, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "application-layout", status: "fragmented", signature: "a||||bf-table|,,,", tiers: ["editorial"], zooms: [1.5], count: 2, condition: "multiple-line-fragments", note: "the link wraps, so its outline paints per line fragment with no single rectangular edge to sample (verified: more than one client rect)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-toggle|bf-side-navigation|,,,true", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "div||separator|bf-application-aside-resize-handle|bf-aside|,,,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-top-navigation-link|bf-top-navigation-logo|,,,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,,", zooms: [1.5], count: 6, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "button|button||bf-side-navigation-accordion-button|bf-side-navigation-item|,,,true", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "skip", page: "side-navigation", status: "covered", signature: "a|||bf-side-navigation-link|bf-side-navigation-item|,,page,", zooms: [1.5], count: 1, condition: "open-drawer-covers-it", note: "at 960px the demo's Side Navigation drawer is open and covers the page beneath it, including this stop (verified: the drawer's toggle is expanded and the drawer is on top)" },
+  { kind: "known-open", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 2, condition: "ring-shade-apex", note: "no paint covers the apex: with every other paint removed, Chromium still composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black); owner decision pending" },
+  { kind: "known-open", page: "search-and-filter", status: "measured", signature: "button|button||bf-chip.is-information.is-inline|bf-filter-panel-section-chips|,,,", reason: "bottom edge covered at 1/1 positions", tiers: ["os"], modes: ["light","forced"], zooms: [1.5], count: 1, condition: "ring-shade-apex", note: "no paint covers the apex: with every other paint removed, Chromium still composites the ring's own antialiased pill apex toward black at 150% (verified: the broken apex is the ring colour scaled toward black); owner decision pending" }
 ];
-
-/* Covers the owner has deliberately left open. They are reported on every run
- * and do not pass; they stop failing the run only while the decision is open. */
-const knownOpen: Array<{ page?: string; signature: RegExp; reason: RegExp; note: string }> = [
-  { page: "search-and-filter", signature: /^button\|button\|\|bf-chip[^|]*\.is-inline[^|]*\|bf-filter-panel-section-chips\|/, reason: /^bottom edge covered at 1\/1 positions$/, note: "the collapsed chip row's overflow clip meets the pill apex by a sub-pixel at 150%; changing the clip is a spacing decision" }
-];
+const specimenApplies = (entry: Specimen, zoom: number, mode: string, tier: string) =>
+  (!entry.tiers || entry.tiers.includes(tier)) && (!entry.modes || entry.modes.includes(mode)) && (!entry.zooms || entry.zooms.includes(zoom));
 
 /* A revealed tooltip's elevation shadow tints a ring by up to 9 levels; the
  * near-colour cover the proof must reject is 20 levels away. */
@@ -98,7 +127,6 @@ async function runConfig(browser: Browser, origin: string, zoom: number, mode: s
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(`pageerror: ${error.message}`));
-  const seen = new Set<string>();
   const results: TargetResult[] = [];
   const noStops = new Set<string>();
   for (const { name, route } of pages) {
@@ -122,18 +150,21 @@ async function runConfig(browser: Browser, origin: string, zoom: number, mode: s
           const toggle = document.querySelector<HTMLInputElement>("[data-page-chrome-baseline-toggle]");
           if (toggle?.checked) toggle.click();
           document.querySelectorAll(".u-baseline-grid").forEach(node => node.classList.remove("u-baseline-grid"));
+          // Scroll room past the last component, so every stop can be centred
+          // clear of the demo's sticky footer. Real covers still fail.
+          document.documentElement.style.paddingBlockEnd = "100vh";
         }, mode === "dark");
         await waitForFonts(page);
         // One real key press makes later programmatic focus keyboard-visible.
         await page.keyboard.press("Tab");
         const targets = await page.evaluate(collectTargets);
         if (!targets.length) noStops.add(name);
+        const occurrences = new Map<string, number>();
         for (const target of targets) {
-          const key = `${tier}#${target.signature}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          const result = await measure(page, target.index, zoom, `${name}|${mode}|${tier}|${target.signature}`);
-          results.push(classify({ page: name, tier, signature: target.signature, ...result }));
+          const occurrence = (occurrences.get(target.signature) ?? 0) + 1;
+          occurrences.set(target.signature, occurrence);
+          const result = await measure(page, target.index, zoom, `${name}|${mode}|${tier}|${target.signature}#${occurrence}`);
+          results.push(classify({ page: name, tier, signature: target.signature, occurrence, ...result }));
         }
       }
     } catch (error) {
@@ -197,6 +228,23 @@ function inspectFocus({ index, scrollOwner }: { index: number; scrollOwner: bool
   const elementCovered = coveredBy(element) && !(labels && [...labels].some(label => top && label.contains(top)));
   const content = document.querySelector(".pc-content");
   const cover = top ? `${content && !content.contains(top) ? "chrome " : ""}${top.closest("[class*='drawer']") ? "drawer " : ""}${top.localName}.${typeof top.className === "string" ? top.className.split(" ").slice(0, 2).join(".") : ""}` : "";
+  // An open Side Navigation drawer: its component's toggle is expanded, the
+  // drawer is what is on top, and the covered stop lies outside it.
+  const drawer = top?.closest(".bf-side-navigation-drawer") ?? null;
+  const drawerOpen = Boolean(drawer?.closest(".bf-side-navigation")?.querySelector(".bf-side-navigation-toggle[aria-expanded='true']"));
+  const coverIsOpenDrawer = Boolean(drawer && drawerOpen && drawer.checkVisibility() && !drawer.contains(element));
+  // A range's ring paints on its native thumb. The expected colour is the
+  // focus outline colour resolved in the range's own context.
+  let range: Setup["range"] = null;
+  if (element.matches("input[type='range']")) {
+    const probe = document.createElement("span");
+    probe.style.cssText = "position: absolute; outline: 0.125rem solid var(--bf-color-focus);";
+    element.parentElement!.append(probe);
+    const expected = getComputedStyle(probe).outlineColor;
+    probe.remove();
+    const r = element.getBoundingClientRect();
+    range = { rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, expected };
+  }
   const focused = live.map(snap);
   const focusedRings = live.map(node => parts.map(part => ringOf(node, part)));
   element.blur();
@@ -249,7 +297,7 @@ function inspectFocus({ index, scrollOwner }: { index: number; scrollOwner: bool
   (window as unknown as { __focusProofOwners: HTMLElement[] }).__focusProofOwners = ownerNodes.filter(node => !ownerNodes.some(other => other !== node && other.contains(node)));
   // Covered means no owner is on top either, e.g. an open drawer over its opener.
   const covered = owners.length > 0 && elementCovered && ownerNodes.every(coveredBy);
-  return { focusVisible, owners, hiddenChanges, covered, cover, rangeHostRing };
+  return { focusVisible, owners, hiddenChanges, covered, cover, coverIsOpenDrawer, range, rangeHostRing };
 }
 
 async function measure(page: Page, index: number, zoom: number, signature = ""): Promise<Omit<TargetResult, "page" | "tier" | "signature">> {
@@ -275,10 +323,11 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
   const base = { owners, hiddenChanges: setup.hiddenChanges };
   if (!setup.focusVisible) return { ...base, status: "not-focus-visible" };
   if (setup.rangeHostRing) return { ...base, status: "double-ring", reason: "range host and thumb" };
+  if (setup.range) return measureRangeThumb(page, index, zoom, setup.range, base);
   if (!setup.owners.length) return { ...base, status: "no-indicator" };
-  if (setup.covered) return { ...base, status: "covered", reason: setup.cover };
+  if (setup.covered) return { ...base, status: "covered", reason: setup.cover, conditions: setup.coverIsOpenDrawer ? ["open-drawer-covers-it"] : [] };
   const ringOwners = setup.owners.filter(owner => owner.ring);
-  if (!ringOwners.length && setup.owners.some(owner => owner.fragmented)) return { ...base, status: "fragmented" };
+  if (!ringOwners.length && setup.owners.some(owner => owner.fragmented)) return { ...base, status: "fragmented", conditions: ["multiple-line-fragments"] };
   if (ringOwners.length > 1) return { ...base, status: "double-ring", reason: ringOwners.map(owner => `${owner.ring!.className}${owner.ring!.part === "self" ? "" : `::${owner.ring!.part}`}`).join(" + ") };
 
   const union = setup.owners.reduce((box, { rect }) => ({
@@ -302,7 +351,9 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
   const masks = await page.evaluate(owners => {
     const content = document.querySelector(".pc-content");
     const chrome = [...document.querySelectorAll("body *")].filter(node => !content?.contains(node) && ["fixed", "sticky"].includes(getComputedStyle(node).position));
-    return [...document.querySelectorAll(".bf-tooltip-message"), ...chrome]
+    // A revealed tooltip message is content the focus reveals, not focus paint.
+    const revealed = [...document.querySelectorAll(".bf-tooltip-message")].filter(node => node.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    return [...revealed, ...chrome
       .filter(node => node.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
       .filter(node => owners.some(owner => {
         const rect = node.getBoundingClientRect();
@@ -311,7 +362,7 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
         if (left >= right || top >= bottom) return false;
         const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
         return Boolean(hit && (node === hit || node.contains(hit)));
-      }))
+      }))]
       .map(node => node.getBoundingClientRect().toJSON() as Box);
   }, ownerRects);
   const shot = async () => decode(await page.screenshot({ clip, animations: "disabled", caret: "hide" }));
@@ -349,10 +400,14 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
     if (inside(ownerBoxes, x, y)) counts.set(focusedPixel.join(","), (counts.get(focusedPixel.join(",")) ?? 0) + 1);
     else outsidePixels.push([x, y, focusedPixel]);
   }
-  const dominant = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0].split(",").map(Number) as Rgb | undefined;
+  // Focus paint is ring-coloured; without a ring owner, the dominant new
+  // colour inside the component stands in for it.
+  const ringColor = ringOwners[0]?.ring ? (ringOwners[0].ring.color.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number) as Rgb : undefined;
+  const dominant = ringColor ?? [...counts].sort((a, b) => b[1] - a[1])[0]?.[0].split(",").map(Number) as Rgb | undefined;
   const focusOutside = outsidePixels.filter(([, , color]) => !dominant || distance(color, dominant) <= 48);
   const clipped = focusOutside.filter(([x, y, color]) => distance(color, pixel(clippedImage, x, y)) > changeThreshold).length;
   const outside = focusOutside.length;
+  if (debug && signature.includes(debug) && focusOutside.length) await fs.writeFile(path.join(outDir, `debug-outside-${zoom}-${signature.replace(/[^a-z0-9.-]+/gi, "_").slice(0, 100)}.json`), JSON.stringify({ ownerBoxes, outside: focusOutside.slice(0, 60).map(([x, y, c]) => [x, y, c.join(","), pixel(blurredImage, x, y).join(",")]) }));
 
   const owner = ringOwners[0]?.ring;
   if (!owner) return { ...base, status: "no-ring", outside, clipped };
@@ -360,6 +415,42 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
   const alpha = owner.color.startsWith("rgba") ? Number(owner.color.match(/[\d.]+\)$/)?.[0].slice(0, -1)) : 1;
   if (alpha !== 1) return { ...base, status: "translucent-ring", outside, clipped };
 
+  const edges = sampleRingEdges(focusedImage, clip, zoom, owner.rect, owner.radius, expected, maskBoxes);
+  return { ...base, status: "measured", outside, clipped, ring: { owner: owner.className, part: owner.part, expected, edges } };
+}
+
+
+/* The native Range thumb has no inspectable box. The proof paints it a unique
+ * colour for one locating capture, then samples the real focused thumb's band
+ * against the resolved focus colour: a missing thumb ring fails. */
+async function measureRangeThumb(page: Page, index: number, zoom: number, range: NonNullable<Setup["range"]>, base: { owners: string[]; hiddenChanges: string[] }): Promise<Omit<TargetResult, "page" | "tier" | "signature">> {
+  const viewport = page.viewportSize()!;
+  const step = Number.isInteger(zoom) ? 1 : 2;
+  const down = (value: number) => Math.floor(value / step) * step;
+  const up = (value: number) => Math.ceil(value / step) * step;
+  const clip = { x: Math.max(0, down(range.rect.left - 8)), y: Math.max(0, down(range.rect.top - 8)), width: 0, height: 0 };
+  clip.width = Math.min(down(viewport.width), up(range.rect.right + 8)) - clip.x;
+  clip.height = Math.min(down(viewport.height), up(range.rect.bottom + 8)) - clip.y;
+  if (clip.width <= 0 || clip.height <= 0) return { ...base, status: "offscreen" };
+  const focusedImage = decode(await page.screenshot({ clip, animations: "disabled", caret: "hide" }));
+  const marker = await page.addStyleTag({ content: `[data-focus-proof="${index}"] { forced-color-adjust: none !important; } [data-focus-proof="${index}"]::-webkit-slider-thumb { background: rgb(255, 0, 255) !important; box-shadow: none !important; outline: none !important; forced-color-adjust: none !important; }` });
+  const located = decode(await page.screenshot({ clip, animations: "disabled", caret: "hide" }));
+  await marker.evaluate(node => (node as Element).remove());
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let y = 0; y < located.height; y++) for (let x = 0; x < located.width; x++) {
+    if (distance(pixel(located, x, y), [255, 0, 255]) > 60) continue;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  if (!Number.isFinite(minX)) return { ...base, status: "no-thumb" };
+  const rect = { left: clip.x + minX / zoom, top: clip.y + minY / zoom, right: clip.x + (maxX + 1) / zoom, bottom: clip.y + (maxY + 1) / zoom };
+  const expected = (range.expected.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number) as Rgb;
+  const edges = sampleRingEdges(focusedImage, clip, zoom, rect, (rect.right - rect.left) / 2, expected, []);
+  return { ...base, status: "measured", outside: 0, clipped: 0, ring: { owner: "input::-webkit-slider-thumb", part: "thumb", expected, edges } };
+}
+
+/* Samples the 2px inward band of a ring owner's box on every edge. */
+function sampleRingEdges(focusedImage: Image, clip: { x: number; y: number }, zoom: number, rect: Box, radius: number, expected: Rgb, maskBoxes: Box[]): Record<string, EdgeResult> {
+  const inside = (boxes: Box[], x: number, y: number) => boxes.some(box => x >= box.left && x < box.right && y >= box.top && y < box.bottom);
   // At whole zoom, across each edge the band must show an unbroken run of
   // ring-coloured device pixels as thick as the ring, starting at the snapped
   // edge, at every device pixel along the straight part of the edge.
@@ -382,9 +473,17 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
     const residual = Math.max(...value.map((channel, i) => Math.abs(channel - (background[i] + share * axis[i]))));
     return residual <= blendResidual ? share : 0;
   };
+  // A ring shade is the ring colour scaled toward black: Chromium composites
+  // the antialiased pixels of a ring's full-radius apex toward black instead
+  // of the background at 150%. It only explains a bounded known-open
+  // specimen; it never passes an edge on its own.
+  const isShade = (value: Rgb) => {
+    const k = (value[0] + value[1] + value[2]) / (expected[0] + expected[1] + expected[2]);
+    return k < 1 && value.every((channel, i) => Math.abs(channel - expected[i] * k) <= 6);
+  };
   // Each antialiased neighbour blends ring with the pixel beyond it.
-  const ringMass = (pixels: Array<Rgb | null>) => {
-    const exact = pixels.map(value => Boolean(value) && distance(value!, expected) <= ringTolerance);
+  const ringMass = (pixels: Array<Rgb | null>, shade = false) => {
+    const exact = pixels.map(value => Boolean(value) && (distance(value!, expected) <= ringTolerance || (shade && isShade(value!))));
     let best = 0;
     for (let start = 0; start < pixels.length; start++) {
       if (!exact[start] || (start > 0 && exact[start - 1])) continue;
@@ -402,10 +501,10 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
     }
     return best;
   };
-  const L = (owner.rect.left - clip.x) * zoom, R = (owner.rect.right - clip.x) * zoom;
-  const T = (owner.rect.top - clip.y) * zoom, B = (owner.rect.bottom - clip.y) * zoom;
-  const corner = owner.radius * zoom + band;
-  const isRing = (x: number, y: number) => x >= 0 && y >= 0 && x < focusedImage.width && y < focusedImage.height && distance(pixel(focusedImage, x, y), expected) <= ringTolerance;
+  const L = (rect.left - clip.x) * zoom, R = (rect.right - clip.x) * zoom;
+  const T = (rect.top - clip.y) * zoom, B = (rect.bottom - clip.y) * zoom;
+  const corner = radius * zoom + band;
+  const isRing = (x: number, y: number, shade = false) => x >= 0 && y >= 0 && x < focusedImage.width && y < focusedImage.height && (distance(pixel(focusedImage, x, y), expected) <= ringTolerance || (shade && isShade(pixel(focusedImage, x, y))));
   const edgeDefs = {
     top: { from: L, to: R, outer: Math.round(T), dir: 1, horizontal: true },
     bottom: { from: L, to: R, outer: Math.round(B) - 1, dir: -1, horizontal: true },
@@ -421,7 +520,7 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
     const positions = curved ? [Math.floor((edge.from + edge.to) / 2)] : Array.from({ length: end - start }, (_, i) => start + i);
     const need = curved ? Math.max(1, fullBand - 1) : fullBand;
     const lastStart = curved ? 2 : 1;
-    const result: EdgeResult = { positions: positions.length, sampled: 0, masked: 0, broken: 0, curved };
+    const result: EdgeResult = { positions: positions.length, sampled: 0, masked: 0, broken: 0, curved, shadeExplained: 0 };
     for (const along of positions) {
       const at = (k: number) => {
         const across = edge.outer + edge.dir * k;
@@ -442,34 +541,38 @@ async function measureFocused(page: Page, index: number, zoom: number, signature
         return x >= 0 && y >= 0 && x < focusedImage.width && y < focusedImage.height ? pixel(focusedImage, x, y) : null;
       };
       if (fractional) {
-        const mass = ringMass(Array.from({ length: band + 7 }, (_, i) => read(i - 3)));
-        if (mass < (curved ? band - 1.5 : band - 1)) {
+        const window = Array.from({ length: band + 7 }, (_, i) => read(i - 3));
+        const threshold = curved ? band - 1.5 : band - 1;
+        if (ringMass(window) < threshold) {
           result.broken++;
+          if (ringMass(window, true) >= threshold) result.shadeExplained++;
           result.firstBroken ??= { at: along, pixels: Array.from({ length: band + 5 }, (_, i) => read(i - 2) ?? [-1, -1, -1] as Rgb) };
         }
         continue;
       }
-      let ok = false;
-      for (let first = -1; first <= lastStart && !ok; first++) {
-        let length = 0;
-        while (length < need && isRing(...at(first + length))) length++;
-        ok = length >= need;
-      }
-      if (!ok) {
+      const runs = (shade: boolean) => {
+        for (let first = -1; first <= lastStart; first++) {
+          let length = 0;
+          while (length < need && isRing(...at(first + length), shade)) length++;
+          if (length >= need) return true;
+        }
+        return false;
+      };
+      if (!runs(false)) {
         result.broken++;
+        if (runs(true)) result.shadeExplained++;
         result.firstBroken ??= { at: along, pixels: Array.from({ length: band + 3 }, (_, i) => at(i - 1)).map(([x, y]) => x >= 0 && y >= 0 && x < focusedImage.width && y < focusedImage.height ? pixel(focusedImage, x, y) : [-1, -1, -1] as Rgb) };
       }
     }
     edges[name] = result;
   }
-  return { ...base, status: "measured", outside, clipped, ring: { owner: owner.className, part: owner.part, expected, edges } };
+  return edges;
 }
 
 /* Converts a measurement into pass, allowed skip, or failure with a reason. */
-function classify(result: TargetResult): TargetResult {
+function classify(result: TargetResult): TargetResult & { raw: string; detail: string; specimen?: number } {
   if (result.status !== "measured") {
-    const allowed = allowedSkips.find(skip => skip.status === result.status && (!skip.page || skip.page === result.page) && skip.signature.test(result.signature) && (!skip.cover || skip.cover.test(result.reason ?? "")));
-    return allowed ? { ...result, status: "skipped", reason: `${result.status}${result.reason ? ` by ${result.reason}` : ""}: ${allowed.reason}` } : { ...result, status: "failed", reason: result.reason ? `${result.status}: ${result.reason}` : result.status };
+    return { ...result, raw: result.status, detail: result.reason ?? "", status: "failed", reason: result.reason ? `${result.status}: ${result.reason}` : result.status };
   }
   const reasons: string[] = [];
   if (result.outside) reasons.push(`${result.outside} focus pixels outside the component`);
@@ -478,10 +581,49 @@ function classify(result: TargetResult): TargetResult {
     if (edge.broken) reasons.push(`${name} edge covered at ${edge.broken}/${edge.sampled} positions`);
     if (!edge.sampled) reasons.push(`${name} edge never sampled (${edge.masked} masked)`);
   }
-  if (!reasons.length) return { ...result, status: "passed" };
+  if (!reasons.length) return { ...result, raw: "measured", detail: "", status: "passed" };
   const reason = reasons.join("; ");
-  const open = knownOpen.find(entry => (!entry.page || entry.page === result.page) && entry.signature.test(result.signature) && entry.reason.test(reason));
-  return open ? { ...result, status: "known-open", reason: `${reason} (${open.note})` } : { ...result, status: "failed", reason };
+  return { ...result, raw: "measured", detail: reason, status: "failed", reason };
+}
+
+const conditionHolds: Record<string, (result: Classified) => boolean> = {
+  "open-drawer-covers-it": result => Boolean(result.conditions?.includes("open-drawer-covers-it")),
+  "multiple-line-fragments": result => Boolean(result.conditions?.includes("multiple-line-fragments")),
+  // Every broken position is on a curved apex and is fully explained by ring
+  // shades: nothing but the ring itself paints there.
+  "ring-shade-apex": result => Boolean(result.ring) && Object.values(result.ring!.edges).every(edge => !edge.broken || (edge.curved && edge.broken === edge.shadeExplained)) && !result.outside && !result.clipped
+};
+type Classified = ReturnType<typeof classify>;
+
+/* Applies the specimen list to a finished run. A failure becomes a skip or
+ * known-open only if it matches a specimen exactly and its condition holds;
+ * every specimen must then occur exactly its count in each configuration and
+ * tier that ran. */
+function applySpecimens(configs: ConfigResult[], pages: string[], tiers: string[]): string[] {
+  const problems: string[] = [];
+  for (const config of configs) {
+    for (const result of config.results as Classified[]) {
+      if (result.status !== "failed") continue;
+      const entry = specimens.find(candidate => candidate.page === result.page && candidate.signature === result.signature && candidate.status === result.raw && (candidate.reason === undefined || candidate.reason === result.detail) && specimenApplies(candidate, config.zoom, config.mode, result.tier));
+      if (!entry) continue;
+      if (!conditionHolds[entry.condition](result)) {
+        result.reason = `${result.reason}; specimen condition ${entry.condition} does not hold`;
+        continue;
+      }
+      result.status = entry.kind === "skip" ? "skipped" : "known-open";
+      result.specimen = specimens.indexOf(entry);
+      result.reason = `${result.reason} (${entry.note})`;
+    }
+    for (const [index, entry] of specimens.entries()) {
+      if (!pages.includes(entry.page)) continue;
+      for (const tier of tiers) {
+        const expected = specimenApplies(entry, config.zoom, config.mode, tier) ? entry.count : 0;
+        const observed = (config.results as Classified[]).filter(result => result.tier === tier && result.specimen === index).length;
+        if (observed !== expected) problems.push(`${config.zoom}x ${config.mode} ${tier} ${entry.page} ${entry.signature}: ${entry.kind} specimen expected ${expected}, observed ${observed}`);
+      }
+    }
+  }
+  return problems;
 }
 
 async function runMatrix(browser: Browser, origin: string, options: { pages: typeof proofPages; tiers: string[]; modes: string[]; zooms: number[]; injectCss?: string }) {
@@ -500,15 +642,32 @@ function summarise(configs: ConfigResult[]) {
   }));
 }
 
-/* Known covers of the tagged logo link's ring (Codex review, 2026-11-27).
- * Each must fail the proof; the clean control must pass. */
+/* Regression set. Each mutation must fail the full verdict on its subset,
+ * and the same subset without it must pass. The first four are covers of
+ * the tagged logo link's ring (Codex review, 2026-11-27); the last four are
+ * gate escapes (Codex re-check, 2026-11-28). */
 const negativeCover = (left: string, right: string, height: string, background: string) => `.bf-top-navigation-logo .bf-top-navigation-link:focus-visible::before { content: "" !important; position: absolute !important; display: block !important; inset: auto ${right} 0 ${left} !important; width: auto !important; height: ${height} !important; background: ${background} !important; z-index: 1 !important; pointer-events: none !important; visibility: visible !important; }`;
-const negatives = [
-  { name: "negative-full-2px", css: negativeCover("0", "0", "2px", "rgb(255, 0, 0)"), zooms: [1] },
-  { name: "negative-local-2px", css: negativeCover("6%", "86%", "2px", "rgb(255, 0, 0)"), zooms: [1] },
-  { name: "negative-near-color-2px", css: negativeCover("0", "0", "2px", "rgb(66, 150, 255)"), zooms: [1] },
-  { name: "negative-outer-1px", css: negativeCover("0", "0", "1px", "rgb(255, 0, 0)"), zooms: [1.5] }
+interface SelfTest { name: string; css: string; pages: string[]; tiers: string[]; modes: string[]; zooms: number[]; }
+const logoSubset = { pages: ["top-navigation"], tiers: ["editorial"], modes: ["light"] };
+const negatives: SelfTest[] = [
+  { name: "negative-full-2px", css: negativeCover("0", "0", "2px", "rgb(255, 0, 0)"), ...logoSubset, zooms: [1] },
+  { name: "negative-local-2px", css: negativeCover("6%", "86%", "2px", "rgb(255, 0, 0)"), ...logoSubset, zooms: [1] },
+  { name: "negative-near-color-2px", css: negativeCover("0", "0", "2px", "rgb(66, 150, 255)"), ...logoSubset, zooms: [1] },
+  { name: "negative-outer-1px", css: negativeCover("0", "0", "1px", "rgb(255, 0, 0)"), ...logoSubset, zooms: [1.5] },
+  { name: "sticky-cover", css: ".pc-footer { position: fixed !important; inset: 0 !important; z-index: 999999 !important; background: red !important; pointer-events: auto !important; }", ...logoSubset, zooms: [1] },
+  { name: "deduplicated-card", css: ".bf-linked-logo-section-card:nth-of-type(2):focus-visible { outline: none !important; box-shadow: none !important; }", pages: ["linked-logo-section"], tiers: ["os"], modes: ["light"], zooms: [1] },
+  { name: "no-range-thumb", css: ".bf-theme input[type=range]:focus-visible::-webkit-slider-thumb { outline: none !important; box-shadow: none !important; }", pages: ["range"], tiers: ["editorial", "os"], modes: ["light"], zooms: [1] },
+  { name: "known-open-cover", css: ".bf-checkbox-input:checked:focus-visible + .bf-checkbox-label::after { content: \"\" !important; position: absolute !important; display: block !important; inset: 0 !important; height: 1em !important; width: 1em !important; background: red !important; transform: none !important; z-index: 5 !important; opacity: 1 !important; forced-color-adjust: none !important; }", pages: ["drawer-panel"], tiers: ["editorial", "os"], modes: ["forced"], zooms: [1] }
 ];
+
+async function gate(browser: Browser, origin: string, test: Omit<SelfTest, "name">) {
+  const pages = proofPages.filter(page => test.pages.includes(page.name));
+  const configs = await runMatrix(browser, origin, { pages, tiers: test.tiers, modes: test.modes, zooms: test.zooms, injectCss: test.css });
+  const problems = applySpecimens(configs, test.pages, test.tiers);
+  const failures = configs.flatMap(config => config.results.filter(result => result.status === "failed").map(result => `${config.zoom}x ${config.mode} ${result.tier} ${result.page} ${result.signature}#${result.occurrence}: ${result.reason}`));
+  const errors = configs.flatMap(config => config.errors);
+  return { passed: !failures.length && !problems.length && !errors.length, failures, problems, errors, stops: configs.reduce((total, config) => total + config.results.length, 0) };
+}
 
 async function main() {
   await fs.mkdir(outDir, { recursive: true });
@@ -517,19 +676,23 @@ async function main() {
   let exitCode = 0;
   try {
     if (args.has("self-test")) {
-      const pages = proofPages.filter(page => page.name === "top-navigation");
-      const logo = (result: TargetResult) => result.signature.includes("bf-top-navigation-logo");
       const report = [];
-      for (const test of [{ name: "control", css: "", zooms: [1, 1.5] }, ...negatives]) {
-        const configs = await runMatrix(browser, origin, { pages, tiers: ["editorial"], modes: ["light"], zooms: test.zooms, injectCss: test.css });
-        const results = configs.flatMap(config => config.results);
-        const logoResults = results.filter(logo);
-        const logoFailed = logoResults.some(result => result.status === "failed");
-        const errors = configs.flatMap(config => config.errors);
-        const expected = test.name === "control" ? !logoFailed && logoResults.length > 0 && !errors.length : logoFailed;
-        report.push({ test: test.name, expected: test.name === "control" ? "pass" : "fail", logo: logoResults.map(result => ({ status: result.status, reason: result.reason })), errors, ok: expected });
-        console.log(`${expected ? "ok  " : "FAIL"} ${test.name}: logo ${logoResults.map(result => result.reason ?? result.status).join(" | ") || "not found"}`);
-        if (!expected) exitCode = 1;
+      const controls = new Map<string, Awaited<ReturnType<typeof gate>>>();
+      for (const test of negatives) {
+        const subset = JSON.stringify({ pages: test.pages, tiers: test.tiers, modes: test.modes, zooms: test.zooms });
+        if (!controls.has(subset)) {
+          const control = await gate(browser, origin, { ...test, css: "" });
+          controls.set(subset, control);
+          const ok = control.passed && control.stops > 0;
+          report.push({ test: `control ${subset}`, expected: "pass", ok, ...control });
+          console.log(`${ok ? "ok  " : "FAIL"} control ${test.pages.join(",")} ${test.tiers.join(",")} ${test.modes.join(",")} ${test.zooms.join(",")}x: ${control.stops} stops, ${control.failures.length + control.problems.length + control.errors.length} problems`);
+          if (!ok) exitCode = 1;
+        }
+        const result = await gate(browser, origin, test);
+        const ok = !result.passed;
+        report.push({ test: test.name, expected: "fail", ok, ...result });
+        console.log(`${ok ? "ok  " : "FAIL"} ${test.name}: ${[...result.failures, ...result.problems, ...result.errors][0] ?? "passed"}`);
+        if (!ok) exitCode = 1;
       }
       await fs.writeFile(path.join(outDir, "self-test.json"), `${JSON.stringify(report, null, 2)}\n`);
     } else {
@@ -541,6 +704,7 @@ async function main() {
         modes: list("modes", ["light", "dark", "forced"]),
         zooms: list("zooms", ["1", "1.5"]).map(Number)
       });
+      const specimenProblems = applySpecimens(configs, pages.map(page => page.name), list("tiers", [...tierNames]));
       const summary = summarise(configs);
       const failures = configs.flatMap(({ zoom, mode, results }) => results.filter(result => result.status === "failed").map(result => ({ zoom, mode, ...result })));
       const skips = configs.flatMap(({ zoom, mode, results }) => results.filter(result => result.status === "skipped").map(result => ({ zoom, mode, page: result.page, tier: result.tier, signature: result.signature, reason: result.reason })));
@@ -548,7 +712,7 @@ async function main() {
       const noStops = [...new Set(configs.flatMap(config => config.noStops))].sort();
       const open = configs.flatMap(({ zoom, mode, results }) => results.filter(result => result.status === "known-open").map(result => ({ zoom, mode, page: result.page, tier: result.tier, signature: result.signature, reason: result.reason })));
       await fs.writeFile(path.join(outDir, "report.json"), `${JSON.stringify({ pages: pages.map(page => page.name), excluded: Object.fromEntries(excludedPages), summary, configs }, null, 2)}\n`);
-      await fs.writeFile(path.join(outDir, "failures.json"), `${JSON.stringify({ failures, errors, skips, knownOpen: open, noStops }, null, 2)}\n`);
+      await fs.writeFile(path.join(outDir, "failures.json"), `${JSON.stringify({ failures, errors, specimenProblems, skips, knownOpen: open, noStops }, null, 2)}\n`);
       console.table(summary);
       const stops = summary.reduce((total, config) => total + config.stops, 0);
       console.log(`Focus coverage: ${pages.length} pages, ${stops} keyboard stops, ${failures.length} failures, ${skips.length} allowed skips, ${open.length} known-open, ${errors.length} page errors.`);
@@ -556,7 +720,13 @@ async function main() {
       console.log(`Pages without keyboard stops: ${noStops.join(", ") || "none"}.`);
       for (const failure of failures.slice(0, 40)) console.log(`  ${failure.zoom}x ${failure.mode} ${failure.tier} ${failure.page} ${failure.signature}: ${failure.reason}`);
       for (const error of errors.slice(0, 10)) console.log(`  error ${error.zoom}x ${error.mode}: ${error.message}`);
-      if (failures.length || errors.length) exitCode = 1;
+      for (const problem of specimenProblems) console.log(`  specimen ${problem}`);
+      if (args.has("record")) {
+        const groups = new Map<string, number>();
+        for (const { zoom, mode, results } of configs) for (const result of results as Classified[]) if (result.status !== "passed") { const key = JSON.stringify({ page: result.page, status: result.raw, signature: result.signature, reason: result.raw === "measured" ? result.detail : undefined, conditions: Object.keys(conditionHolds).filter(name => conditionHolds[name](result)), cfg: `${zoom}|${mode}|${result.tier}` }); groups.set(key, (groups.get(key) ?? 0) + 1); }
+        await fs.writeFile(path.join(outDir, "record.json"), `${JSON.stringify([...groups].map(([key, count]) => ({ ...JSON.parse(key), count })), null, 2)}\n`);
+      }
+      if (failures.length || errors.length || specimenProblems.length) exitCode = 1;
     }
   } finally {
     await browser.close();

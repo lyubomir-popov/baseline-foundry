@@ -17,7 +17,7 @@ export function focusCoverageCss(): string {
     [":where(.bf-theme) :where(.bf-code-snippet-header)", ":has(.bf-code-snippet-dropdown:focus-visible)"],
     [":where(.bf-theme) :where(.bf-code-snippet-header.is-stacked) :where(.bf-code-snippet-dropdowns)", ":has(.bf-code-snippet-dropdown:focus-visible)"],
     [":where(.bf-theme) :where(.bf-notification:not(.is-borderless))", ":has(.bf-notification-close:focus-visible)"],
-    [":where(.bf-theme) :where(.bf-aside)", ":has(> .bf-application-aside-resize-handle:focus-visible)"],
+    [":where(.bf-theme) :where(.bf-aside)", ":has(> .bf-application-aside-resize-handle:focus-visible, .bf-side-navigation-link:focus-visible, .bf-side-navigation-accordion-button:focus-visible)"],
     [":where(.bf-theme) :where(.bf-navigation-drawer)", ":has(.bf-side-navigation-link:focus-visible)"]
   ];
 
@@ -63,6 +63,51 @@ export function focusCoverageCss(): string {
 /* A positioned divider spanning a focused card stops at the ring band. */
 :where(.bf-theme) :where(a.bf-linked-logo-section-card:focus-visible) :where(.bf-linked-logo-section-card-rule)::after {
   inset-inline: 0.125rem;
+}
+
+/* FR-063h: a focused In-page link paints above the list rail its ring meets. */
+:where(.bf-theme) :where(.bf-in-page-navigation-link):focus-visible {
+  z-index: 1;
+}
+
+/* A trailing status Chip is positioned, so it paints over the row's own
+   outline. The ring is an overlay that paints above the row's content. */
+:where(.bf-theme) :where(.bf-side-navigation-link:focus-visible) {
+  outline: none;
+}
+
+:where(.bf-theme) :where(.bf-side-navigation-link:focus-visible)::before {
+  content: "";
+  inset: 0;
+  outline: 0.125rem solid var(--bf-color-focus);
+  outline-offset: -0.125rem;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+
+@media (forced-colors: active) {
+  :where(.bf-theme) :where(.bf-side-navigation-link:focus-visible)::before {
+    outline-color: Highlight;
+  }
+}
+
+/* A focused trigger paints above its own popup (Tooltip message z-index 12,
+   Search and Filter panel z-index 20), so the popup's elevation shadow
+   cannot dim its ring. */
+:where(.bf-theme) :where(.bf-tooltip) > :where(:focus-visible) {
+  position: relative;
+  z-index: 13;
+}
+
+:where(.bf-theme) :where(.bf-search-and-filter-search-container:has(:focus-visible)) {
+  z-index: 21;
+}
+
+/* The search action's divider stops short of the group ring's band while the
+   entry is focused, so it cannot show through the band's antialiased edge. */
+:where(.bf-theme) :where(.bf-search-box:has(:is(input, select, textarea):focus-visible)) :where(.bf-search-box-button)::after {
+  inset-block: 0.1875rem;
 }
 
 /* The knob and the Canonical tag stay; the ring paints above them. */

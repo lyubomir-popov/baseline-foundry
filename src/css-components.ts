@@ -2142,16 +2142,26 @@ ${applicationAsideStroke.painter}
   width: 0.125rem;
 }
 
-/* The aside scrolls and clips the handle's outer half, so the separator's
-   ring is a strip along the aside edge, inside the aside and its padding.
-   The hit area keeps its original reach. */
-:where(.bf-theme) :where(.bf-application-aside-resize-handle)::before {
+/* The aside scrolls and clips the handle's outer half, and its sticky panel
+   header (z-index 5) paints over the handle. The separator's ring is
+   therefore a strip along the aside edge that the aside itself paints above
+   its content while the handle is focused. The hit area keeps its reach. */
+:where(.bf-theme) :where(.bf-aside:has(> .bf-application-aside-resize-handle:focus-visible))::before {
   content: "";
   inline-size: 0.5rem;
   inset-block: 0;
-  inset-inline-start: calc(var(--bf-inline-unit) * 3);
+  inset-inline-start: 0;
+  outline: 0.125rem solid var(--bf-color-focus);
+  outline-offset: -0.125rem;
   pointer-events: none;
   position: absolute;
+  z-index: 6;
+}
+
+@media (forced-colors: active) {
+  :where(.bf-theme) :where(.bf-aside:has(> .bf-application-aside-resize-handle:focus-visible))::before {
+    outline-color: Highlight;
+  }
 }
 
 :where(.bf-theme) :where(.bf-application-aside-resize-handle):hover::after,
@@ -2162,11 +2172,6 @@ ${applicationAsideStroke.painter}
 
 :where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible {
   outline: none;
-}
-
-:where(.bf-theme) :where(.bf-application-aside-resize-handle):focus-visible::before {
-  outline: 0.125rem solid var(--bf-color-focus);
-  outline-offset: -0.125rem;
 }
 
 /* Application navigation becomes persistent at 48rem. Standalone top and

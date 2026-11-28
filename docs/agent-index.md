@@ -41,11 +41,14 @@ the browser-safe dynamic port range.
 `npm run build:theme` regenerates CSS, tokens, surface manifests, presets, and
 experiments. `npm run build:lib` compiles TypeScript. `npm test` is the full
 non-screenshot gate. `npm run qa:components` captures and verifies component
-surfaces. `npm run qa:focus` is the SP-17 focus coverage proof: every keyboard
-stop on every component page, four tiers, light/dark/forced, 100%/150%, must
-show one whole 2px inward ring; `-- --self-test` confirms it still rejects the
-known covers. Allowed skips and known-open covers are listed with reasons in
-`scripts/verify-focus-coverage.ts`.
+surfaces. `npm run qa:focus` is the SP-17 focus coverage proof: every occurrence of
+every keyboard stop on every component page, four tiers, light/dark/forced,
+100%/150%, must show one whole 2px inward ring (the native Range thumb is
+located from the raster). `-- --self-test` confirms it still rejects eight known
+covers and gate escapes. Skips and known-open states are exact specimens in
+`scripts/verify-focus-coverage.ts`: page, signature, configurations, verified
+condition and count; a new skip, a changed count or a larger failure fails.
+`-- --record` lists every non-passing occurrence for maintaining that list.
 
 Package publication and downstream migration are documented in
 [`publishing.md`](publishing.md). The generated npm tarball, rather than a Git
