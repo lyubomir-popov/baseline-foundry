@@ -192,7 +192,7 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
     const checkSizes = await page.evaluate(() => {
       const label = document.querySelector<HTMLElement>(".bf-checkbox-label")!;
       const host = label.parentElement!;
-      const rows = [12, 14, 15, 16, 18].map(size => {
+      const rows = [12, 14, 14.015625, 15, 16, 18].map(size => {
         host.style.setProperty("--bf-control-visual-size", `${size}px`);
         const style = getComputedStyle(label, "::after");
         return { size, width: Number.parseFloat(style.width), height: Number.parseFloat(style.height), left: Number.parseFloat(style.left) };

@@ -577,11 +577,11 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
 
 /* SP-17: the check never reaches the 0.125rem focus band. At a 0.875rem box
    or smaller the check shrinks about its own centre by a share of the
-   shortfall from 1rem. The second min() term is a steep cut-off: it is at
-   least that shortfall up to 0.875rem and negative from 0.876rem, so larger
-   boxes get zero shrink and keep their original geometry. */
+   shortfall from 1rem. The step is exact: sign() is 1 or 0 at 0.875rem and
+   smaller and -1 above it, so every larger box gets zero shrink and keeps
+   its original geometry. */
 :where(.bf-theme) :where(.bf-checkbox-label)::after {
-  --_bf-check-shrink: max(0rem, min(calc(1rem - var(--bf-control-visual-size)), calc((0.876rem - var(--bf-control-visual-size)) * 128)));
+  --_bf-check-shrink: calc((1rem - var(--bf-control-visual-size)) * clamp(0, sign(0.875rem - var(--bf-control-visual-size)) + 1, 1));
   block-size: calc((var(--bf-control-visual-size) * 0.35) - (var(--_bf-check-shrink) * 0.25));
   border-bottom: calc(var(--bf-border-width) * 2) solid var(--bf-color-background-default);
   border-left: calc(var(--bf-border-width) * 2) solid var(--bf-color-background-default);
