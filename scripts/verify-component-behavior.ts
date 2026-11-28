@@ -5742,6 +5742,8 @@ async function verifySurfacePaintOwners(origin: string): Promise<void> {
       assert(bfCellContainment.position === "relative" && bfCellContainment.overflow === "hidden" && bfCellContainment.offsetParentIsCell && bfCellContainment.clippedBelowCell, `Expected ${tier} arbitrary absolute descendants in explicit BF cells to retain the bounded overlay-owner containment contract; got ${JSON.stringify(bfCellContainment)}.`);
       const breaker = page.locator("[data-table-popup-breaker]");
       const toggle = breaker.locator(".bf-contextual-menu-toggle");
+      const closedOverflow = await breaker.evaluate(element => getComputedStyle(element.querySelector<HTMLElement>("td:has(.bf-contextual-menu)")!).overflow);
+      assert(closedOverflow === "hidden", `Expected ${tier} a cell whose contextual menu is closed to keep clipping its content; got ${closedOverflow}.`);
       await toggle.click();
       await page.waitForSelector("[data-table-popup-breaker] .bf-contextual-menu-dropdown[aria-hidden='false']");
       const popupGeometry = await breaker.evaluate(element => {

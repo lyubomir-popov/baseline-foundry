@@ -18,21 +18,24 @@ const tableCellTextareaSubscribers = [
   `textarea${compoundEntryExclusions}`
 ] as const;
 
+// F1: native cells, ARIA cells and .bf-table cells share one cell layout.
+export const tableCellHosts = ["td", "th", "[role='cell']", "[role='gridcell']", "[role='rowheader']", "[role='columnheader']"] as const;
+
 // Context selection is separate from the existing, geometry-bearing enrollment.
 // No control consumes this channel until its own construction is adopted.
 export const cellProviderContextPolicy = {
   currentMember: "--_bf-cell-control-block-current",
   defaultMember: "--bf-control-block-inset-comfortable",
   denseMember: "--bf-control-block-inset-dense",
-  providers: ["td", "th", "[role='cell']", "[role='gridcell']", "[role='rowheader']", "[role='columnheader']"]
+  providers: tableCellHosts
 } as const;
 
 export const componentDensityPolicy = {
   version: 3,
   tableCell: {
     products: ["editorial", "documentation", "app", "os"],
-    provider: ".bf-table :is(td, th)",
-    providerBoundaries: ["td", "th", ".bf-theme"],
+    provider: `:is(${tableCellHosts.join(", ")})`,
+    providerBoundaries: [...tableCellHosts, ".bf-theme"],
     subscribers: {
       chips: [".bf-chip"],
       boxedButtons: [".bf-button:not(.is-link)"],
@@ -116,11 +119,15 @@ export function tableCellDensityPolicySelectors(policy: TableCellDensityPolicy =
 
 export function tableCellDensityScopedCss(densityScopes: string[], selector: string, declarations: string): string {
   const policy = componentDensityPolicy.tableCell;
-  return providerScopedCss(densityScopes, policy.provider, policy.providerBoundaries, selector, declarations);
+  return providerScopedCss(densityScopes, policy.provider, policy.providerBoundaries, selector, declarations, { rootMayProvide: true });
 }
 
-export function providerScopedCss(productScopes: string[], provider: string, boundaries: readonly string[], selector: string, declarations: string): string {
+// rootMayProvide adds an explicit :scope start, which also selects a product
+// root that is itself the provider (brief 18: a cell carrying .bf-theme). A
+// descendant product root stays a limit either way.
+export function providerScopedCss(productScopes: string[], provider: string, boundaries: readonly string[], selector: string, declarations: string, options: { rootMayProvide?: boolean } = {}): string {
+  const start = options.rootMayProvide ? `:where(${provider}), :where(:scope):where(${provider})` : `:where(${provider})`;
   return productScopes
-    .map(scope => `@scope (${scope}) to (:where(.bf-theme)) {\n  @scope (:where(${provider})) to (:where(${boundaries.join(", ")})) {\n    ${selector} {\n${declarations.split("\n").map(line => `      ${line}`).join("\n")}\n    }\n  }\n}`)
+    .map(scope => `@scope (${scope}) to (:where(.bf-theme)) {\n  @scope (${start}) to (:where(${boundaries.join(", ")})) {\n    ${selector} {\n${declarations.split("\n").map(line => `      ${line}`).join("\n")}\n    }\n  }\n}`)
     .join("\n\n");
 }

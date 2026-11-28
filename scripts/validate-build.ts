@@ -767,7 +767,7 @@ function validateTableDensityProductBindings(css: string, defaultProduct?: strin
   const policy = componentDensityPolicy.tableCell;
   const explicitTierClasses = policy.products.map(product => `.bf-tier-${product}`).join(", ");
   const defaultScope = `(:where(.bf-theme:not(${explicitTierClasses}))) to (:where(.bf-theme))`;
-  const cellScope = "(:where(.bf-table :is(td, th))) to (:where(td, th, .bf-theme))";
+  const cellScope = "(:where(:is(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'])), :where(:scope):where(:is(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader']))) to (:where(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'], .bf-theme))";
   const hostBindings = new Map<string, string[]>();
 
   parseCss(css).walkDecls(policy.currentMember, declaration => {
@@ -1074,8 +1074,14 @@ function validateCommonCss(css: string): void {
   assert(css.includes("--bf-interface-row-padding-block: calc(var(--bf-control-block-inset) + var(--_bf-body-metric-nudge-start") && css.includes("--bf-interface-row-painted-block-size: calc(var(--bf-interface-row-line-height) + (var(--bf-interface-row-padding-block) * 2));") && css.includes("--bf-interface-row-content-offset-block-start: var(--bf-interface-row-padding-block);") && css.includes("--bf-interface-row-compensation-block-end: mod(") && css.includes("--bf-interface-row-occupied-block-size: calc(var(--bf-interface-row-painted-block-size) + var(--bf-interface-row-compensation-block-end));") && css.includes("--bf-in-box-row-padding-block-start: var(--bf-interface-row-content-offset-block-start);") && css.includes("--bf-in-box-row-padding-block-end: max(0rem, calc(var(--bf-interface-row-occupied-block-size) - var(--bf-interface-row-line-height)"), "Expected controls and marginless repeated rows to share one zero-layout-border occupied-block target with explicit in-box compensation.");
   assert(css.includes("--bf-table-row-padding-block-start: var(--bf-in-box-row-padding-block-start);") && css.includes("--bf-table-row-block-size: var(--bf-interface-row-occupied-block-size);") && css.includes("--bf-table-row-padding-block-end: max(0rem, calc(var(--bf-table-row-block-size) - var(--bf-body-line-height") && css.includes("--bf-table-row-line-height: var(--bf-body-line-height"), "Expected table rows to preserve body text metrics while targeting the shared interface-row occupied block.");
   assert(css.includes(":where(.bf-theme) :where(.bf-table > thead > tr > th:not([aria-sort]), .bf-table > thead > tr > td, .bf-table > tbody > tr > th:not([aria-sort]), .bf-table > tbody > tr > td, .bf-table > tfoot > tr > th:not([aria-sort]), .bf-table > tfoot > tr > td)::after {") && css.includes("border-block-end: var(--bf-stroke-width) solid CanvasText;"), "Expected direct BF table cells to retain per-cell out-of-flow row rules and real forced-colors edges.");
-  assertRuleMissingDecl(ast, ":where(.bf-theme) :where(th, td)", "position", "ordinary table cells do not become containing blocks");
-  assert(css.includes(":has(.bf-contextual-menu) {\n  overflow: visible;"), "Expected direct BF cells that contain a real popup through supported neutral wrappers to expose its out-of-cell paint and input path.");
+  assertRuleMissingDecl(ast, ":where(.bf-theme) :where(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'])", "position", "ordinary native and ARIA cells do not become containing blocks");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'])", {
+    "line-height": "var(--bf-table-row-line-height)",
+    "padding-block-end": "var(--bf-table-row-padding-block-end)",
+    "padding-block-start": "var(--bf-table-row-padding-block-start)",
+    "vertical-align": "top"
+  }, "Expected native and ARIA cells to share the .bf-table cell padding, line and alignment seat (F1).");
+  assert(css.includes(":where(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader']):has(.bf-contextual-menu-dropdown[aria-hidden='false']) {\n  overflow: visible;") && !css.includes(":has(.bf-contextual-menu) {\n  overflow: visible;"), "Expected every cell host to expose an open popup's out-of-cell paint and input path, and only while the popup is open.");
   assert(css.includes(":where(.bf-theme) :where(th, td):not(.bf-table > thead > tr > *, .bf-table > tbody > tr > *, .bf-table > tfoot > tr > *) {\n    box-shadow: none;\n    outline: var(--bf-table-row-border-size) solid CanvasText;\n    outline-offset: calc(var(--bf-table-row-border-size) * -1);"), "Expected raw native table cells, including nested raw tables, to use the documented paint-only forced-colors outline fallback without a containing block.");
   assert(css.includes(":where(.bf-theme) :where(.bf-table.is-sortable th[aria-sort])::before") && css.includes("border-block-end: var(--bf-table-row-border-size) solid CanvasText;"), "Expected sortable headers to preserve their caret pseudo while painting the row rule from the remaining pseudo.");
   assert(css.includes("padding-block-end: var(--bf-table-row-padding-block-end);") && css.includes("padding-block-start: var(--bf-table-row-padding-block-start);"), "Expected table cells to consume the shared metric start and trailing row-compensation variables.");
@@ -1640,12 +1646,17 @@ function validateCommonCss(css: string): void {
   assert(statusLabelRule.includes("border-block: 0") && statusLabelRule.includes("padding-block: 0") && statusLabelRule.includes("margin-block: calc((1em - 1lh) / 2)") && statusLabelRule.includes("vertical-align: baseline"), "Expected StatusLabel to keep its own paint and remove symmetric half-leading from host sizing while retaining native baseline alignment.");
   assert(css.includes("--bf-nested-row-line-height: calc(var(--bf-interface-row-line-height) - var(--bf-baseline));") && !css.includes("--bf-nested-row-line-height: max(") && css.includes("--bf-nested-row-padding-block: max(0rem, calc((var(--bf-interface-row-line-height) - var(--bf-nested-row-line-height)) / 2));") && css.includes("--bf-nested-row-painted-block-size: calc(var(--bf-nested-row-line-height) + (var(--bf-nested-row-padding-block) * 2));"), "Expected nested surface geometry to use the designed body-line-minus-baseline expression without silently selecting among unrelated constraints.");
   assert(css.includes("--bf-nested-row-visual-offset: calc(var(--bf-nested-row-padding-block) + ((var(--bf-nested-row-line-height) - var(--bf-control-visual-size)) / 2));") && !css.includes("--bf-nested-framed-row-"), "Expected nested interactive controls to share the zero-layout-border ledger within the host body line.");
+  // Pinned independently of the policy generator: the table-context icon
+  // button stops at every cell host, nested gridcells included, and at a
+  // nested product root (F1).
+  const tableIconSquare = ".bf-button:not(.is-link):is(.is-icon:not(:has(.bf-button-label)))";
+  const tableIconSquareSelector = `${tableIconSquare}:not(.bf-theme):not(${["td", "th", "[role='cell']", "[role='gridcell']", "[role='rowheader']", "[role='columnheader']", ".bf-theme"].map(boundary => `:scope ${boundary} ${tableIconSquare}`).join(", ")})`;
   const expectedSquareAliases = new Map<string, string>([
     [":where(.bf-theme)", "var(--bf-interface-row-painted-block-size)"],
     [":where(.bf-theme) :where(.bf-badge, .bf-badge.is-negative)", "private-indicator-line-height"],
     [":where(.bf-theme) :where(.bf-button.is-link.is-icon:not(.is-nested):not(:has(.bf-button-label)))", "var(--bf-body-line-height)"],
     [":where(.bf-theme) :where(.bf-notification-close)", "var(--bf-notification-close-painted-block-size)"],
-    [".bf-button:not(.is-link):is(.is-icon:not(:has(.bf-button-label))):not(.bf-theme):not(:scope td .bf-button:not(.is-link):is(.is-icon:not(:has(.bf-button-label))), :scope th .bf-button:not(.is-link):is(.is-icon:not(:has(.bf-button-label))), :scope .bf-theme .bf-button:not(.is-link):is(.is-icon:not(:has(.bf-button-label))))", "calc(var(--bf-body-line-height) + (var(--bf-button-control-block-inset) * 2))"]
+    [tableIconSquareSelector, "calc(var(--bf-body-line-height) + (var(--bf-button-control-block-inset) * 2))"]
   ]);
   const emittedSquareAliases = new Map<string, string>();
   let emittedSquareAliasCount = 0;
@@ -1855,8 +1866,8 @@ function validateCommonCss(css: string): void {
   assert(
     componentDensityPolicy.version === 3 &&
     JSON.stringify(density.products) === JSON.stringify(["editorial", "documentation", "app", "os"]) &&
-    density.provider === ".bf-table :is(td, th)" &&
-    JSON.stringify(density.providerBoundaries) === JSON.stringify(["td", "th", ".bf-theme"]) &&
+    density.provider === ":is(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'])" &&
+    JSON.stringify(density.providerBoundaries) === JSON.stringify(["td", "th", "[role='cell']", "[role='gridcell']", "[role='rowheader']", "[role='columnheader']", ".bf-theme"]) &&
     density.subscribers.chips.includes(".bf-chip") &&
     density.subscribers.boxedButtons.includes(".bf-button:not(.is-link)") &&
     density.subscribers.singleLineEntries.some(selector => selector.startsWith("input.bf-input")) &&
@@ -1911,12 +1922,12 @@ function validateCommonCss(css: string): void {
     css.includes("@scope (:where(.bf-theme.bf-tier-documentation)) to (:where(.bf-theme))") &&
     css.includes("@scope (:where(.bf-theme.bf-tier-app)) to (:where(.bf-theme))") &&
     css.includes("@scope (:where(.bf-theme.bf-tier-os)) to (:where(.bf-theme))") &&
-    css.includes("@scope (:where(.bf-table :is(td, th))) to (:where(td, th, .bf-theme))") &&
+    css.includes("@scope (:where(:is(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'])), :where(:scope):where(:is(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader']))) to (:where(td, th, [role='cell'], [role='gridcell'], [role='rowheader'], [role='columnheader'], .bf-theme))") &&
     css.includes(":scope:has(") && css.includes(".bf-button:not(.is-link)") &&
     css.includes(":is(.is-icon:has(.bf-button-label))") &&
     css.includes("align-items: baseline;") && css.includes("align-self: center;") &&
     !css.includes(".bf-dense-chip-host"),
-    "Expected automatic table enrollment to cross neutral descendants, stop at nearest cells/product roots, support all four products, and expose no public host toggle."
+    "Expected automatic table enrollment to cross neutral descendants, include a cell that is itself the product root, stop at nearest cells/product roots, support all four products, and expose no public host toggle."
   );
   assert(!css.includes(":where(.bf-theme) :where(.bf-badge.is-nested)"), "Expected Badge compatibility classes not to change invariant type, alignment or paint.");
   assert(css.includes(".bf-button.is-nested"), "Expected bordered action targets to expose only the explicit nested composition modifier.");

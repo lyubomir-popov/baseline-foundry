@@ -41,6 +41,13 @@
       .density-os-proposal-note { color: var(--bf-color-text-muted); }
       .density-sample pre { display: none; }
       .density-static-equal-tabs { inline-size: 15.5rem; max-inline-size: 100%; }
+      .density-cell-track { inline-size: max-content; max-inline-size: 100%; }
+      .density-cell-track :is(table, .density-aria-table) { inline-size: 20rem; min-inline-size: 20rem; }
+      .density-cell-track .bucket-probe { inline-size: 9rem; }
+      .density-cell-text { white-space: nowrap; }
+      .density-aria-table { display: table; }
+      .density-aria-row { display: table-row; }
+      .density-aria-row > [role='cell'] { display: table-cell; }
 
       /* Review-only OS candidate. It is active on After bundle comparisons
          and uses the existing OS 0 inset; it is not a published selector. */
@@ -65,8 +72,9 @@
     <main class="bf-page is-fill density-page">
       <header class="bf-stack is-dense density-intro">
         <h1>08 · Density</h1>
-        <p>Table.Cell applies dense control padding to the repaired primitive boxed Buttons, Chips, text inputs, Select and Textarea in all four tiers. OS uses its existing zero control inset. Standalone controls keep their defaults. Compound Search/Color control layouts and segmented/pagination actions remain coverage gaps. Static Chips in SideNavigation trailing status slots select the generated dense member automatically. Tabs support static Badge indicators; Chips are not valid tab children.</p>
+        <p>In the After bundle, every table cell, BF-styled, native or ARIA, applies dense control padding to the repaired primitive boxed Buttons, Chips, text inputs, Select and Textarea in all four tiers. OS uses its existing zero control inset. Standalone controls keep their defaults. Compound Search/Color control layouts and segmented/pagination actions remain coverage gaps. Static Chips in SideNavigation trailing status slots select the generated dense member automatically. Tabs support static Badge indicators; Chips are not valid tab children.</p>
         <p class="density-note">Compared single-line table members use the same text, Active. Standalone diagnostics retain their own values and default spacing. Red lines mark reference row bounds. Blue marks the reference text baseline for table cells, multiline first lines and standalone defaults. Textarea preserves its native viewport; compare its first line, not its exported bottom CSS baseline. The OS track keeps generated controls beside the earlier After-only override so every displayed result stays visible. Both now use the existing OS inset; source controls must align independently of that override. Exported native CSS baselines are recorded separately from painted text.</p>
+        <p id="density-before-note" class="density-note" hidden>Before loads the pinned historical Spec 028 bundle for comparison. The results stated on this page describe the After bundle; under Before, the guides and readings show the historical measurements, which those statements do not claim.</p>
       </header>
       <section class="density-row">
         <h2 id="density-table-heading" class="bf-h6">Supported table seats and standalone defaults</h2>
@@ -86,6 +94,58 @@
         <h2 id="density-navigation-heading" class="bf-h6">Static Tab badges and SideNavigation Chips</h2>
         <p class="density-note">The Status / 3 tab uses a static Badge inside the tab's single action. Ordinary and equal Tabs compare plain, one-digit and long-count Badge indicators without changing tab height. Linked and inert SideNavigation rows retain their plain, Chip and Badge-in-Chip comparisons and automatic dense Chip binding through neutral wrappers. Selected and focus paint remains layout-neutral. BF has no SideTab API; interactive nested controls remain outside this static anatomy proof.</p>
         <div id="density-deferred-track" class="density-track"></div>
+      </section>
+      <section class="density-row">
+        <h2 id="density-cell-layout-heading" class="bf-h6">Shared cell layout: BF-styled, native and ARIA cells</h2>
+        <p class="density-note">Each host pairs a reference entry with plain text. Guides follow the plain-text cell: blue marks its baseline and red its bounds. The proof confirms the entry's painted text shares that baseline. In the After bundle every host selects the dense seat, so the entry and text share one baseline and the row keeps the plain-text height. Before is the historical comparison, in which native and ARIA hosts do not share that seat.</p>
+        <p class="density-note">BF-styled .bf-table cell</p>
+        <div id="density-cell-table-track" class="density-track density-cell-track" data-cell-host="bf-table">
+          <div class="bucket-guide-layer" aria-hidden="true"></div>
+          <table class="bf-table" aria-label="BF-styled cell layout"><tbody><tr>
+                <td class="bucket-sample">
+                  <div class="bucket-probe">
+                    <span class="bf-field-boundary"><input class="bf-input" type="text" value="Active" aria-label="Reference entry, BF-styled" /></span>
+                  </div>
+                  <pre hidden></pre>
+                </td>
+                <td class="bucket-sample">
+                  <span class="density-cell-text">Active</span>
+                  <pre hidden></pre>
+                </td>
+              </tr></tbody></table>
+        </div>
+        <p class="density-note">Native table cell</p>
+        <div id="density-cell-native-track" class="density-track density-cell-track" data-cell-host="native">
+          <div class="bucket-guide-layer" aria-hidden="true"></div>
+          <table aria-label="Native cell layout"><tbody><tr>
+                <td class="bucket-sample">
+                  <div class="bucket-probe">
+                    <span class="bf-field-boundary"><input class="bf-input" type="text" value="Active" aria-label="Reference entry, Native" /></span>
+                  </div>
+                  <pre hidden></pre>
+                </td>
+                <td class="bucket-sample">
+                  <span class="density-cell-text">Active</span>
+                  <pre hidden></pre>
+                </td>
+              </tr></tbody></table>
+        </div>
+        <p class="density-note">ARIA role="cell"</p>
+        <div id="density-cell-aria-track" class="density-track density-cell-track" data-cell-host="aria">
+          <div class="bucket-guide-layer" aria-hidden="true"></div>
+          <div class="density-aria-table" role="table" aria-label="ARIA cell layout"><div class="density-aria-row" role="row">
+                <div role="cell" class="bucket-sample">
+                  <div class="bucket-probe">
+                    <span class="bf-field-boundary"><input class="bf-input" type="text" value="Active" aria-label="Reference entry, ARIA" /></span>
+                  </div>
+                  <pre hidden></pre>
+                </div>
+                <div role="cell" class="bucket-sample">
+                  <span class="density-cell-text">Active</span>
+                  <pre hidden></pre>
+                </div>
+              </div></div>
+        </div>
       </section>
     </main>
     <script type="module" src="./08-density.js"></script>

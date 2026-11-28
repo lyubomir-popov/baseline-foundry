@@ -9,6 +9,36 @@ const indicatorTrack = document.querySelector("#density-indicator-track");
 const deferredTrack = document.querySelector("#density-deferred-track");
 const markedTargets = new WeakSet();
 
+const cellTracks = [...document.querySelectorAll(".density-cell-track")].map(track => ({
+  track,
+  peers: [...track.querySelectorAll(".bucket-sample")].map(sample => {
+    const target = sample.querySelector("input, .density-cell-text");
+    installBaselineMarker(target);
+    return { sample, target, owner: sample, metrics: "" };
+  })
+}));
+
+// F1: the reference entry and plain text share one cell seat in every host.
+function measureCellTracks() {
+  for (const { track, peers } of cellTracks) {
+    const [entry, text] = peers;
+    const cell = entry.sample.getBoundingClientRect();
+    const paint = entry.target.closest(".bf-field-boundary").getBoundingClientRect();
+    const cellStyle = getComputedStyle(entry.sample);
+    const entryStyle = getComputedStyle(entry.target);
+    entry.metrics = [
+      `loaded bundle ${bundleVersion()}${bundleVersion() === "before" ? " (historical comparison)" : ""}; host ${track.dataset.cellHost}`,
+      `cell padding start/end ${cellStyle.paddingBlockStart}/${cellStyle.paddingBlockEnd}`,
+      `entry padding start/end ${entryStyle.paddingBlockStart}/${entryStyle.paddingBlockEnd}`,
+      `entry height ${px(entry.target.getBoundingClientRect().height)}`,
+      `row height ${px(entry.sample.parentElement.getBoundingClientRect().height)}`,
+      `paint clearance start/end ${px(paint.top - cell.top)}/${px(cell.bottom - paint.bottom)}`
+    ].join("\n");
+    text.metrics = `cell padding start/end ${getComputedStyle(text.sample).paddingBlockStart}/${getComputedStyle(text.sample).paddingBlockEnd}`;
+    renderGuides(track, peers, 1);
+  }
+}
+
 function tableRow(content, label, { header = false, proposal = false } = {}) {
   const section = header
     ? `<thead><tr data-host-row><th scope="col">${content}</th></tr></thead>`
@@ -353,6 +383,8 @@ function measure() {
   document.querySelector("#density-table-heading").textContent = tierName() === "os"
     ? "OS generated table controls"
     : "Supported table seats and standalone defaults";
+  document.querySelector("#density-before-note").hidden = bundleVersion() !== "before";
+  measureCellTracks();
   measureTrack(tableTrack, tableSamples);
   measureTrack(osTrack, osSamples);
   measureIndicatorTrack();
