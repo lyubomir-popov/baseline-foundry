@@ -7,7 +7,7 @@
     <link id="spec-tier-stylesheet" rel="stylesheet" href="../../dist/tiers/editorial/styles.css" />
     <link rel="stylesheet" href="../spec-shell.css" />
     <style>
-      .ownership-page { max-inline-size: none; }
+      .ownership-page { max-inline-size: none; container-type: inline-size; }
       .ownership-intro { max-inline-size: 68ch; }
       .ownership-layout { display: grid; grid-template-columns: minmax(0, 38rem) minmax(16rem, 1fr); column-gap: 2rem; align-items: start; }
       .ownership-canvas { position: relative; }
@@ -26,6 +26,17 @@
       .is-role-section { color: #c7162b; background-color: #c7162b; }
       .is-role-undecided { color: #b35c00; background-color: #b35c00; }
       .ownership-label.is-role-attached, .ownership-label.is-role-item, .ownership-label.is-role-group, .ownership-label.is-role-section, .ownership-label.is-role-undecided { background-color: var(--bf-color-background-default); }
+      .ownership-marker { position: absolute; inline-size: 1.25rem; block-size: 1.25rem; border-radius: 50%; font: 700 0.6875rem/1.25rem ui-monospace, monospace; text-align: center; }
+      .ownership-marker.is-role-attached, .ownership-marker.is-role-item, .ownership-marker.is-role-group, .ownership-marker.is-role-section, .ownership-marker.is-role-undecided { color: #fff; }
+      .ownership-connector { position: absolute; inline-size: 0.0625rem; opacity: 0.6; }
+      /* Narrow: one column. Markers sit in the canvas's reserved end margin,
+         clear of every specimen; the numbered labels follow as a legend. */
+      @container (max-width: 42rem) {
+        .ownership-layout { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+        .ownership-canvas { padding-inline-end: 2rem; }
+        .ownership-gutter { display: grid; gap: 0.25rem; min-block-size: 0; }
+        .ownership-gutter .ownership-label { position: relative; inset: auto; }
+      }
       .ownership-narrow { inline-size: 18rem; }
       .ownership-footer { inline-size: max-content; }
     </style>
@@ -34,7 +45,7 @@
     <main class="bf-page is-fill ownership-page">
       <header class="bf-stack is-dense ownership-intro">
         <h1>Container ownership</h1>
-        <p>An explanatory example, not a place to judge values. One composition of real BF components; every gap is labelled with the size its owning container sets, that container, and the semantic role the spacing catalog assigns (“Which gap belongs between these children?”). Switch tiers to see each role resolve. Where text metrics make the painted edges differ from that size, the label also gives the edge distance; where BF’s current binding differs from the role, the label says so.</p>
+        <p>An explanatory example, not a place to judge values. One composition of real BF components; every gap is labelled with the size its owning container sets, that container, and the semantic role the spacing catalog assigns (“Which gap belongs between these children?”). Switch tiers to see each role resolve. Where text metrics make the painted edges differ from that size, the label also gives the edge distance; where BF’s current binding differs from the role, the label says so. On narrow screens the gaps are numbered and the labels follow the example.</p>
         <p class="ownership-key">Grey: 0, attached field rule · Blue: item · Green: group · Red: section · Orange: undecided box-to-box gap (current value shown; candidates noted).</p>
       </header>
 
