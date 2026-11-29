@@ -14,8 +14,9 @@
       .b23-section { padding-block: 1.5rem; }
       .b23-tier { padding-block: .5rem; }
       .b23-tier-name { display: block; margin-block-end: .25rem; font: 700 .75rem/1.25 ui-monospace, monospace; }
-      .b23-track { position: relative; display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 2rem; overflow-x: auto; padding: .5rem; background: var(--bf-color-background-alt); }
+      .b23-track { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem; overflow-x: auto; padding: .5rem; background: var(--bf-color-background-alt); }
       .b23-sample { flex: 0 0 auto; inline-size: max-content; min-inline-size: 0; }
+      .b23-group { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem; max-inline-size: 100%; }
       .b23-caption { display: block; max-inline-size: 18rem; margin-block-start: .5rem; font: 400 .75rem/1.25 system-ui, sans-serif; }
       .b23-caption.is-proposed { font-weight: 700; }
       .b23-probe { position: relative; display: flow-root; inline-size: max-content; }
@@ -39,20 +40,21 @@
       .b23-band.is-group { background: #0e8420; }
       .b23-band.is-gutter { background: #b35c00; }
       .b23-band.is-item { background: #7d3c98; }
+      .b23-band.is-section { background: #00897b; }
       .b23-band.is-other { background: #6b6b6b; }
       .b23-band.is-inset { background: #d32229; opacity: .16; }
       .b23-sample pre { display: none; }
       .b23-key { font: .8rem/1.4 ui-monospace, monospace; }
       .b23-key b { color: #c33; } .b23-key i { color: #2379cb; font-style: normal; }
-      .b23-key .is-group { color: #0e8420; } .b23-key .is-gutter { color: #b35c00; } .b23-key .is-item { color: #7d3c98; } .b23-key .is-other { color: #6b6b6b; }
+      .b23-key .is-group { color: #0e8420; } .b23-key .is-gutter { color: #b35c00; } .b23-key .is-item { color: #7d3c98; } .b23-key .is-section { color: #00897b; } .b23-key .is-other { color: #6b6b6b; }
     </style>
   </head>
   <body>
     <main class="bf-theme bf-tier-editorial b23-page" id="b23-page">
       <header class="bf-stack is-dense b23-intro">
         <h1>23 · Surface insets and box gaps</h1>
-        <p>Each row is one tier. It starts with a paragraph and a Button for reference, then the current BF rendering, then the proposed one. Proposed specimens only: BF defaults are unchanged.</p>
-        <p class="b23-key"><b>Red</b> = border-box start and occupied end · <i>Blue</i> = real text baseline · bands: <span class="is-item">purple</span> one baseline unit (item gap), <span class="is-group">green</span> one root line (group gap), <span class="is-gutter">orange</span> grid gutter, <span class="is-other">grey</span> another current gap, <b>pale red</b> overlay block inset. Scroll each row sideways.</p>
+        <p>Each row is one tier. It starts with a paragraph and a Button for reference, then the current rendering, then the proposed one; specimens wrap rather than scroll. Proposed specimens only: BF defaults are unchanged.</p>
+        <p class="b23-key"><b>Red</b> = border-box start and occupied end · <i>Blue</i> = real text baseline · bands: <span class="is-item">purple</span> one baseline unit (item gap), <span class="is-group">green</span> one root line (group gap), <span class="is-gutter">orange</span> grid gutter, <span class="is-section">teal</span> section gap, <span class="is-other">grey</span> another current gap, <b>pale red</b> overlay block inset. Each tier wraps onto as many lines as it needs.</p>
       </header>
       <div id="b23-sections"></div>
     </main>

@@ -16,10 +16,12 @@ const modal = `<div class="bf-modal-dialog b23-modal" data-overlay="modal" data-
 const panel = `<section class="bf-panel b23-panel" data-overlay="panel" data-owner aria-label="Quick settings"><header class="bf-panel-header"><h2 class="bf-panel-title">Quick settings</h2><button class="bf-panel-toggle" type="button">Close</button></header><div class="bf-panel-content"><p class="bf-body">Keep this surface close to its related workspace controls.</p></div><footer class="bf-panel-footer"><button class="bf-button is-base" type="button">Cancel</button><button class="bf-button" type="button">Apply</button></footer></section>`;
 
 const tieredList = `<section class="bf-tiered-list b23-tiered" data-gap-owner aria-label="Partner programme"><header class="bf-tiered-list-header"><hr><div class="bf-tiered-list-header-title"><h2>Partner programme</h2></div><div class="bf-tiered-list-header-description"><p>Resell, train and grow with one programme for every partner tier.</p></div></header><ol class="bf-tiered-list-items"><li class="bf-tiered-list-item"><hr><div class="bf-tiered-list-item-title"><h5>Sales enablement</h5></div><div class="bf-tiered-list-item-description"><p>Train field and presales teams with shared collateral.</p></div></li><li class="bf-tiered-list-item"><hr><div class="bf-tiered-list-item-title"><h5>Partner portal</h5></div><div class="bf-tiered-list-item-description"><p>Pricing, incentives and deal registration in one place.</p></div></li></ol><aside class="bf-tiered-list-cta" aria-label="Call to action"><hr><div class="bf-tiered-list-cta-block bf-stack is-dense"><h3>Ready to start?</h3><p>Talk to us about the right tier.</p><a href="#b23-page" class="bf-button">Contact partnerships</a></div></aside></section>`;
-const optionStack = bucket => `<div class="bf-option-grid b23-stack${bucket ? ` b23-${bucket}-bucket` : ""}" data-gap-owner${bucket ? ` data-bucket="${bucket}"` : ""}>${optionCards}</div>`;
+const optionStack = `<div class="bf-option-grid b23-stack" data-gap-owner>${optionCards}</div>`;
 const cardStack = `<div class="bf-stack b23-stack" data-gap-owner>${cardWithHeader("Atlas")}${cardWithHeader("Summit")}</div>`;
+const listPair = section => `<div class="bf-stack${section ? " is-section" : ""} b23-pair" data-gap-owner>${tieredList}${tieredList.replaceAll("Partner programme", "Support programme")}</div>`;
 
-// Each specimen: [kind, caption, markup, proposed]. Kinds drive measurement.
+// Each specimen: [kind, caption, markup, scope]. Scope is false for shipped
+// BF, "proposed" for the proposal and "nov28" for the November 28 overlays.
 const sections = [
   {
     id: "card-title",
@@ -28,21 +30,20 @@ const sections = [
     specimens: [
       ["card-title", "Current · Card header and content: rule at the header's bottom, before the gap", cardWithHeader("Atlas"), false],
       ["card-title", "Current · Card with title and content in one inner block (no rule)", cardWithInner("Atlas"), false],
-      ["card-title", "Proposed · gap, then the rule on top of the content", cardWithHeader("Atlas"), true]
+      ["card-title", "Proposed · gap, then the rule on top of the content", cardWithHeader("Atlas"), "proposed"]
     ]
   },
   {
     id: "box-gaps",
     title: "Box gaps by surface area",
-    note: "Proposed: box-to-box gaps scale with the boxes' surface area, by bucket. Small boxes (boxed Choice Rows) are one baseline unit apart: 8px Site, 4px Docs, App and OS. That is today's value, so current and proposed Choice Rows match. Cards are one grid gutter apart. Option Cards are not placed yet: they are shown in both buckets for the owner to choose. Gutters here follow this window's width; OS uses 16px at Large and X-Large, applied on this page only.",
+    note: "Proposed: box-to-box gaps scale with the boxes' surface area, by bucket. Small boxes (boxed Choice Rows, Option Cards and Rich Choices) are one baseline unit apart: 8px Site, 4px Docs, App and OS. Boxed Choice Rows already are, so current and proposed match. Cards are one grid gutter apart; gutters here follow this window's width, and OS uses 16px at Large and X-Large, applied on this page only.",
     specimens: [
       ["choice-stack", "Current · boxed Choice Rows", `<div class="bf-choice-list b23-stack" data-gap-owner>${choiceRows}</div>`, false],
-      ["choice-stack", "Proposed · boxed Choice Rows · small-box bucket (matches current)", `<div class="bf-choice-list b23-stack" data-gap-owner>${choiceRows}</div>`, true],
-      ["option-stack", "Current · Option Card stack", optionStack(""), false],
-      ["option-stack", "Proposed · Option Cards · small-box bucket", optionStack("small-box"), true],
-      ["option-stack", "Proposed · Option Cards · card bucket", optionStack("card"), true],
+      ["choice-stack", "Proposed · boxed Choice Rows · small-box bucket (matches current)", `<div class="bf-choice-list b23-stack" data-gap-owner>${choiceRows}</div>`, "proposed"],
+      ["option-stack", "Current · Option Card stack", optionStack, false],
+      ["option-stack", "Proposed · Option Cards · small-box bucket", optionStack, "proposed"],
       ["card-stack", "Current · Card stack", cardStack, false],
-      ["card-stack", "Proposed · Card stack · one grid gutter", cardStack, true]
+      ["card-stack", "Proposed · Card stack · one grid gutter", cardStack, "proposed"]
     ]
   },
   ...viewports.map(([viewport, label, width]) => ({
@@ -54,31 +55,39 @@ const sections = [
     flag: viewport === "large" ? "BF's own OS grid default stays 32px at Large; the proposed OS frame applies 16px locally." : null,
     specimens: [
       ["grid", "Current · Cards in the page grid", viewport, false],
-      ["grid", "Proposed · one grid gutter on both axes", viewport, true]
+      ["grid", "Proposed · one grid gutter on both axes", viewport, "proposed"]
     ]
   })),
   {
     id: "large-block",
-    title: "Large self-contained block",
-    note: "Proposed: a large block's header, body and footer keep the group gap (Site 24px, Docs and App 20px, OS 24px). Tiered List already does this, so current and proposed match. Its rules already sit on top of the element they introduce.",
+    title: "Inside a large block",
+    note: "Proposed: inside a large self-contained block, the header, items and call to action keep the group gap (Site 24px, Docs and App 20px, OS 24px). Tiered List already does this, so current and proposed match. Its rules already sit on top of the element they introduce.",
     specimens: [
       ["large-block", "Current · Tiered List header, items and call to action", tieredList, false],
-      ["large-block", "Proposed · group gap (matches current)", tieredList, true]
+      ["large-block", "Proposed · group gap (matches current)", tieredList, "proposed"]
+    ]
+  },
+  {
+    id: "large-pair",
+    title: "Between two large blocks",
+    note: "Proposed: between two large blocks (two Tiered Lists, and any full fixed-width sections or patterns) the gap is the section gap: 72px on Site, 40px on Docs and App, and BF's OS section gap of 48px, three OS body lines. Current shows what a plain stack gives today, the group gap.",
+    specimens: [
+      ["large-pair", "Current · two Tiered Lists in a plain stack (group gap)", listPair(false), false],
+      ["large-pair", "Proposed · section gap between them", listPair(true), "proposed"]
     ]
   },
   {
     id: "overlays",
-    title: "Overlay block inset",
-    note: "Proposed: Modal and SidePanel header, content and footer block inset of 24px on Site, 16px on Docs and App and 8px on OS. Each divided part pads its own edges; seams without a divider get one inset. Inline gutters are unchanged. Both overlays are rendered open in place.",
+    title: "Overlay block inset and dividers",
+    note: "Proposed: Modal and SidePanel sections inset 24px on Site, 16px on Docs and App and 8px on OS. A section's block-end inset is the gap; the divider belongs to the following section, which has no block-start inset, so its text hangs from the rule. The Modal header's divider moves to the top of the body. Current is the November 28 construction, with each divided section padding both edges. Inline gutters are unchanged; both overlays are rendered open in place.",
     specimens: [
-      ["overlay", "Current · Modal", modal, false],
-      ["overlay", "Proposed · Modal", modal, true],
-      ["overlay", "Current · SidePanel", panel, false],
-      ["overlay", "Proposed · SidePanel · header without divider", panel, true]
+      ["overlay", "Current · Modal · November 28 construction", modal, "nov28"],
+      ["overlay", "Proposed · Modal · divider on the following section", modal, "proposed"],
+      ["overlay", "Current · SidePanel · November 28 construction", panel, "nov28"],
+      ["overlay", "Proposed · SidePanel · divider on the following section", panel, "proposed"]
     ]
   }
 ];
-
 function frameDocument(tier, proposed) {
   const base = document.baseURI;
   const cards = ["Atlas", "Summit", "Harbour", "Meridian"].map(title => cardWithHeader(title, " bf-span-4")).join("");
@@ -99,25 +108,37 @@ for (const section of sections) {
     row.innerHTML = `<span class="b23-tier-name">${tierLabel}</span><div class="b23-track"><div class="bucket-guide-layer" aria-hidden="true"></div></div>`;
     const track = row.querySelector(".b23-track");
     const all = [["reference", "Reference · paragraph and Button", reference, false], ...section.specimens];
-    for (const [kind, caption, markup, proposed] of all) {
+    // Current and proposed specimens of one member wrap together as a unit.
+    let group = null;
+    let groupKey = "";
+    for (const [kind, caption, markup, scope] of all) {
+      const key = kind === "overlay" ? (markup === modal ? "modal" : "panel") : kind;
+      if (key !== groupKey) {
+        group = document.createElement("div");
+        group.className = "b23-group";
+        track.append(group);
+        groupKey = key;
+      }
+      const proposed = scope === "proposed";
+      const scopeClass = scope ? ` b23-${scope}` : "";
       const sample = document.createElement("article");
       sample.className = "b23-sample bucket-sample";
       sample.dataset.kind = kind;
       sample.dataset.variant = kind === "reference" ? "reference" : proposed ? "proposed" : "current";
+      if (scope === "nov28") sample.dataset.construction = "nov28";
       sample.dataset.caption = caption;
-      const captionText = caption;
       if (kind === "grid") {
         const width = viewports.find(([name]) => name === markup)[2];
         sample.dataset.viewport = markup;
-        sample.innerHTML = `<div class="b23-probe bucket-probe${proposed ? " b23-proposed" : ""}"><iframe class="b23-frame" title="${tierLabel} ${caption}" width="${width}" height="200" loading="eager"></iframe></div>`;
+        sample.innerHTML = `<div class="b23-probe bucket-probe${scopeClass}"><iframe class="b23-frame" title="${tierLabel} ${caption}" width="${width}" height="200" loading="eager"></iframe></div>`;
         const frame = sample.querySelector("iframe");
         frame.srcdoc = frameDocument(tier, proposed);
         frames.push(new Promise(resolve => frame.addEventListener("load", resolve, { once: true })));
       } else {
-        sample.innerHTML = `<div class="b23-probe bucket-probe${proposed ? " b23-proposed" : ""}">${markup.replaceAll("__GROUP__", `b23-choice-${++radioGroups}`)}</div>`;
+        sample.innerHTML = `<div class="b23-probe bucket-probe${scopeClass}">${markup.replaceAll("__GROUP__", `b23-choice-${++radioGroups}`)}</div>`;
       }
-      sample.insertAdjacentHTML("beforeend", `<span class="b23-caption${proposed ? " is-proposed" : ""}">${captionText}</span><pre hidden aria-label="Computed evidence"></pre>`);
-      track.append(sample);
+      sample.insertAdjacentHTML("beforeend", `<span class="b23-caption${proposed ? " is-proposed" : ""}">${caption}</span><pre hidden aria-label="Computed evidence"></pre>`);
+      group.append(sample);
     }
     element.append(row);
   }
@@ -152,6 +173,10 @@ function measure(sample) {
   if (kind === "large-block") {
     const [header, items, cta] = sample.querySelector("[data-gap-owner]").children;
     return { headerToItems: blockGap(header, items), itemsToFooter: blockGap(items, cta) };
+  }
+  if (kind === "large-pair") {
+    const [first, second] = sample.querySelector("[data-gap-owner]").children;
+    return { blockToBlock: blockGap(first, second) };
   }
   if (kind === "option-stack" || kind === "choice-stack" || kind === "card-stack") {
     const owner = sample.querySelector("[data-gap-owner]");
@@ -212,15 +237,16 @@ function paintBands(sample, track, layer) {
     band(layer, track, title.parentElement.matches(".bf-card") ? "group" : "other", between(title, content, "block"));
   } else if (kind === "option-stack" || kind === "choice-stack" || kind === "card-stack") {
     const [a, b] = sample.querySelector("[data-gap-owner]").children;
-    const bucket = sample.querySelector("[data-bucket]")?.dataset.bucket;
-    const tone = kind === "choice-stack" || bucket === "small-box" ? "item"
-      : bucket === "card" || (kind === "card-stack" && proposed) ? "gutter"
-      : kind === "card-stack" ? "group" : "other";
+    const tone = kind === "choice-stack" || (kind === "option-stack" && proposed) ? "item"
+      : kind === "card-stack" ? proposed ? "gutter" : "group" : "other";
     band(layer, track, tone, between(a, b, "block"));
   } else if (kind === "large-block") {
     const [header, items, cta] = sample.querySelector("[data-gap-owner]").children;
     band(layer, track, "group", between(header, items, "block"));
     band(layer, track, "group", between(items, cta, "block"));
+  } else if (kind === "large-pair") {
+    const [first, second] = sample.querySelector("[data-gap-owner]").children;
+    band(layer, track, proposed ? "section" : "group", between(first, second, "block"));
   } else if (kind === "grid") {
     const frame = sample.querySelector("iframe");
     const offset = frame.getBoundingClientRect();
@@ -240,7 +266,8 @@ function paintBands(sample, track, layer) {
     }
     for (const [index, part] of [...owner.children].entries()) {
       if (index === 0) continue;
-      band(layer, track, "group", between(owner.children[index - 1], part, "block"));
+      const gap = between(owner.children[index - 1], part, "block");
+      if (gap.height > 0.5) band(layer, track, "group", gap);
     }
   }
 }

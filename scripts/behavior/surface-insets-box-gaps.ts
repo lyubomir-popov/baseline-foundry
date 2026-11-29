@@ -10,20 +10,24 @@ type PerTier = Record<Tier, number>;
 type Expectations = {
   pageViewport: Viewport;
   group: PerTier;
+  section: PerTier;
   item: PerTier;
   gutter: Record<Viewport, PerTier>;
   overlay: PerTier;
-  current: { optionGap: PerTier; overlayFrame: PerTier; gutter: Record<Viewport, PerTier> };
+  current: { optionGap: PerTier; gutter: Record<Viewport, PerTier> };
 };
 
 const tiers: Tier[] = ["editorial", "documentation", "app", "os"];
 const pagePath = "/demo/spec/buckets/23-surface-insets-box-gaps.html";
 
-// Brief 23 after the November 29 owner review (px at a 16px root). The page
-// itself is checked at a 1600px window, a Large viewport.
+// Brief 23 after the November 29 owner decisions (px at a 16px root). The
+// page is checked at a 1280px window: a Large viewport, and the width at which
+// no tier row may scroll sideways.
 export const surfaceInsetExpectations: Expectations = {
   pageViewport: "large",
   group: { editorial: 24, documentation: 20, app: 20, os: 24 },
+  // SP-6 section gap; OS is BF's tier value, three OS body lines.
+  section: { editorial: 72, documentation: 40, app: 40, os: 48 },
   item: { editorial: 8, documentation: 4, app: 4, os: 4 },
   gutter: {
     large: { editorial: 32, documentation: 32, app: 24, os: 16 },
@@ -33,7 +37,6 @@ export const surfaceInsetExpectations: Expectations = {
   // Shipped main values the current specimens must keep.
   current: {
     optionGap: { editorial: 16, documentation: 12, app: 12, os: 8 },
-    overlayFrame: { editorial: 16, documentation: 12, app: 12, os: 8 },
     gutter: {
       large: { editorial: 32, documentation: 32, app: 24, os: 32 },
       small: { editorial: 24, documentation: 24, app: 24, os: 24 }
@@ -71,11 +74,14 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
   for (const row of document.querySelectorAll<HTMLElement>(".b23-tier")) {
     const tier = row.dataset.tier as Tier;
     const section = row.closest<HTMLElement>("[data-section]")!.dataset.section!;
+    const track = row.querySelector<HTMLElement>(".b23-track")!;
+    truth(`${section}/${tier} row fits without sideways scrolling`, track.scrollWidth <= track.clientWidth + 1, `scroll width ${track.scrollWidth} > ${track.clientWidth}`);
     for (const sample of row.querySelectorAll<HTMLElement>(".b23-sample:not([data-kind='reference'])")) {
       const proposed = sample.dataset.variant === "proposed";
       const label = `${section}/${tier}/${sample.dataset.caption}`;
       const probe = sample.querySelector(".b23-probe")!;
-      truth(label, probe.classList.contains("b23-proposed") === proposed, "proposal scope does not match the variant");
+      const nov28 = sample.dataset.construction === "nov28";
+      truth(label, probe.classList.contains("b23-proposed") === proposed && probe.classList.contains("b23-nov28") === nov28, "scope does not match the variant");
       const kind = sample.dataset.kind;
       if (kind === "card-title") {
         const title = sample.querySelector("[data-title-part]")!;
@@ -98,17 +104,19 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
       } else if (kind === "choice-stack" || kind === "option-stack" || kind === "card-stack") {
         const owner = sample.querySelector<HTMLElement>("[data-gap-owner]")!;
         const [a, b] = owner.children;
-        const bucket = owner.dataset.bucket;
         let expected: number;
         if (kind === "choice-stack") expected = expect.item[tier];
         else if (!proposed) expected = kind === "card-stack" ? expect.group[tier] : expect.current.optionGap[tier];
-        else if (kind === "option-stack" && bucket === "small-box") expected = expect.item[tier];
+        else if (kind === "option-stack") expected = expect.item[tier];
         else {
           expected = expect.gutter[expect.pageViewport][tier];
           near(`${label} box → box equals the live grid gutter`, blockGap(a, b), resolve(probe, "--bf-grid-gap-block"));
         }
         near(`${label} box → box`, blockGap(a, b), expected);
-        if (kind === "option-stack" && bucket === "card") near(`${label} owner column gap`, parseFloat(getComputedStyle(owner).columnGap), expect.gutter[expect.pageViewport][tier]);
+      } else if (kind === "large-pair") {
+        const [first, second] = sample.querySelector("[data-gap-owner]")!.children;
+        truth(`${label} two Tiered Lists`, first.matches(".bf-tiered-list") && second.matches(".bf-tiered-list"), "the pair is not two Tiered Lists");
+        near(`${label} block → block`, blockGap(first, second), proposed ? expect.section[tier] : expect.group[tier]);
       } else if (kind === "large-block") {
         const [header, items, cta] = sample.querySelector("[data-gap-owner]")!.children;
         near(`${label} header → items`, blockGap(header, items), expect.group[tier]);
@@ -138,9 +146,9 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
         const owner = sample.querySelector("[data-overlay]")!;
         const style = getComputedStyle(owner);
         const parts = [...owner.children];
-        const frame = proposed ? 0 : expect.current.overlayFrame[tier];
-        near(`${label} frame block start`, parseFloat(style.paddingBlockStart), frame);
-        near(`${label} frame block end`, parseFloat(style.paddingBlockEnd), frame);
+        const inset = expect.overlay[tier];
+        near(`${label} frame block start`, parseFloat(style.paddingBlockStart), 0);
+        near(`${label} frame block end`, parseFloat(style.paddingBlockEnd), 0);
         // Shipped dividers: Modal header (block end), Modal and SidePanel
         // footers (block start). The SidePanel header has none.
         const dividerEnd = (part: Element) => part.matches(".bf-modal-header");
@@ -148,17 +156,31 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
         parts.forEach((part, index) => {
           const partStyle = getComputedStyle(part);
           const previous = parts[index - 1];
-          // A seam without a divider gets one inset: the later part drops its start.
-          const undividedSeam = Boolean(previous) && !dividerEnd(previous) && !dividerStart(part);
-          const inset = proposed ? expect.overlay[tier] : 0;
-          near(`${label} ${part.className} block start`, parseFloat(partStyle.paddingBlockStart), undividedSeam ? 0 : inset);
           near(`${label} ${part.className} block end`, parseFloat(partStyle.paddingBlockEnd), inset);
-          if (proposed && undividedSeam) {
-            near(`${label} undivided seam ${previous.className} → ${part.className} insets`, parseFloat(getComputedStyle(previous).paddingBlockEnd) + parseFloat(partStyle.paddingBlockStart), expect.overlay[tier]);
+          if (proposed) {
+            // The previous section's block-end inset is the gap; only the
+            // first section keeps a block-start inset at the frame edge.
+            near(`${label} ${part.className} block start`, parseFloat(partStyle.paddingBlockStart), index === 0 ? inset : 0);
+          } else {
+            // November 28: a seam without a divider gets one inset.
+            const undividedSeam = Boolean(previous) && !dividerEnd(previous) && !dividerStart(part);
+            near(`${label} ${part.className} block start`, parseFloat(partStyle.paddingBlockStart), undividedSeam ? 0 : inset);
           }
+          if (index > 0) near(`${label} ${previous.className} → ${part.className}`, blockGap(previous, part), 0);
         });
-        for (let index = 1; index < parts.length; index++) {
-          near(`${label} ${parts[index - 1].className} → ${parts[index].className}`, blockGap(parts[index - 1], parts[index]), proposed ? 0 : expect.group[tier]);
+        if (owner.matches(".bf-modal-dialog")) {
+          const [header, body] = parts;
+          const headerRule = getComputedStyle(header).getPropertyValue("--bf-overlay-stroke-layer");
+          const after = getComputedStyle(body, "::after");
+          const offset = /0px ([\d.]+)px 0px 0px inset/.exec(after.boxShadow);
+          if (proposed) {
+            truth(`${label} header divider removed`, headerRule.includes("transparent"), `header still paints ${headerRule.trim()}`);
+            truth(`${label} divider on body block start`, after.content !== "none" && after.position === "absolute" && offset !== null && parseFloat(offset[1]) > 0, `body ::after is ${after.content} / ${after.boxShadow}`);
+            near(`${label} body text tight to its divider`, parseFloat(getComputedStyle(body).paddingBlockStart) + parseFloat(getComputedStyle(body.firstElementChild!).marginBlockStart), 0);
+          } else {
+            truth(`${label} November 28 header divider`, !headerRule.includes("transparent") && headerRule.trim() !== "", "header divider missing");
+            truth(`${label} November 28 body has no divider`, after.content === "none", `body ::after is ${after.content}`);
+          }
         }
       }
     }
@@ -180,10 +202,11 @@ function mutations(): Mutation[] {
       { name: `card title group gap ${tier}`, selector: row("card-title", tier), property: "--bf-section-space-shallow", value: "0.375rem", expect: [`card-title/${tier}/Proposed.*title → content`] },
       { name: `large block group gap ${tier}`, selector: row("large-block", tier), property: "--bf-section-space-shallow", value: "0.375rem", expect: [`large-block/${tier}/Proposed.*header → items`, `large-block/${tier}/Proposed.*items → footer`] },
       { name: `small-box item gap ${tier}`, selector: row("box-gaps", tier), property: "--bf-field-gap", value: "0.375rem", expect: [`box-gaps/${tier}/Proposed · boxed Choice Rows.*box → box`, `box-gaps/${tier}/Proposed · Option Cards · small-box.*box → box`] },
-      { name: `card bucket row gutter ${tier}`, selector: proposedProbes("box-gaps", tier), property: "--bf-grid-gap-block", value: "0.375rem", expect: [`box-gaps/${tier}/Proposed · Option Cards · card bucket.*box → box:`, `box-gaps/${tier}/Proposed · Card stack.*box → box:`] },
-      { name: `card bucket column gutter ${tier}`, selector: proposedProbes("box-gaps", tier), property: "--bf-grid-gap-inline", value: "0.375rem", expect: [`box-gaps/${tier}/Proposed · Option Cards · card bucket.*owner column gap`] },
-      { name: `overlay inset ${tier}`, selector: proposedProbes("overlays", tier), property: "--b23-overlay-block-inset", value: "0.375rem", expect: [`overlays/${tier}/Proposed · Modal.*block start`, `overlays/${tier}/Proposed · SidePanel.*block end`] },
-      { name: `undivided seam ${tier}`, selector: `${row("overlays", tier)} .b23-sample[data-variant="proposed"] .bf-panel-content`, property: "padding-block-start", value: "0.375rem", expect: [`overlays/${tier}/Proposed · SidePanel.*undivided seam`] }
+      { name: `card stack gutter ${tier}`, selector: proposedProbes("box-gaps", tier), property: "--bf-grid-gap-block", value: "0.375rem", expect: [`box-gaps/${tier}/Proposed · Card stack.*box → box:`] },
+      { name: `section gap between large blocks ${tier}`, selector: row("large-pair", tier), property: "--bf-section-space", value: "0.375rem", expect: [`large-pair/${tier}/Proposed.*block → block`] },
+      { name: `overlay inset ${tier}`, selector: proposedProbes("overlays", tier), property: "--b23-overlay-block-inset", value: "0.375rem", expect: [`overlays/${tier}/Proposed · Modal.*bf-modal-header block start`, `overlays/${tier}/Proposed · SidePanel.*block end`] },
+      { name: `section start inset after the gap ${tier}`, selector: `${row("overlays", tier)} .b23-sample[data-variant="proposed"] :is(.bf-modal-footer, .bf-panel-content)`, property: "padding-block-start", value: "0.375rem", expect: [`overlays/${tier}/Proposed · Modal.*bf-modal-footer block start`, `overlays/${tier}/Proposed · SidePanel.*bf-panel-content block start`] },
+      { name: `row scrolls sideways ${tier}`, selector: `${row("card-title", tier)} .b23-sample[data-variant="proposed"]`, property: "min-inline-size", value: "100rem", expect: [`card-title/${tier} row fits without sideways scrolling`] }
     );
     for (const viewport of ["large", "small"] as const) {
       const frame = `${row(`grid-${viewport}`, tier)} .b23-sample[data-variant="proposed"] iframe`;
@@ -197,7 +220,10 @@ function mutations(): Mutation[] {
   list.push(
     { name: "rule left on the header", css: ".b23-proposed .bf-card-header { --bf-overlay-stroke-layer: inset 0 -1px 0 red !important; }", expect: allTiers("card-title/TIER/Proposed.*header rule removed") },
     { name: "no rule on the content", css: ".b23-proposed .bf-card-header + .bf-card-content::after { content: none !important; }", expect: allTiers("card-title/TIER/Proposed.*rule on content block start") },
-    { name: "content not tight to its rule", css: ".b23-proposed .bf-card-header + .bf-card-content { padding-block-start: 0.25rem !important; }", expect: allTiers("card-title/TIER/Proposed.*content tight to its rule") }
+    { name: "content not tight to its rule", css: ".b23-proposed .bf-card-header + .bf-card-content { padding-block-start: 0.25rem !important; }", expect: allTiers("card-title/TIER/Proposed.*content tight to its rule") },
+    { name: "divider left on the Modal header", css: ".b23-proposed .bf-modal-header { --bf-overlay-stroke-layer: inset 0 -1px 0 red !important; }", expect: allTiers("overlays/TIER/Proposed · Modal.*header divider removed") },
+    { name: "no divider on the Modal body", css: ".b23-proposed .bf-modal-header + .bf-modal-body::after { content: none !important; }", expect: allTiers("overlays/TIER/Proposed · Modal.*divider on body block start") },
+    { name: "Modal body not tight to its divider", css: ".b23-proposed .bf-modal-header + .bf-modal-body { padding-block-start: 0.25rem !important; }", expect: allTiers("overlays/TIER/Proposed · Modal.*body text tight to its divider") }
   );
   return list;
 }
@@ -205,14 +231,14 @@ function mutations(): Mutation[] {
 export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> {
   const css = await fs.readFile(path.resolve("demo/spec/buckets/23-surface-insets-box-gaps.css"), "utf8");
   const selectors = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].map(match => match[1].trim()).filter(selector => !selector.startsWith("@"));
-  assert(selectors.length > 0 && selectors.every(selector => selector.replace(/\([^()]*\)/g, "()").split(",").every(part => part.includes(".b23-proposed"))),
-    `Every bucket 23 proposal rule must be scoped to .b23-proposed: ${selectors.join(" | ")}.`);
+  assert(selectors.length > 0 && selectors.every(selector => selector.replace(/\([^()]*\)/g, "()").split(",").every(part => part.includes(".b23-proposed") || part.includes(".b23-nov28"))),
+    `Every bucket 23 rule must be scoped to .b23-proposed or .b23-nov28: ${selectors.join(" | ")}.`);
 
   const browser = await openBrowser();
   let checks = 0;
   let mutated = 0;
   try {
-    const context = await browser.newContext({ viewport: { width: 1600, height: 1100 } });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1100 } });
     await context.addInitScript("globalThis.__name = value => value;");
     const page = await context.newPage();
     const errors: string[] = [];
@@ -255,7 +281,7 @@ export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> 
       mutated++;
     }
     assert(errors.length === 0, `Expected no browser errors: ${errors.join(" | ")}.`);
-    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main, proposed equals the November 29 brief), ${mutated} in-memory mutations each failed every matching check and restored green.`);
+    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row scrolls at 1280px), ${mutated} in-memory mutations each failed every matching check and restored green.`);
   } finally {
     await browser.close();
   }

@@ -1,14 +1,11 @@
-/* Proposed values only. Current specimens never sit inside .b23-proposed, so
-   they keep BF's shipped defaults; this file is the whole proposal. */
+/* Proposal scopes only. Current specimens never sit inside .b23-proposed, so
+   they keep BF's shipped defaults. The overlays' current specimens use
+   .b23-nov28, the November 28 construction the owner compares against. */
 
 /* Box-to-box gaps scale with surface area, by bucket. Boxed Choice Rows
-   already use the item gap. Option Cards are shown in both buckets. */
-.b23-proposed .bf-option-grid.b23-small-box-bucket {
+   already use the item gap; Option Cards join them in the small-box bucket. */
+.b23-proposed .bf-option-grid {
   gap: var(--bf-field-gap);
-}
-
-.b23-proposed .bf-option-grid.b23-card-bucket {
-  gap: var(--bf-grid-gap-block) var(--bf-grid-gap-inline);
 }
 
 /* Cards are one grid gutter apart on both axes, stacked or in a grid. */
@@ -29,9 +26,9 @@
   }
 }
 
-/* A rule between two elements belongs to the following element: the Card
-   header's block-end rule moves to the block start of the Card content, tight
-   to its text, after the gap. */
+/* A rule between two elements comes after the gap and belongs to the
+   following element, tight to its text. The Card header's block-end rule
+   moves to the block start of the Card content. */
 .b23-proposed .bf-card-header {
   --bf-overlay-stroke-layer: 0 0 0 0 transparent;
 }
@@ -48,48 +45,80 @@
   position: absolute;
 }
 
-@media (forced-colors: active) {
-  .b23-proposed .bf-card-header::after {
-    border-block-end-width: 0;
-  }
-
-  .b23-proposed .bf-card-header + .bf-card-content::after {
-    border-block-start: var(--bf-border-width) solid CanvasText;
-    box-shadow: none;
-  }
-}
-
 /* Major overlays: 1.5rem on Sites, 1rem on Docs and Apps, 0.5rem on OS. */
-.b23-proposed {
+.b23-proposed,
+.b23-nov28 {
   --b23-overlay-block-inset: 1rem;
 }
 
-.bf-tier-editorial .b23-proposed {
+.bf-tier-editorial .b23-proposed,
+.bf-tier-editorial .b23-nov28 {
   --b23-overlay-block-inset: 1.5rem;
 }
 
 /* Later and equally specific, so the nearest tier wins inside a Site page. */
-:is(.bf-tier-documentation, .bf-tier-app) .b23-proposed {
+:is(.bf-tier-documentation, .bf-tier-app) .b23-proposed,
+:is(.bf-tier-documentation, .bf-tier-app) .b23-nov28 {
   --b23-overlay-block-inset: 1rem;
 }
 
-.bf-tier-os .b23-proposed {
+.bf-tier-os .b23-proposed,
+.bf-tier-os .b23-nov28 {
   --b23-overlay-block-inset: 0.5rem;
 }
 
-/* A part with its own divider is a surface and pads its own block edges; the
-   frame adds no block padding or gap. */
-.b23-proposed :is(.bf-modal-dialog, .bf-panel) {
+.b23-proposed :is(.bf-modal-dialog, .bf-panel),
+.b23-nov28 :is(.bf-modal-dialog, .bf-panel) {
   gap: 0;
   padding-block: 0;
 }
 
-.b23-proposed :is(.bf-modal-header, .bf-modal-body, .bf-modal-footer, .bf-panel-header, .bf-panel-content, .bf-panel-footer) {
+/* November 28: each divided part pads both block edges; the undivided
+   SidePanel header-to-content seam gets one inset. */
+.b23-nov28 :is(.bf-modal-header, .bf-modal-body, .bf-modal-footer, .bf-panel-header, .bf-panel-content, .bf-panel-footer) {
   padding-block: var(--b23-overlay-block-inset);
 }
 
-/* Adjacent insets never add up in a seam. The SidePanel header has no
-   divider, so the content below it drops its block-start inset. */
-.b23-proposed .bf-panel-header + .bf-panel-content {
+.b23-nov28 .bf-panel-header + .bf-panel-content {
   padding-block-start: 0;
+}
+
+/* Proposed: a section's block-end inset is the gap. The next section starts
+   with its divider and no block-start inset, so its text hangs from the
+   rule. Only the first section keeps a block-start inset, at the frame edge. */
+.b23-proposed :is(.bf-modal-header, .bf-modal-body, .bf-modal-footer, .bf-panel-header, .bf-panel-content, .bf-panel-footer) {
+  padding-block: 0 var(--b23-overlay-block-inset);
+}
+
+.b23-proposed :is(.bf-modal-header, .bf-panel-header):first-child {
+  padding-block-start: var(--b23-overlay-block-inset);
+}
+
+/* The Modal header's block-end divider moves to the block start of the body.
+   Footer dividers are already block-start rules. */
+.b23-proposed .bf-modal-header {
+  --bf-overlay-stroke-layer: 0 0 0 0 transparent;
+}
+
+.b23-proposed .bf-modal-header + .bf-modal-body {
+  position: relative;
+}
+
+.b23-proposed .bf-modal-header + .bf-modal-body::after {
+  box-shadow: inset 0 var(--bf-border-width) 0 var(--bf-color-border-high-contrast);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+@media (forced-colors: active) {
+  .b23-proposed :is(.bf-card-header, .bf-modal-header)::after {
+    border-block-end-width: 0;
+  }
+
+  .b23-proposed :is(.bf-card-header + .bf-card-content, .bf-modal-header + .bf-modal-body)::after {
+    border-block-start: var(--bf-border-width) solid CanvasText;
+    box-shadow: none;
+  }
 }
