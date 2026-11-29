@@ -258,7 +258,9 @@ ${indicatorTypeStyles}  --bf-square-block-size: ${indicatorLineHeight};
   margin-inline: 0;
 }
 
-:where(.bf-theme) :where(.bf-side-navigation-link):has(.bf-status-label) {
+/* A StatusLabel shares its row's text baseline in either host: a link or a
+   static text row. */
+:where(.bf-theme) :where(.bf-side-navigation-link, .bf-side-navigation-text):has(.bf-status-label) {
   align-items: baseline;
 }
 

@@ -1585,6 +1585,9 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-chip, .bf-chip.is-positive, .bf-chip.is-caution, .bf-chip.is-negative, .bf-chip.is-information) :where(.bf-badge, .bf-badge.is-negative)", {
     "margin-inline": "0"
   }, "badges leave their relationship spacing to the Chip parent");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-side-navigation-link, .bf-side-navigation-text):has(.bf-status-label)", {
+    "align-items": "baseline"
+  }, "a side-navigation StatusLabel shares its row's text baseline in link and static text hosts");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-chip-dismiss)", {
     "block-size": "var(--bf-icon-size-default)",
     "inline-size": "var(--bf-icon-size-default)"
