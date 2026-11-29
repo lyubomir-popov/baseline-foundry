@@ -2021,6 +2021,7 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-search-box-input)", {
     "padding-inline-end": "calc(var(--bf-search-box-trailing-inline-size) + var(--bf-component-inline-inset-field))"
   }, "search boxes keep the field edge outside their separate trailing action slots");
+  assert(css.includes(":where(.bf-theme) :where(input[type='search'])::-webkit-search-cancel-button,\n:where(.bf-theme) :where(input[type='search'])::-webkit-search-decoration {\n  appearance: none;\n  display: none;\n}"), "Expected native search clear and decoration controls never to paint beside BF's own clear action.");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-search-and-filter)", {
     "display": "grid"
   }, "search-and-filter keeps the canonical outer grid shell");
