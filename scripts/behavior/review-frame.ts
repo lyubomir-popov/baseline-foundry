@@ -1,6 +1,6 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Page } from "playwright";
+import type { BrowserContext, Page } from "playwright";
 import { closeServer, createStaticServer, waitForFonts } from "../component-demo-shared.ts";
 import { assert, openBrowser } from "./browser-helpers.ts";
 
@@ -113,6 +113,7 @@ async function checkFrame(page: Page, review: ReviewPage, width: number): Promis
       leaked: groups.filter(other => other !== group).flatMap(other => [...other.querySelectorAll<HTMLAnchorElement>(".bf-side-navigation-link")])
         .map(link => new URL(link.href).pathname).filter(href => qaHrefs.has(href)),
       switches,
+      sequence: [...document.querySelectorAll<HTMLAnchorElement>(".pc-sequence-link")].map(link => `${link.rel} ${new URL(link.href).pathname}`),
       // The frame must fit; specimen rows may overflow on their own (bucket
       // 06's tooltip row is deliberately overflow: visible).
       frameOverflow: Math.max(...[".pc-nav", ".pc-header", ".pc-footer"].map(selector => document.querySelector(selector)!.getBoundingClientRect().right)) - innerWidth
@@ -127,6 +128,7 @@ async function checkFrame(page: Page, review: ReviewPage, width: number): Promis
   if (result.leaked.length) failures.push(`${label}: end-result sections also list QA pages ${result.leaked.join(", ")}`);
   const current = result.links.filter(item => item.current).map(item => item.href);
   if (current.length !== 1 || current[0] !== review.href) failures.push(`${label}: current link is ${current.join(", ") || "missing"}`);
+  if (result.sequence.length) failures.push(`${label}: a QA-only page has Previous/Next links (${result.sequence.join(", ")})`);
   if (result.frameOverflow > 1) failures.push(`${label}: the frame overflows the viewport by ${result.frameOverflow}px`);
   for (const kind of ["bands", "guides"] as Kind[]) {
     const found = result.switches.filter(item => item.label === labels[kind]);
@@ -141,10 +143,17 @@ async function checkFrame(page: Page, review: ReviewPage, width: number): Promis
     const toggle = page.locator(".pc-nav .bf-side-navigation-toggle:not(.is-in-drawer)");
     await toggle.click();
     const expanded = await toggle.getAttribute("aria-expanded");
-    const visible = await page.locator(".pc-nav .bf-side-navigation-group")
-      .filter({ has: page.locator(".bf-side-navigation-heading", { hasText: reviewSection }) })
-      .locator('.bf-side-navigation-link[aria-current="page"]').isVisible();
-    if (expanded !== "true" || !visible) failures.push(`${label}: the Pages drawer does not open on the current review page (expanded ${expanded}, link visible ${visible})`);
+    await settle(page);
+    await page.waitForTimeout(100);
+    // The current link must lie wholly inside the drawer's visible area.
+    const revealed = await page.evaluate(() => {
+      const drawer = document.querySelector(".pc-nav .bf-side-navigation-drawer")!.getBoundingClientRect();
+      const link = document.querySelector(".pc-nav .bf-side-navigation-link[aria-current='page']")!.getBoundingClientRect();
+      const top = Math.max(drawer.top, 0);
+      const bottom = Math.min(drawer.bottom, innerHeight);
+      return { inside: link.height > 0 && link.top >= top - 0.5 && link.bottom <= bottom + 0.5, link: [Math.round(link.top), Math.round(link.bottom)], drawer: [Math.round(top), Math.round(bottom)] };
+    });
+    if (expanded !== "true" || !revealed.inside) failures.push(`${label}: the Pages drawer does not reveal the current review page (expanded ${expanded}, link ${revealed.link.join("–")}, drawer ${revealed.drawer.join("–")})`);
     else await page.locator(".pc-nav .bf-side-navigation-toggle.is-in-drawer").click();
   }
   return failures;
@@ -181,11 +190,47 @@ async function checkToggle(page: Page, origin: string, review: ReviewPage, kind:
   await open(page, origin, review);
   const reloaded = await page.evaluate(snapshot);
   truth("persists off", reloaded.checked[kind] === false && reloaded[kind] === 0, `checked ${reloaded.checked[kind]}, ${reloaded[kind]} visible after reload`);
+  truth(`persisted off leaves ${other}`, reloaded[other] === on[other], `${on[other]} → ${reloaded[other]} visible after reload`);
+  same("persisted off", on, reloaded);
   await flip();
   const back = await page.evaluate(snapshot);
   truth("returns when on", back.checked[kind] === true && back[kind] === on[kind], `${back[kind]} of ${on[kind]} visible`);
   same("back on", on, back);
   return { checks, failures };
+}
+
+// Previous/Next walks the end-result site only, in its rendered navigation
+// order: the first, second, middle and last permanent pages.
+async function checkPermanentChain(page: Page, origin: string): Promise<string[]> {
+  const ready = async (href: string) => {
+    await page.goto(`${origin}${href}`, { waitUntil: "networkidle" });
+    await page.waitForSelector("body > .pc-header");
+  };
+  await ready("/demo/components/button.html");
+  const order = await page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLAnchorElement>(".pc-nav .bf-side-navigation-group:not([data-page-chrome-temporary]) .bf-side-navigation-link")].map(link => link.pathname))]);
+  const failures: string[] = [];
+  for (const index of [0, 1, Math.floor(order.length / 2), order.length - 1]) {
+    await ready(order[index]);
+    const actual = await page.evaluate(() => ({
+      previous: document.querySelector<HTMLAnchorElement>("a.pc-sequence-link.is-previous")?.pathname ?? null,
+      next: document.querySelector<HTMLAnchorElement>("a.pc-sequence-link.is-next")?.pathname ?? null
+    }));
+    const expected = { previous: order[index - 1] ?? null, next: order[index + 1] ?? null };
+    if (actual.previous !== expected.previous || actual.next !== expected.next) {
+      failures.push(`permanent Previous/Next at ${order[index]}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+    }
+  }
+  return failures;
+}
+
+// Serves demo/page-chrome.js with one source edit, for negatives.
+async function editChrome(context: BrowserContext, from: string, to: string): Promise<void> {
+  await context.route("**/demo/page-chrome.js", async route => {
+    const response = await route.fetch();
+    const body = await response.text();
+    assert(body.includes(from), `Negative source edit no longer matches page-chrome.js: ${from}`);
+    await route.fulfill({ response, body: body.replace(from, to) });
+  });
 }
 
 export async function verifyReviewFrame(origin: string): Promise<void> {
@@ -206,7 +251,6 @@ export async function verifyReviewFrame(origin: string): Promise<void> {
         const failures = await checkFrame(page, review, width);
         assert(failures.length === 0, `Review frame:\n${failures.join("\n")}`);
         loads++;
-        if (width !== 1280) continue;
         for (const kind of review.measurement) {
           await open(page, origin, review);
           const result = await checkToggle(page, origin, review, kind);
@@ -218,12 +262,21 @@ export async function verifyReviewFrame(origin: string): Promise<void> {
       await context.close();
     }
 
+    const chainContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      const chain = await checkPermanentChain(await chainContext.newPage(), origin);
+      assert(chain.length === 0, `Review frame Previous/Next:\n${chain.join("\n")}`);
+    } finally {
+      await chainContext.close();
+    }
+
     // Each mutation, in its own fresh context, must fail the toggle check on
     // the named expectation; the same page then passes again without it.
-    const toggleRun = async (review: ReviewPage, kind: Kind, css?: string) => {
+    const toggleRun = async (review: ReviewPage, kind: Kind, css?: string, source?: [string, string]) => {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       await context.addInitScript("globalThis.__name = value => value;");
       try {
+        if (source) await editChrome(context, ...source);
         if (css) {
           await context.addInitScript(text => {
             document.addEventListener("DOMContentLoaded", () => document.head.insertAdjacentHTML("beforeend", `<style data-review-mutation>${text}</style>`));
@@ -250,10 +303,46 @@ export async function verifyReviewFrame(origin: string): Promise<void> {
         mutated++;
       }
     }
+
+    // Codex round 1 negatives: geometry that moves only after a persisted-off
+    // reload, and QA pages joining the Previous/Next chain.
+    const ownership = reviewPages.find(item => item.href.includes("container-ownership"))!;
+    const persisted = await toggleRun(ownership, "bands", undefined, [
+      "  sync();\n  return toggle;\n}",
+      "  if (!toggle.checked && kind === \"bands\") document.head.insertAdjacentHTML(\"beforeend\", \"<style>.pc-hide-measurement-bands .pc-content { padding-block-start: 1px; }</style>\");\n  sync();\n  return toggle;\n}"
+    ]);
+    assert(persisted.failures.some(failure => failure.includes("persisted off box changed")), `The persisted-off geometry negative did not fail: ${persisted.failures.join(" | ") || "no failures"}.`);
+    mutated++;
+    const sequenceContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      await sequenceContext.addInitScript("globalThis.__name = value => value;");
+      await editChrome(sequenceContext, "orderedCatalogSections().filter(section => !section.temporary)", "orderedCatalogSections()");
+      const page = await sequenceContext.newPage();
+      await open(page, origin, ownership);
+      const frame = await checkFrame(page, ownership, 1280);
+      const chain = await checkPermanentChain(page, origin);
+      assert(frame.some(failure => failure.includes("Previous/Next")) && chain.some(failure => failure.includes("permanent Previous/Next")), `The Previous/Next negative did not fail both checks: ${[...frame, ...chain].join(" | ") || "no failures"}.`);
+      mutated++;
+    } finally {
+      await sequenceContext.close();
+    }
+    const drawerContext = await browser.newContext({ viewport: { width: 390, height: 900 } });
+    try {
+      await drawerContext.addInitScript("globalThis.__name = value => value;");
+      await editChrome(drawerContext, "() => revealCurrentInDrawer(nav)", "() => {}");
+      const page = await drawerContext.newPage();
+      const narrow = reviewPages.find(item => item.href.includes("narrow-panel"))!;
+      await open(page, origin, narrow);
+      const frame = await checkFrame(page, narrow, 390);
+      assert(frame.some(failure => failure.includes("does not reveal")), `The drawer-reveal negative did not fail: ${frame.join(" | ") || "no failures"}.`);
+      mutated++;
+    } finally {
+      await drawerContext.close();
+    }
   } finally {
     await browser.close();
   }
-  console.log(`Review frame passed: ${reviewPages.length} review pages in the frame at ${widths.join(" and ")}px (${loads} loads, side navigation, native measurement Switches, mobile Pages drawer), ${checks} toggle checks with no content box moved, ${mutated} mutations failed and restored green.`);
+  console.log(`Review frame passed: ${reviewPages.length} review pages in the frame at ${widths.join(" and ")}px (${loads} loads, side navigation, native measurement Switches, mobile Pages drawer), ${checks} toggle checks at both widths with no content box moved in-session or after a persisted-off reload, Previous/Next limited to the end-result site, ${mutated} mutations failed and restored green.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

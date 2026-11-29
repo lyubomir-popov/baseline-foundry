@@ -55,6 +55,22 @@ function restoreNavigationScroll(nav) {
   document.fonts?.ready.then(restore).catch(() => {});
 }
 
+function revealCurrentInDrawer(nav) {
+  const drawer = nav.querySelector(".bf-side-navigation-drawer");
+  const link = nav.querySelector(".bf-side-navigation-link[aria-current='page']");
+  if (!drawer || !link || drawer.scrollHeight <= drawer.clientHeight) {
+    return;
+  }
+
+  const drawerRect = drawer.getBoundingClientRect();
+  const linkRect = link.getBoundingClientRect();
+  if (linkRect.top >= drawerRect.top && linkRect.bottom <= drawerRect.bottom) {
+    return;
+  }
+
+  drawer.scrollTop = Math.max(0, drawer.scrollTop + linkRect.top - drawerRect.top - ((drawer.clientHeight - linkRect.height) / 2));
+}
+
 function escapeHtml(value) {
   return value
     .replaceAll("&", "&amp;")
@@ -342,6 +358,10 @@ export function injectPageChrome(options = {}) {
   document.body.insertBefore(header, document.body.firstChild);
   document.body.insertBefore(nav, header);
   restoreNavigationScroll(nav);
+  // On narrow screens the catalog opens as a drawer; reveal the current page.
+  for (const toggle of nav.querySelectorAll(".bf-side-navigation-toggle:not(.is-in-drawer)")) {
+    toggle.addEventListener("click", () => requestAnimationFrame(() => requestAnimationFrame(() => revealCurrentInDrawer(nav))));
+  }
 
   if (contentWrapper) {
     const firstScript = document.body.querySelector(":scope > script");
