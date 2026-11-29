@@ -596,16 +596,6 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
   border-radius: 50%;
 }
 
-:where(.bf-theme) :where(.bf-radio-label)::after {
-  background: var(--bf-color-background-default);
-  block-size: var(--bf-radio-dot-size);
-  border-radius: 50%;
-  inline-size: var(--bf-radio-dot-size);
-  inset-inline-start: calc((var(--bf-control-visual-size) - var(--bf-radio-dot-size)) * 0.5);
-  inset-block-start: calc(var(--bf-tick-box-offset) + ((var(--bf-control-visual-size) - var(--bf-radio-dot-size)) * 0.5));
-  opacity: 0;
-}
-
 :where(.bf-theme) :where(.bf-checkbox-input:checked + .bf-checkbox-label)::before {
   background: var(--bf-color-link-default);
   box-shadow: inset 0 0 0 var(--bf-border-width) var(--bf-color-link-default);
@@ -616,12 +606,8 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
 }
 
 :where(.bf-theme) :where(.bf-radio-input:checked + .bf-radio-label)::before {
-  background: var(--bf-color-link-default);
-  box-shadow: inset 0 0 0 var(--bf-border-width) var(--bf-color-link-default);
-}
-
-:where(.bf-theme) :where(.bf-radio-input:checked + .bf-radio-label)::after {
-  opacity: 1;
+  background: var(--bf-color-background-default);
+  box-shadow: inset 0 0 0 var(--bf-radio-ring-size) var(--bf-color-link-default);
 }
 
 :where(.bf-theme) :where(.bf-checkbox-input:focus-visible + .bf-checkbox-label)::before {

@@ -1272,7 +1272,7 @@ function validateCommonCss(css: string): void {
   assert(css.includes("--bf-slider-row-block-size: var(--bf-interface-row-occupied-block-size);") && css.includes("--bf-slider-track-offset: calc(var(--bf-body-nudge-start"), "Expected generated CSS to place the slider track metrically within the shared interface row.");
   assert(css.includes("--bf-interface-row-visual-offset: calc(var(--bf-interface-row-content-offset-block-start)") && css.includes("--bf-switch-track-offset: var(--bf-interface-row-visual-offset);") && css.includes("--bf-tick-box-offset: var(--bf-interface-row-visual-offset);") && css.includes("--bf-leading-icon-offset: var(--bf-interface-row-visual-offset);"), "Expected switch, tick, and leading-icon geometry to share one body-line visual offset.");
   assert(css.includes("--bf-leading-mark-gap: var(--spacing-gap-mark-inline);") && css.includes("--bf-tick-label-offset: var(--bf-leading-mark-offset);"), "Expected generated CSS to derive tick-label spacing from the canonical shared mark gap rather than an unrelated inset.");
-  assert(css.includes("--bf-radio-dot-size: calc((var(--bf-control-visual-size) * 0.375) + var(--bf-border-width));") && css.includes("inset-inline-start: calc((var(--bf-control-visual-size) - var(--bf-radio-dot-size)) * 0.5);") && css.includes("inset-block-start: calc(var(--bf-tick-box-offset) + ((var(--bf-control-visual-size) - var(--bf-radio-dot-size)) * 0.5));"), "Expected the enlarged radio dot to remain concentric with its outer circle inside the shared row geometry.");
+  assert(css.includes("--bf-radio-ring-size: round(nearest, calc((var(--bf-control-visual-size) - (var(--bf-control-visual-size) * 0.375) - var(--bf-border-width)) / 2), 0.125rem);") && css.includes("box-shadow: inset 0 0 0 var(--bf-radio-ring-size) var(--bf-color-link-default);") && !css.includes(":where(.bf-radio-label)::after {"), "Expected the radio dot to be the outer circle's own centre, left by a whole-step inset ring, so it is concentric by construction.");
   assert(css.includes("--bf-interface-row-padding-block:") && css.includes("--bf-interface-row-compensation-block-end:") && css.includes("--bf-interface-row-visual-offset:"), "Expected generated CSS to expose one paint-only occupied-block contract for body-sized single-line UI.");
   for (const retiredVariable of [
     "--bf-control-baseline-reserve:",
@@ -1793,7 +1793,6 @@ function validateCommonCss(css: string): void {
     ":where(.bf-theme) :where(.bf-pagination-link, .bf-pagination-link.is-previous, .bf-pagination-link.is-next)::after => inherit",
     ":where(.bf-theme) :where(.bf-panel-footer)::after => inherit",
     ":where(.bf-theme) :where(.bf-prose ul > li)::before => 50%",
-    ":where(.bf-theme) :where(.bf-radio-label)::after => 50%",
     ":where(.bf-theme) :where(.bf-radio-label)::before => 50%",
     ":where(.bf-theme) :where(.bf-search-and-filter-panel)::after => inherit",
     ":where(.bf-theme) :where(.bf-search-box-button)::after => inherit",
