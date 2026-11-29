@@ -24,6 +24,7 @@
       .b23-stack { inline-size: 18rem; }
       .b23-modal { inline-size: 26rem; }
       .b23-panel { inline-size: 20rem; }
+      .b23-tiered { inline-size: 40rem; }
       .b23-frame { display: block; border: 0; background: var(--bf-color-background-default); }
       .b23-flag { color: #b35c00; }
       .bucket-measured-text { display: inline; }
@@ -37,12 +38,13 @@
       .b23-band { position: absolute; pointer-events: none; opacity: .28; }
       .b23-band.is-group { background: #0e8420; }
       .b23-band.is-gutter { background: #b35c00; }
+      .b23-band.is-item { background: #7d3c98; }
       .b23-band.is-other { background: #6b6b6b; }
       .b23-band.is-inset { background: #d32229; opacity: .16; }
       .b23-sample pre { display: none; }
       .b23-key { font: .8rem/1.4 ui-monospace, monospace; }
       .b23-key b { color: #c33; } .b23-key i { color: #2379cb; font-style: normal; }
-      .b23-key .is-group { color: #0e8420; } .b23-key .is-gutter { color: #b35c00; } .b23-key .is-other { color: #6b6b6b; }
+      .b23-key .is-group { color: #0e8420; } .b23-key .is-gutter { color: #b35c00; } .b23-key .is-item { color: #7d3c98; } .b23-key .is-other { color: #6b6b6b; }
     </style>
   </head>
   <body>
@@ -50,7 +52,7 @@
       <header class="bf-stack is-dense b23-intro">
         <h1>23 · Surface insets and box gaps</h1>
         <p>Each row is one tier. It starts with a paragraph and a Button for reference, then the current BF rendering, then the proposed one. Proposed specimens only: BF defaults are unchanged.</p>
-        <p class="b23-key"><b>Red</b> = border-box start and occupied end · <i>Blue</i> = real text baseline · bands: <span class="is-group">green</span> one root line (group gap), <span class="is-gutter">orange</span> grid gutter, <span class="is-other">grey</span> another current gap, <b>pale red</b> overlay block inset. Scroll each row sideways.</p>
+        <p class="b23-key"><b>Red</b> = border-box start and occupied end · <i>Blue</i> = real text baseline · bands: <span class="is-item">purple</span> one baseline unit (item gap), <span class="is-group">green</span> one root line (group gap), <span class="is-gutter">orange</span> grid gutter, <span class="is-other">grey</span> another current gap, <b>pale red</b> overlay block inset. Scroll each row sideways.</p>
       </header>
       <div id="b23-sections"></div>
     </main>

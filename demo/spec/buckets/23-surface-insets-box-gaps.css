@@ -1,19 +1,65 @@
 /* Proposed values only. Current specimens never sit inside .b23-proposed, so
    they keep BF's shipped defaults; this file is the whole proposal. */
 
-/* Boxes stacked on top of each other are one root line height apart; boxes
-   side by side in grid columns are one grid gutter apart. */
-.b23-proposed .bf-option-grid {
-  column-gap: var(--bf-grid-gap-inline);
-  row-gap: var(--bf-section-space-shallow);
+/* Box-to-box gaps scale with surface area, by bucket. Boxed Choice Rows
+   already use the item gap. Option Cards are shown in both buckets. */
+.b23-proposed .bf-option-grid.b23-small-box-bucket {
+  gap: var(--bf-field-gap);
 }
 
-.b23-proposed .bf-choice-list {
-  row-gap: var(--bf-section-space-shallow);
+.b23-proposed .bf-option-grid.b23-card-bucket {
+  gap: var(--bf-grid-gap-block) var(--bf-grid-gap-inline);
 }
 
-/* Major overlays: 1.5rem on Sites, 1rem on Docs and Apps. OS has no owner value
-   yet and shows the App value. */
+/* Cards are one grid gutter apart on both axes, stacked or in a grid. */
+.b23-proposed .bf-stack:has(> .bf-card) {
+  --bf-stack-space: var(--bf-grid-gap-block);
+}
+
+.b23-proposed .bf-grid:has(> .bf-card) {
+  row-gap: var(--bf-grid-gap-block);
+}
+
+/* OS grid gutter at Large and X-Large (owner, November 29). Page-local: BF's
+   grid default is unchanged. */
+@media (width >= 64.75rem) {
+  .bf-tier-os .b23-proposed {
+    --bf-grid-gap-inline: 1rem;
+    --bf-grid-gap-block: 1rem;
+  }
+}
+
+/* A rule between two elements belongs to the following element: the Card
+   header's block-end rule moves to the block start of the Card content, tight
+   to its text, after the gap. */
+.b23-proposed .bf-card-header {
+  --bf-overlay-stroke-layer: 0 0 0 0 transparent;
+}
+
+.b23-proposed .bf-card-header + .bf-card-content {
+  position: relative;
+}
+
+.b23-proposed .bf-card-header + .bf-card-content::after {
+  box-shadow: inset 0 var(--bf-border-width) 0 var(--bf-color-border-low-contrast);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+@media (forced-colors: active) {
+  .b23-proposed .bf-card-header::after {
+    border-block-end-width: 0;
+  }
+
+  .b23-proposed .bf-card-header + .bf-card-content::after {
+    border-block-start: var(--bf-border-width) solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* Major overlays: 1.5rem on Sites, 1rem on Docs and Apps, 0.5rem on OS. */
 .b23-proposed {
   --b23-overlay-block-inset: 1rem;
 }
@@ -23,8 +69,12 @@
 }
 
 /* Later and equally specific, so the nearest tier wins inside a Site page. */
-:is(.bf-tier-documentation, .bf-tier-app, .bf-tier-os) .b23-proposed {
+:is(.bf-tier-documentation, .bf-tier-app) .b23-proposed {
   --b23-overlay-block-inset: 1rem;
+}
+
+.bf-tier-os .b23-proposed {
+  --b23-overlay-block-inset: 0.5rem;
 }
 
 /* A part with its own divider is a surface and pads its own block edges; the
