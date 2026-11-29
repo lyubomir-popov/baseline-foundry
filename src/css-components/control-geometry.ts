@@ -22,11 +22,6 @@ export function controlGeometryCss(options: ControlGeometryCssOptions): string {
   --bf-slider-track-offset: ${alignedVisualStart(bodyLineHeight, "var(--bf-slider-track-size)", bodySelectedStartNudge)};
   --bf-switch-track-offset: var(--bf-interface-row-visual-offset);
   --bf-tick-box-offset: var(--bf-interface-row-visual-offset);
-  /* The dot is the circle's own centre, left by an inset ring. The ring is a
-     whole 0.125rem step (two CSS pixels, three device pixels at 1.5x), so the dot keeps the
-     outer circle's parity and is centred by construction. */
-  --bf-radio-ring-size: round(nearest, calc((var(--bf-control-visual-size) - (var(--bf-control-visual-size) * 0.375) - var(--bf-border-width)) / 2), 0.125rem);
-  --bf-radio-dot-size: calc(var(--bf-control-visual-size) - (var(--bf-radio-ring-size) * 2));
   --bf-list-marker-dot-size: calc(var(--bf-border-width) * 4);
 }
 `;

@@ -592,6 +592,15 @@ ${typeStyles(body, { includeCase: false })}  color: var(--bf-color-text-default)
   transform: rotate(-45deg);
 }
 
+/* The dot is the circle's own centre, left by an inset ring. The ring is a
+   whole 0.125rem step (two CSS pixels, three device pixels at 1.5x), so the
+   dot keeps the outer circle's parity and is centred by construction. It
+   resolves on each radio, so a local visual size or stroke width applies. */
+:where(.bf-theme) :where(.bf-radio-label) {
+  --bf-radio-ring-size: round(nearest, calc((var(--bf-control-visual-size) - (var(--bf-control-visual-size) * 0.375) - var(--bf-border-width)) / 2), 0.125rem);
+  --bf-radio-dot-size: calc(var(--bf-control-visual-size) - (var(--bf-radio-ring-size) * 2));
+}
+
 :where(.bf-theme) :where(.bf-radio-label)::before {
   border-radius: 50%;
 }

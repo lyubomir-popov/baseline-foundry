@@ -117,7 +117,15 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
       };
       const radio = box(".bf-radio-label");
       const radioOuter = pseudo(".bf-radio-label");
-      const radioDot = pseudo(".bf-radio-label", "::after");
+      // The dot is the outer circle's own centre, left by an inset ring.
+      const ringProbe = document.createElement("i");
+      ringProbe.style.cssText = "position:absolute;visibility:hidden;inline-size:var(--bf-radio-ring-size)";
+      document.querySelector(".bf-radio-label").append(ringProbe);
+      const ring = ringProbe.getBoundingClientRect().width;
+      ringProbe.remove();
+      const radioDot = { left: radioOuter.left + ring, top: radioOuter.top + ring, width: radioOuter.width - (ring * 2), height: radioOuter.height - (ring * 2) };
+      const radioAfterWidth = number(getComputedStyle(document.querySelector(".bf-radio-label"), "::after").width);
+      const ringStep = number(getComputedStyle(document.documentElement).fontSize) * 0.125;
       const borderProbe = document.createElement("i");
       borderProbe.style.cssText = "position:absolute;visibility:hidden;inline-size:var(--bf-border-width);block-size:1px";
       document.body.append(borderProbe);
@@ -155,7 +163,8 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
         radioDotCenterY: radio.top + radioDot.top + (radioDot.height / 2),
         radioDotWidth: radioDot.width,
         borderWidth: paintedBorderWidth,
-        expectedRadioDotWidth: (radioOuter.width * 0.375) + paintedBorderWidth,
+        expectedRadioDotWidth: radioOuter.width - (2 * Math.round(((radioOuter.width - (radioOuter.width * 0.375) - paintedBorderWidth) / 2) / ringStep) * ringStep),
+        radioAfterWidth,
         checkboxCenter: checkbox.left + checkboxOuter.left + (checkboxOuter.width / 2),
         checkboxCenterY: checkbox.top + checkboxOuter.top + (checkboxOuter.height / 2),
         checkboxCheckCenterY: checkbox.top + checkboxCheck.top + (checkboxCheck.height / 2),
@@ -186,7 +195,7 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
     })()`);
     assert(Math.max(...alignmentGeometry.leadingMarkCenters) - Math.min(...alignmentGeometry.leadingMarkCenters) < 0.51, "Expected prose-list, state-list, checkbox, and radio marks to share one leading-mark centre.");
     assert(Math.abs(alignmentGeometry.radioDotCenterX - alignmentGeometry.radioCenter) < 0.01 && Math.abs(alignmentGeometry.radioDotCenterY - alignmentGeometry.radioCenterY) < 0.01, "Expected the radio inner dot to be concentric with the outer circle.");
-    assert(Math.abs(alignmentGeometry.radioDotWidth - alignmentGeometry.expectedRadioDotWidth) < 0.01, "Expected the radio inner dot to be one scalable border unit wider than its previous proportional size.");
+    assert(Math.abs(alignmentGeometry.radioDotWidth - alignmentGeometry.expectedRadioDotWidth) < 0.01 && alignmentGeometry.radioAfterWidth === 0, "Expected the radio inner dot to be the outer circle's own centre, left by a whole 0.125rem ring, with no separate dot box.");
     assert(Math.abs(alignmentGeometry.checkboxCenterY - alignmentGeometry.checkboxCheckCenterY) <= alignmentGeometry.borderWidth * 0.5, "Expected the checkbox check to sit optically within half a scalable border unit of the outer-box centre.");
     // SP-17 small-box check: boxes of 14px and smaller shrink the check by
     // their shortfall from 1rem; larger boxes keep the original geometry.
@@ -472,7 +481,11 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
       if (!radioLabel || !red || !pageElement) throw new Error("Missing enlarged-root spacing specimen.");
       const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
       const radioOuter = getComputedStyle(radioLabel, "::before");
-      const radioDot = getComputedStyle(radioLabel, "::after");
+      const ringProbe = document.createElement("i");
+      ringProbe.style.cssText = "position:absolute;visibility:hidden;inline-size:var(--bf-radio-ring-size)";
+      radioLabel.append(ringProbe);
+      const ring = ringProbe.getBoundingClientRect().width;
+      ringProbe.remove();
       const actionProbe = document.createElement("i");
       actionProbe.style.cssText = "inline-size:var(--bf-component-inline-inset-action);block-size:var(--bf-border-width);position:absolute;visibility:hidden";
       pageElement.append(actionProbe);
@@ -488,9 +501,9 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
         redStart: red.getBoundingClientRect().left,
         expectedRedStart: pageElement.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(pageElement).paddingInlineStart) + actionInset,
         radioOuterWidth: Number.parseFloat(radioOuter.width),
-        radioDotWidth: Number.parseFloat(radioDot.width),
+        radioDotWidth: Number.parseFloat(radioOuter.width) - (ring * 2),
         radioOuterLeft: Number.parseFloat(radioOuter.left),
-        radioDotLeft: Number.parseFloat(radioDot.left),
+        radioDotLeft: Number.parseFloat(radioOuter.left) + ring,
         chromePresent: Boolean(document.querySelector(".pc-nav") && document.querySelector(".pc-header") && document.querySelector(".pc-footer"))
       };
     });
@@ -499,7 +512,9 @@ async function verifyNativeNumberStepper(origin: string): Promise<void> {
     assert(enlargedGeometry.lineAuthoredWidth === "0.0625rem" && enlargedGeometry.lineAuthoredLeft.endsWith("rem"), "Expected the enlarged overlay to retain rem-authored width and position values.");
     assert(Math.abs(enlargedGeometry.redStart - enlargedGeometry.expectedRedStart) < 0.51, "Expected the red audit keyline to retain the active Action inset after root enlargement.");
     const enlargedRadioCenterShift = (enlargedGeometry.radioOuterLeft + (enlargedGeometry.radioOuterWidth / 2)) - (enlargedGeometry.radioDotLeft + (enlargedGeometry.radioDotWidth / 2));
-    assert(Math.abs(enlargedGeometry.radioDotWidth - ((enlargedGeometry.radioOuterWidth * 0.375) + enlargedGeometry.borderWidth)) < 0.02 && Math.abs(enlargedRadioCenterShift) < 0.02, `Expected the radio inner-dot growth to scale by the rem-based border unit while remaining concentric; got ${JSON.stringify(enlargedGeometry)}.`);
+    const enlargedRingStep = enlargedGeometry.rootSize * 0.125;
+    const expectedEnlargedDot = enlargedGeometry.radioOuterWidth - (2 * Math.round(((enlargedGeometry.radioOuterWidth - (enlargedGeometry.radioOuterWidth * 0.375) - enlargedGeometry.borderWidth) / 2) / enlargedRingStep) * enlargedRingStep);
+    assert(Math.abs(enlargedGeometry.radioDotWidth - expectedEnlargedDot) < 0.02 && Math.abs(enlargedRadioCenterShift) < 0.02, `Expected the radio dot to scale with the root in whole 0.125rem ring steps while remaining concentric; got ${JSON.stringify(enlargedGeometry)}.`);
     assert(enlargedGeometry.chromePresent, "Expected shared page chrome to remain present after root enlargement.");
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "";
