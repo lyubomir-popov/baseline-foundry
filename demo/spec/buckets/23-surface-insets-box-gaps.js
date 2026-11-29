@@ -1,4 +1,8 @@
-import { connectBandSwitch, installBaselineMarker, renderGuides } from "./bucket-guides.js";
+import { initReviewFrame } from "../../review-frame.js";
+import { installBaselineMarker, renderGuides } from "./bucket-guides.js";
+
+// Frame first: moving an iframe later would reload it.
+initReviewFrame();
 
 const tiers = [["editorial", "Site"], ["documentation", "Docs"], ["app", "App"], ["os", "OS"]];
 const viewports = [["large", "Large viewport", 1100], ["small", "Small viewport", 720]];
@@ -50,7 +54,7 @@ const sections = [
     id: `grid-${viewport}`,
     title: `Card grid, both axes · ${label} (${width}px frame)`,
     note: viewport === "large"
-      ? "Proposed: Cards in a grid are one grid gutter apart on both axes, so columns and rows are equally spaced. Today the rows touch. At Large the gutter is 32px on Site and Docs, 24px on App and, on this page only, 16px on OS. Each frame is a real viewport, and both gaps are read from its page grid."
+      ? "Proposed: Cards in a grid are one grid gutter apart on both axes, so columns and rows are equally spaced. Today the rows touch. At Large the gutter is 32px on Site and Docs, 24px on App and, on this page only, 16px on OS. Each frame is a real viewport, and both gaps are read from its page grid. In the site frame a 1100px viewport is wider than the content column, so these rows scroll sideways; the frames stay at 1:1 so the gutters keep their true size."
       : "At Small the grid gutter is 24px in every tier.",
     flag: viewport === "large" ? "BF's own OS grid default stays 32px at Large; the proposed OS frame applies 16px locally." : null,
     specimens: [
@@ -211,7 +215,7 @@ function measure(sample) {
 function band(layer, track, tone, box, frameOffset = { left: 0, top: 0 }) {
   const trackBox = track.getBoundingClientRect();
   const mark = document.createElement("span");
-  mark.className = `b23-band is-${tone}`;
+  mark.className = `pc-measurement-band b23-band is-${tone}`;
   mark.style.insetInlineStart = px(box.left + frameOffset.left - trackBox.left + track.scrollLeft);
   mark.style.insetBlockStart = px(box.top + frameOffset.top - trackBox.top);
   mark.style.inlineSize = px(Math.max(box.width, 1));
@@ -281,7 +285,7 @@ function partGuides(sample, track, layer) {
   const ownerBox = owner.getBoundingClientRect();
   const add = (kind, y) => {
     const mark = document.createElement("span");
-    mark.className = `bucket-guide-mark is-${kind} is-line`;
+    mark.className = `pc-measurement-guide bucket-guide-mark is-${kind} is-line`;
     mark.style.insetInlineStart = px(ownerBox.left - trackBox.left + track.scrollLeft);
     mark.style.insetBlockStart = px(y - trackBox.top);
     mark.style.inlineSize = px(ownerBox.width);
@@ -356,7 +360,6 @@ for (const sample of document.querySelectorAll(".b23-sample")) {
   if (target && !target.querySelector(".bucket-baseline-marker")) installBaselineMarker(target);
 }
 installOverlayMarkers();
-connectBandSwitch();
 render();
 let pending = 0;
 addEventListener("resize", () => {

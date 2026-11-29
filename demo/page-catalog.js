@@ -173,6 +173,7 @@ export const visualQaPages = [
   { title: "08 · Density", href: "/demo/spec/buckets/08-density.html" },
   { title: "17 · Surface part gaps", href: "/demo/spec/buckets/17-surface-part-gaps.html" },
   { title: "18 · Cell provider context", href: "/demo/spec/buckets/18-cell-provider-context.html" },
+  { title: "23 · Surface insets and box gaps", href: "/demo/spec/buckets/23-surface-insets-box-gaps.html" },
   { title: "Container ownership of gaps", href: "/demo/spec/container-ownership.html" },
   { title: "Vertical spacing audit (Spec 028)", href: "/demo/spec/spacing-vertical.html" },
   { title: "Horizontal spacing audit", href: "/demo/spec/spacing-horizontal.html" },
