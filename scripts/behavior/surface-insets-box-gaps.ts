@@ -228,6 +228,70 @@ function mutations(): Mutation[] {
   return list;
 }
 
+type BandSnapshot = { checked: boolean; hidden: boolean; bands: number; visibleBands: number; guides: number; boxes: string[] };
+
+// Runs in the page. Every box except the band and guide layer, including the
+// boxes inside the card-grid frames, rounded to 0.01px.
+function snapshotBands(): BandSnapshot {
+  const input = document.querySelector<HTMLInputElement>("[data-bucket-band-switch]");
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const boxes: string[] = [];
+  const collect = (root: Document, prefix: string) => {
+    root.querySelectorAll("body *").forEach((element, index) => {
+      if (element.closest(".bucket-guide-layer")) return;
+      const box = element.getBoundingClientRect();
+      boxes.push(`${prefix}${index} ${element.tagName.toLowerCase()}.${[...element.classList].join(".")}: ${round(box.left)},${round(box.top)} ${round(box.width)}×${round(box.height)}`);
+    });
+  };
+  collect(document, "");
+  document.querySelectorAll<HTMLIFrameElement>(".b23-frame").forEach((frame, index) => collect(frame.contentDocument!, `frame ${index} › `));
+  const visible = (selector: string) => [...document.querySelectorAll(selector)].filter(element => element.getClientRects().length > 0).length;
+  return {
+    checked: Boolean(input?.checked && input.closest(".bf-switch")?.querySelector(".bf-switch-slider")),
+    hidden: document.documentElement.classList.contains("bucket-bands-hidden"),
+    bands: document.querySelectorAll(".b23-band").length,
+    visibleBands: visible(".b23-band"),
+    guides: visible(".bucket-guide-mark"),
+    boxes
+  };
+}
+
+async function checkBandSwitch(page: import("playwright").Page): Promise<{ checks: number; failures: string[] }> {
+  const failures: string[] = [];
+  let checks = 0;
+  const truth = (label: string, condition: boolean, detail: string) => {
+    checks++;
+    if (!condition) failures.push(`${label}: ${detail}`);
+  };
+  const sameBoxes = (label: string, a: BandSnapshot, b: BandSnapshot) => {
+    truth(`${label} box count`, a.boxes.length === b.boxes.length, `${a.boxes.length} → ${b.boxes.length}`);
+    const moved = a.boxes.flatMap((box, index) => box === b.boxes[index] ? [] : [`${box} → ${b.boxes[index] ?? "missing"}`]);
+    checks += a.boxes.length;
+    if (moved.length) failures.push(`${label} box changed: ${moved.length} boxes, first ${moved.slice(0, 3).join(" | ")}`);
+  };
+  // A person clicks the Switch label; its slider covers the native input.
+  const toggle = page.locator(".bf-switch:has([data-bucket-band-switch])");
+  const on = await page.evaluate(snapshotBands);
+  truth("band switch is a checked native BF Switch on load", on.checked && !on.hidden, `checked ${on.checked}, hidden ${on.hidden}`);
+  truth("bands paint with the switch on", on.bands > 0 && on.visibleBands === on.bands, `${on.visibleBands} of ${on.bands} visible`);
+  await toggle.click();
+  const off = await page.evaluate(snapshotBands);
+  truth("bands hidden with the switch off", !off.checked && off.hidden && off.bands === on.bands && off.visibleBands === 0, `${off.visibleBands} of ${off.bands} still visible`);
+  truth("guides stay with the switch off", off.guides === on.guides && on.guides > 0, `${on.guides} → ${off.guides} visible guide marks`);
+  sameBoxes("switch off", on, off);
+  await toggle.click();
+  const back = await page.evaluate(snapshotBands);
+  truth("bands return with the switch on", back.checked && !back.hidden && back.visibleBands === on.bands, `${back.visibleBands} of ${on.bands} visible`);
+  sameBoxes("switch back on", on, back);
+  return { checks, failures };
+}
+
+// Each mutation must make the switch check fail on the named expectation.
+const bandSwitchMutations = [
+  { name: "geometry moves with the switch", css: ".bucket-bands-hidden .b23-sample { margin-block-start: 1px; }", expect: "switch off box changed" },
+  { name: "the switch does not hide the bands", css: ".bucket-bands-hidden .b23-band { display: block !important; }", expect: "bands hidden with the switch off" }
+];
+
 export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> {
   const css = await fs.readFile(path.resolve("demo/spec/buckets/23-surface-insets-box-gaps.css"), "utf8");
   const selectors = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].map(match => match[1].trim()).filter(selector => !selector.startsWith("@"));
@@ -280,8 +344,20 @@ export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> 
       assert(restored.failures.length === 0, `Restoring "${mutation.name}" did not return to green: ${restored.failures.join(" | ")}.`);
       mutated++;
     }
+    const bands = await checkBandSwitch(page);
+    assert(bands.failures.length === 0, `Bucket 23 band switch:\n${bands.failures.join("\n")}`);
+    checks += bands.checks;
+    for (const mutation of bandSwitchMutations) {
+      await page.evaluate(css => document.head.insertAdjacentHTML("beforeend", `<style data-b23-mutation>${css}</style>`), mutation.css);
+      const result = await checkBandSwitch(page);
+      await page.evaluate(() => document.querySelector("style[data-b23-mutation]")?.remove());
+      assert(result.failures.some(failure => failure.startsWith(mutation.expect)), `Mutation "${mutation.name}" did not fail "${mutation.expect}": ${result.failures.join(" | ") || "no failures"}.`);
+      const restored = await checkBandSwitch(page);
+      assert(restored.failures.length === 0, `Restoring "${mutation.name}" did not return to green: ${restored.failures.join(" | ")}.`);
+      mutated++;
+    }
     assert(errors.length === 0, `Expected no browser errors: ${errors.join(" | ")}.`);
-    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row scrolls at 1280px), ${mutated} in-memory mutations each failed every matching check and restored green.`);
+    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row scrolls at 1280px, the band switch hides only the bands and moves no box), ${mutated} in-memory mutations each failed every matching check and restored green.`);
   } finally {
     await browser.close();
   }

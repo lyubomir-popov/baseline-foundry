@@ -1,4 +1,4 @@
-import { installBaselineMarker, renderGuides } from "./bucket-guides.js";
+import { connectBandSwitch, installBaselineMarker, renderGuides } from "./bucket-guides.js";
 
 const tiers = [["editorial", "Site"], ["documentation", "Docs"], ["app", "App"], ["os", "OS"]];
 const viewports = [["large", "Large viewport", 1100], ["small", "Small viewport", 720]];
@@ -356,6 +356,7 @@ for (const sample of document.querySelectorAll(".b23-sample")) {
   if (target && !target.querySelector(".bucket-baseline-marker")) installBaselineMarker(target);
 }
 installOverlayMarkers();
+connectBandSwitch();
 render();
 let pending = 0;
 addEventListener("resize", () => {

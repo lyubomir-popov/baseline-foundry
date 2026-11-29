@@ -42,6 +42,15 @@ export function installBaselineMarker(target) {
     `${Math.round((after.width - before.width) * 100) / 100}px wide; ${Math.round((after.height - before.height) * 100) / 100}px tall; ${Math.round((after.top - before.top) * 100) / 100}px top; font ${beforeFont === `${afterStyle.font}|${afterStyle.lineHeight}` ? "unchanged" : "changed"}`;
 }
 
+// Measurement bands are paint only. A native BF Switch toggles one root class;
+// each page hides its own bands under it, so guides and geometry never move.
+export function connectBandSwitch(input = document.querySelector("[data-bucket-band-switch]")) {
+  if (!input) return;
+  const sync = () => document.documentElement.classList.toggle("bucket-bands-hidden", !input.checked);
+  input.addEventListener("change", sync);
+  sync();
+}
+
 const pixel = value => `${value}px`;
 const format = value => `${Math.round(value * 100) / 100}px`;
 
