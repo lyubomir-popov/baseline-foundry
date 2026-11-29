@@ -58,6 +58,12 @@ body {
   min-inline-size: 0;
 }
 
+/* A side-navigation row needs its label keyline, label, indicator and end
+   gutter; at 5rem its indicator was clipped. */
+.spacing-block-sample.is-navigation {
+  flex-basis: 10rem;
+}
+
 .spacing-audit-panel-content {
   padding-block-start: var(--bf-space-2);
 }
