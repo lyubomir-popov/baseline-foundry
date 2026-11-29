@@ -222,12 +222,12 @@
       const lastBaseline = element => element.querySelector(".bucket-baseline-marker.is-last").getBoundingClientRect().top;
       function drawProblemLine(host, y, kind, label) {
         const line = document.createElement("span");
-        line.className = `bucket-problem-line is-${kind}`;
+        line.className = `pc-measurement-guide bucket-problem-line is-${kind}`;
         line.style.insetBlockStart = `${y}px`;
         host.append(line);
         if (!label) return;
         const tag = document.createElement("span");
-        tag.className = "bucket-problem-label";
+        tag.className = "pc-measurement-guide bucket-problem-label";
         tag.style.insetBlockStart = `${y}px`;
         tag.textContent = label;
         host.append(tag);

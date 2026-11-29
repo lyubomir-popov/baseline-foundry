@@ -44,3 +44,12 @@ export function readStoredBaseline() {
 export function storeBaseline(enabled) {
   safeSet(BASELINE_KEY, enabled ? "on" : "off");
 }
+
+/** Measurement paint on spacing review pages: kind is "bands" or "guides". */
+export function readStoredMeasurement(kind) {
+  return safeGet(`baseline-foundry:measurement-${kind}`);
+}
+
+export function storeMeasurement(kind, enabled) {
+  safeSet(`baseline-foundry:measurement-${kind}`, enabled ? "on" : "off");
+}

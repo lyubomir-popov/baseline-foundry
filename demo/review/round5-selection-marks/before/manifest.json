@@ -1,0 +1,1178 @@
+[
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "button-pressed-editorial-light-rest.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "button-pressed-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "button-pressed-editorial-light-selected.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "button-pressed-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "button-pressed-app-light-rest.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "button-pressed-app-light-rest-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "button-pressed-app-light-selected.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "button-pressed-app-light-selected-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "button-icon-pressed-editorial-light-rest.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "button-icon-pressed-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "button-icon-pressed-editorial-light-selected.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "button-icon-pressed-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "button-icon-pressed-app-light-rest.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "button-icon-pressed-app-light-rest-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "button-icon-pressed-app-light-selected.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "button-icon-pressed-app-light-selected-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "chip-selected-editorial-light-rest.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "chip-selected-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "chip-selected-editorial-light-selected.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "chip-selected-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "chip-selected-app-light-rest.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "chip-selected-app-light-rest-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "chip-selected-app-light-selected.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "chip-selected-app-light-selected-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "choice-row-checked-editorial-light-rest.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "choice-row-checked-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "choice-row-checked-editorial-light-selected.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "choice-row-checked-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "choice-row-checked-app-light-rest.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "choice-row-checked-app-light-rest-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "choice-row-checked-app-light-selected.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "choice-row-checked-app-light-selected-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "segmented-control-active-editorial-light-rest.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "segmented-control-active-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "segmented-control-active-editorial-light-selected.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "segmented-control-active-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "segmented-control-active-app-light-rest.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "segmented-control-active-app-light-rest-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "segmented-control-active-app-light-selected.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "segmented-control-active-app-light-selected-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "pagination-current-editorial-light-rest.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "pagination-current-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "pagination-current-editorial-light-selected.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "pagination-current-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "pagination-current-app-light-rest.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "pagination-current-app-light-rest-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "pagination-current-app-light-selected.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "pagination-current-app-light-selected-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "option-card-active-editorial-light-rest.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "option-card-active-editorial-light-rest-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "option-card-active-editorial-light-selected.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "option-card-active-editorial-light-selected-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest",
+    "file": "option-card-active-app-light-rest.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "option-card-active-app-light-rest-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected",
+    "file": "option-card-active-app-light-selected.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "light",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "option-card-active-app-light-selected-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "button-pressed-editorial-dark-rest.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "button-pressed-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "button-pressed-editorial-dark-selected.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "button-pressed-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "button-pressed-app-dark-rest.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "button-pressed-app-dark-rest-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "button-pressed-app-dark-selected.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "button-pressed-app-dark-selected-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "button-icon-pressed-editorial-dark-rest.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "button-icon-pressed-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "button-icon-pressed-editorial-dark-selected.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "button-icon-pressed-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "button-icon-pressed-app-dark-rest.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "button-icon-pressed-app-dark-rest-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "button-icon-pressed-app-dark-selected.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "button-icon-pressed-app-dark-selected-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "chip-selected-editorial-dark-rest.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "chip-selected-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "chip-selected-editorial-dark-selected.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "chip-selected-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "chip-selected-app-dark-rest.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "chip-selected-app-dark-rest-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "chip-selected-app-dark-selected.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "chip-selected-app-dark-selected-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "choice-row-checked-editorial-dark-rest.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "choice-row-checked-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "choice-row-checked-editorial-dark-selected.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "choice-row-checked-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "choice-row-checked-app-dark-rest.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "choice-row-checked-app-dark-rest-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "choice-row-checked-app-dark-selected.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "choice-row-checked-app-dark-selected-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "segmented-control-active-editorial-dark-rest.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "segmented-control-active-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "segmented-control-active-editorial-dark-selected.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "segmented-control-active-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "segmented-control-active-app-dark-rest.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "segmented-control-active-app-dark-rest-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "segmented-control-active-app-dark-selected.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "segmented-control-active-app-dark-selected-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "pagination-current-editorial-dark-rest.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "pagination-current-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "pagination-current-editorial-dark-selected.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "pagination-current-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "pagination-current-app-dark-rest.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "pagination-current-app-dark-rest-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "pagination-current-app-dark-selected.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "pagination-current-app-dark-selected-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "option-card-active-editorial-dark-rest.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "option-card-active-editorial-dark-rest-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "option-card-active-editorial-dark-selected.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "option-card-active-editorial-dark-selected-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest",
+    "file": "option-card-active-app-dark-rest.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "option-card-active-app-dark-rest-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected",
+    "file": "option-card-active-app-dark-selected.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "dark",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "option-card-active-app-dark-selected-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "button-pressed-editorial-forced-rest.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "button-pressed-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "button-pressed-editorial-forced-selected.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "button-pressed-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "button-pressed-app-forced-rest.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "button-pressed-app-forced-rest-focus.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "button-pressed-app-forced-selected.png"
+  },
+  {
+    "id": "button-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "button-pressed-app-forced-selected-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "button-icon-pressed-editorial-forced-rest.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "button-icon-pressed-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "button-icon-pressed-editorial-forced-selected.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "button-icon-pressed-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "button-icon-pressed-app-forced-rest.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "button-icon-pressed-app-forced-rest-focus.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "button-icon-pressed-app-forced-selected.png"
+  },
+  {
+    "id": "button-icon-pressed",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "button-icon-pressed-app-forced-selected-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "chip-selected-editorial-forced-rest.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "chip-selected-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "chip-selected-editorial-forced-selected.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "chip-selected-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "chip-selected-app-forced-rest.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "chip-selected-app-forced-rest-focus.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "chip-selected-app-forced-selected.png"
+  },
+  {
+    "id": "chip-selected",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "chip-selected-app-forced-selected-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "choice-row-checked-editorial-forced-rest.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "choice-row-checked-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "choice-row-checked-editorial-forced-selected.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "choice-row-checked-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "choice-row-checked-app-forced-rest.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "choice-row-checked-app-forced-rest-focus.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "choice-row-checked-app-forced-selected.png"
+  },
+  {
+    "id": "choice-row-checked",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "choice-row-checked-app-forced-selected-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "segmented-control-active-editorial-forced-rest.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "segmented-control-active-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "segmented-control-active-editorial-forced-selected.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "segmented-control-active-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "segmented-control-active-app-forced-rest.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "segmented-control-active-app-forced-rest-focus.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "segmented-control-active-app-forced-selected.png"
+  },
+  {
+    "id": "segmented-control-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "segmented-control-active-app-forced-selected-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "pagination-current-editorial-forced-rest.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "pagination-current-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "pagination-current-editorial-forced-selected.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "pagination-current-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "pagination-current-app-forced-rest.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "pagination-current-app-forced-rest-focus.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "pagination-current-app-forced-selected.png"
+  },
+  {
+    "id": "pagination-current",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "pagination-current-app-forced-selected-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest",
+    "file": "option-card-active-editorial-forced-rest.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "rest-focus",
+    "file": "option-card-active-editorial-forced-rest-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected",
+    "file": "option-card-active-editorial-forced-selected.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "editorial",
+    "state": "selected-focus",
+    "file": "option-card-active-editorial-forced-selected-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest",
+    "file": "option-card-active-app-forced-rest.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "rest-focus",
+    "file": "option-card-active-app-forced-rest-focus.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected",
+    "file": "option-card-active-app-forced-selected.png"
+  },
+  {
+    "id": "option-card-active",
+    "mode": "forced",
+    "tier": "app",
+    "state": "selected-focus",
+    "file": "option-card-active-app-forced-selected-focus.png"
+  }
+]

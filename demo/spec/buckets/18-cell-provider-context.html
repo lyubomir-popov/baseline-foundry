@@ -4,11 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>18 · Cell context · Baseline Foundry</title>
-    <link rel="stylesheet" href="../../demo-fonts.css" />
+    <link rel="stylesheet" href="../../page-chrome.css" />
     <link id="cell-stylesheet" rel="stylesheet" href="../../../dist/styles.css" />
     <style>
       body { margin: 0; }
-      .cell-page { padding: 1rem; }
       .cell-track { display: flex; align-items: start; flex-wrap: nowrap; gap: 2rem; overflow-x: auto; padding-block: 1rem; }
       .cell-sample { flex: 0 0 auto; max-inline-size: 24rem; }
       .cell-probe, .cell-input, .cell-default, .cell-public, .cell-compact-block, .cell-compact-inline { position: absolute; block-size: 0; pointer-events: none; }
@@ -23,7 +22,7 @@
     </style>
   </head>
   <body>
-    <main id="cell-outer" class="bf-theme bf-tier-editorial cell-page u-baseline-grid">
+    <main id="cell-outer" class="bf-theme bf-tier-editorial cell-page">
       <header class="bf-stack is-dense">
         <h1>18 · Cell context</h1>
         <p>Native and ARIA cells select an internal context through ordinary wrappers. This selection has no control consumers: the existing table, Button, Chip, field and Search construction below is unchanged.</p>

@@ -96,6 +96,13 @@ body.u-baseline-grid::after {
   inset-inline: 0;
 }
 
+/* Spacing review pages tag their measurement paint with one shared class per
+ * kind. It is always out of flow, so hiding it moves no box. */
+.pc-hide-measurement-bands .pc-measurement-band,
+.pc-hide-measurement-guides .pc-measurement-guide {
+  display: none;
+}
+
 .pc-bar {
   align-items: flex-start;
   display: flex;

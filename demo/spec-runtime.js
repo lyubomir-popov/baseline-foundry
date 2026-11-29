@@ -13,6 +13,7 @@ function installHorizontalKeylineDebug() {
 
   const overlay = document.createElement("div");
   overlay.setAttribute("aria-hidden", "true");
+  overlay.className = "pc-measurement-guide";
   overlay.dataset.spacingKeylineDebug = "";
   overlay.dataset.spacingKeylineUpdateCount = "0";
   overlay.style.cssText = "inset:0;pointer-events:none;position:fixed;z-index:9999;";

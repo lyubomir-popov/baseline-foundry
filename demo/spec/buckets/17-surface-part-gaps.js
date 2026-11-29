@@ -1,3 +1,5 @@
+import { initReviewFrame } from "../../review-frame.js";
+
 const tiers = ["editorial", "documentation", "app", "os"];
 const params = new URLSearchParams(location.search);
 const tier = tiers.includes(params.get("tier")) ? params.get("tier") : "editorial";
@@ -6,7 +8,7 @@ document.documentElement.style.fontSize = `${rootSize}px`;
 document.documentElement.dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
 document.querySelector("#part-stylesheet").href = params.get("bundle") === "direct"
   ? `../../../dist/tiers/${tier}/styles.css` : "../../../dist/styles.css";
-document.querySelector("#outer").className = `bf-theme bf-tier-${tier} part-page u-baseline-grid`;
+document.querySelector("#outer").className = `bf-theme bf-tier-${tier} part-page`;
 
 const actions = '<button class="bf-button is-base" type="button">Back</button><button class="bf-button" type="button">Save</button>';
 const samples = [
@@ -39,4 +41,5 @@ document.querySelector("#part-open").addEventListener("click", () => dialog.show
 for (const id of ["part-close", "part-done"]) {
   document.getElementById(id).addEventListener("click", () => dialog.close());
 }
+initReviewFrame({ tier, tierParam: true });
 document.documentElement.dataset.partReady = "true";

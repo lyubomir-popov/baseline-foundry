@@ -172,7 +172,28 @@ export const gridExamplePages = [
   { title: "Column span rule", href: "/examples/grid/column-span-rule.html" }
 ];
 
+// TEMPORARY, debugging only: the owner's spacing review pages. Remove this
+// array and its one entry in pageCatalogSections when the review ends.
+export const spacingReviewPages = [
+  { title: "01 · Control block", href: "/demo/spec/buckets/01-control-block.html" },
+  { title: "02 · Action inline", href: "/demo/spec/buckets/02-action-inline.html" },
+  { title: "03 · Field inline", href: "/demo/spec/buckets/03-field-inline.html" },
+  { title: "04 · Marks", href: "/demo/spec/buckets/04-marks.html" },
+  { title: "05 · Gaps", href: "/demo/spec/buckets/05-gaps.html" },
+  { title: "06 · Surfaces", href: "/demo/spec/buckets/06-surfaces.html" },
+  { title: "07 · Keylines", href: "/demo/spec/buckets/07-keylines.html" },
+  { title: "08 · Density", href: "/demo/spec/buckets/08-density.html" },
+  { title: "17 · Surface part gaps", href: "/demo/spec/buckets/17-surface-part-gaps.html" },
+  { title: "18 · Cell context", href: "/demo/spec/buckets/18-cell-provider-context.html" },
+  { title: "Container ownership", href: "/demo/spec/container-ownership.html" },
+  { title: "Vertical occupied-block audit", href: "/demo/spec/spacing-vertical.html" },
+  { title: "Horizontal padding audit", href: "/demo/spec/spacing-horizontal.html" },
+  { title: "Round 5 · Selection marks gallery", href: "/demo/review/round5-selection-marks.html" }
+];
+
 export const pageCatalogSections = [
+  // Navigation only: kept out of Previous/Next and breadcrumb lookups.
+  { heading: "Spacing review (temporary)", items: spacingReviewPages, temporary: true },
   { heading: "Overview", items: overviewPages },
   { heading: "Spec chapters", items: specChapterPages },
   { heading: "Tier references", items: tierPages },
@@ -218,8 +239,10 @@ export function normalizePagePath(pathname) {
 
 export function findPageByPath(pathname) {
   const normalizedPath = normalizePagePath(pathname);
+  // A page also listed in a permanent section keeps that section's breadcrumb.
+  const sections = [...pageCatalogSections.filter(section => !section.temporary), ...pageCatalogSections.filter(section => section.temporary)];
 
-  for (const section of pageCatalogSections) {
+  for (const section of sections) {
     for (const page of section.items) {
       if (page.href === normalizedPath) {
         return { ...page, section: section.heading };

@@ -45,7 +45,7 @@ function logicalStart(rect, box, direction) {
 function addTick(layer, x, y) {
   if (x === null || y === null || !Number.isFinite(x) || !Number.isFinite(y)) return;
   const tick = document.createElement("span");
-  tick.className = "keyline-tick";
+  tick.className = "pc-measurement-guide keyline-tick";
   tick.style.insetInlineStart = `${x}px`;
   tick.style.insetBlockStart = `${y - 4}px`;
   layer.append(tick);
@@ -66,7 +66,7 @@ function measure() {
       : null;
     if (titleX !== null) {
       const guide = document.createElement("span");
-      guide.className = "keyline-guide";
+      guide.className = "pc-measurement-guide keyline-guide";
       guide.style.insetInlineStart = `${titleX}px`;
       guide.style.blockSize = `${track.scrollHeight}px`;
       layer.append(guide);
@@ -130,7 +130,7 @@ function measure() {
         metrics.push(`ContextSwitcher field box ${selectBoxStart === null ? "unavailable" : px(selectBoxStart)}; select text-start from computed field inset ${selectTextStart === null ? "unavailable" : px(selectTextStart)}; native option glyph bounds are not exposed`);
         if (parentStart !== null) {
           const guide = document.createElement("span");
-          guide.className = "keyline-guide keyline-guide-nav";
+          guide.className = "pc-measurement-guide keyline-guide keyline-guide-nav";
           guide.style.insetInlineStart = `${box.left - trackRect.left + track.scrollLeft + (direction === "rtl" ? box.width - parentStart : parentStart)}px`;
           guide.style.blockSize = `${track.scrollHeight}px`;
           layer.append(guide);

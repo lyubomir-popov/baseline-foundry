@@ -89,3 +89,8 @@ body {
   background: blue;
   inset-block-end: 0;
 }
+
+.pc-hide-measurement-guides .spacing-block-probe::before,
+.pc-hide-measurement-guides .spacing-block-probe::after {
+  display: none;
+}

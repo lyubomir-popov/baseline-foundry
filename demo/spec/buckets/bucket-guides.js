@@ -112,7 +112,7 @@ export function renderGuides(track, peers, reference, groups, { baselineReferenc
   const addMark = (kind, x, y, long, length = width, group) => {
     if (y === null) return;
     const mark = document.createElement("span");
-    mark.className = `bucket-guide-mark is-${kind} ${long ? "is-line" : "is-tick"}`;
+    mark.className = `pc-measurement-guide bucket-guide-mark is-${kind} ${long ? "is-line" : "is-tick"}`;
     mark.style.insetInlineStart = pixel(x);
     mark.style.insetBlockStart = pixel(y);
     mark.style.inlineSize = pixel(long ? length : 9);

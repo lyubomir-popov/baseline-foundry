@@ -2,6 +2,7 @@ import { verifyBreadcrumbParagraphLeading } from "./behavior/breadcrumb-paragrap
 import { verifyCompactSurfaceContext } from "./behavior/compact-surface-context.ts";
 import { verifySurfacePartGaps } from "./behavior/surface-part-gaps.ts";
 import { verifyCellProviderContext } from "./behavior/cell-provider-context.ts";
+import { verifyReviewFrame } from "./behavior/review-frame.ts";
 import { verifyDrawerElevation } from "./behavior/drawer-elevation.ts";
 import { verifyProseLinkAlignment } from "./behavior/prose-link-alignment.ts";
 import fs from "node:fs/promises";
@@ -1251,7 +1252,11 @@ async function verifyPageChromeHierarchyAndKeylines(origin: string): Promise<voi
         const fixed = Array.from(document.querySelectorAll<HTMLElement>("main .bf-fixed-width"));
         const host = document.querySelector<HTMLElement>("main section");
         const navigation = document.querySelector<HTMLElement>(".pc-nav .bf-side-navigation");
-        const navigationGroups = Array.from(document.querySelectorAll<HTMLElement>(".pc-nav .bf-side-navigation-group"));
+        // The temporary spacing-review group is debugging navigation, not part
+        // of the catalog's measured phase budget; it shifts later groups
+        // uniformly, so relative phase is unchanged.
+        const navigationGroups = Array.from(document.querySelectorAll<HTMLElement>(".pc-nav .bf-side-navigation-group:not([data-page-chrome-temporary])"));
+        const firstRenderedGroup = document.querySelector<HTMLElement>(".pc-nav .bf-side-navigation-group");
         const firstHeader = navigationGroups[0]?.querySelector<HTMLElement>(":scope > .bf-side-navigation-group-header");
         const firstHeading = navigationGroups[0]?.querySelector<HTMLElement>(".bf-side-navigation-heading");
         const firstList = navigationGroups[0]?.querySelector<HTMLElement>(":scope > .bf-side-navigation-list");
@@ -1332,7 +1337,7 @@ async function verifyPageChromeHierarchyAndKeylines(origin: string): Promise<voi
               return { top: rect.top, height: rect.height };
             }),
             headerGaps: navigationGroups.map(group => Number.parseFloat(getComputedStyle(group.querySelector<HTMLElement>(":scope > .bf-side-navigation-group-header")!).rowGap)),
-            rulesPerGroup: navigationGroups.map((group, index) => ({ index, count: group.querySelectorAll(":scope > .bf-side-navigation-group-header > hr").length }))
+            rulesPerGroup: navigationGroups.map((group, index) => ({ index, first: group === firstRenderedGroup, count: group.querySelectorAll(":scope > .bf-side-navigation-group-header > hr").length }))
           }
         };
       });
@@ -1354,7 +1359,7 @@ async function verifyPageChromeHierarchyAndKeylines(origin: string): Promise<voi
       const navigationPhaseTolerance = 0.25;
       assert(geometry.navigation.itemTracks.every(item => phaseDistance(item.height, 0, geometry.navigation.baseline) <= navigationPhaseTolerance) && geometry.navigation.itemTracks.every(item => phaseDistance(item.top, geometry.navigation.itemTracks[0].top, geometry.navigation.baseline) <= navigationPhaseTolerance), `Expected ${tier} side-navigation item tracks to absorb rasterised border remainder and preserve one repeated baseline phase: ${JSON.stringify(geometry.navigation)}.`);
       assert(geometry.navigation.groupTops.every(top => phaseDistance(top, geometry.navigation.groupTops[0], geometry.navigation.baseline) <= navigationPhaseTolerance), `Expected ${tier} compensated rules and group spacing not to shift later side-navigation groups off phase: ${JSON.stringify(geometry.navigation)}.`);
-      assert(geometry.navigation.rulesPerGroup.every(group => group.count === (group.index === 0 ? 0 : 1)), `Expected ${tier} page-navigation groups after the first to begin with exactly one real rule: ${JSON.stringify(geometry.navigation.rulesPerGroup)}.`);
+      assert(geometry.navigation.rulesPerGroup.every(group => group.count === (group.first ? 0 : 1)), `Expected ${tier} page-navigation groups after the first to begin with exactly one real rule: ${JSON.stringify(geometry.navigation.rulesPerGroup)}.`);
     }
 
     await page.close();
@@ -8883,6 +8888,10 @@ async function main(): Promise<void> {
       await verifyPlainOptionPitch(origin);
       return;
     }
+    if (process.argv.includes("--review-frame")) {
+      await verifyReviewFrame(origin);
+      return;
+    }
     if (process.argv.includes("--range-surfaces")) {
       await verifyRangeAndSurfaceRepair(origin);
       console.log("Range and surface repair behavior verification passed.");
@@ -8898,6 +8907,7 @@ async function main(): Promise<void> {
     await verifyCompactSurfaceContext(origin);
     await verifySurfacePartGaps(origin);
     await verifyCellProviderContext(origin);
+    await verifyReviewFrame(origin);
     await verifyNativeNumberStepper(origin);
     await verifySideNavigationAccordionGeometry(origin);
     await verifySideNavigationPanelGeometry(origin);

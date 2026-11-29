@@ -78,7 +78,7 @@ function render() {
     const edges = Math.abs(measured - ownerGap) >= 0.5 ? ` · edges ${px(measured)}` : "";
 
     const band = document.createElement("div");
-    band.className = `ownership-band is-role-${role.tone}${Math.abs(measured) < 0.5 ? " is-zero" : ""}`;
+    band.className = `pc-measurement-band ownership-band is-role-${role.tone}${Math.abs(measured) < 0.5 ? " is-zero" : ""}`;
     const thickness = Math.max(Math.abs(measured), 2);
     if (inline) {
       Object.assign(band.style, { left: `${ra.right - base.left}px`, top: `${Math.max(ra.top, rb.top) - base.top}px`, width: `${thickness}px`, height: `${Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top)}px` });

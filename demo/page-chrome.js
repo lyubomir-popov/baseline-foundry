@@ -1,5 +1,6 @@
 import { findPageByPath, normalizePagePath, pageCatalogSections, pageUrl } from "./page-catalog.js";
 import { preserveBundleVersion } from "./bundle-version.js";
+import { readStoredMeasurement, storeMeasurement } from "./page-chrome-storage.js";
 
 let chromeId = 0;
 const navigationScrollStorageKey = "bf-demo-page-navigation-scroll-top";
@@ -67,14 +68,14 @@ const authoredSequenceSections = new Set(["Overview", "Spec chapters", "Tier ref
 function orderedCatalogSections() {
   return pageCatalogSections.map(section => ({
     ...section,
-    items: authoredSequenceSections.has(section.heading)
+    items: section.temporary || authoredSequenceSections.has(section.heading)
       ? [...section.items]
       : [...section.items].sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
   }));
 }
 
 function adjacentPages(currentPath) {
-  const pages = orderedCatalogSections().flatMap(section => section.items);
+  const pages = orderedCatalogSections().filter(section => !section.temporary).flatMap(section => section.items);
   const index = pages.findIndex(page => normalizePagePath(page.href) === currentPath);
 
   if (index < 0) {
@@ -153,7 +154,7 @@ function renderDrawerSections(currentPath) {
         .join("");
 
       return `
-        <section class="bf-side-navigation-group">
+        <section class="bf-side-navigation-group"${section.temporary ? " data-page-chrome-temporary" : ""}>
           <div class="bf-side-navigation-group-header">
             ${index > 0 ? "<hr>" : ""}
             <h3 class="bf-side-navigation-heading">${escapeHtml(section.heading)}</h3>
@@ -198,9 +199,15 @@ function normalizeControls(controls) {
     return null;
   }
 
+  // Spacing review pages declare their measurement paint, e.g.
+  // data-page-measurement="bands guides"; only declared kinds get a switch.
+  const measurement = (controls.measurement ?? document.body.dataset.pageMeasurement ?? "").split(/\s+/);
+
   return {
     showTone: controls.showTone !== false,
     showBaseline: controls.showBaseline !== false,
+    showBands: measurement.includes("bands"),
+    showGuides: measurement.includes("guides"),
     toneLabel: controls.toneLabel ?? "Dark theme",
     baselineLabel: controls.baselineLabel ?? "Baseline grid",
     versionOptions: controls.versionOptions ?? [],
@@ -210,6 +217,25 @@ function normalizeControls(controls) {
     selectedTier: controls.selectedTier ?? controls.tierOptions?.[0]?.value ?? "",
     tierAriaLabel: controls.tierAriaLabel ?? "Tier"
   };
+}
+
+// Measurement bands and guides are absolutely positioned paint. Their switch
+// toggles one body class that hides .pc-measurement-band or
+// .pc-measurement-guide, so no layout box moves. On by default, persisted.
+function connectMeasurementToggle(footer, kind) {
+  const toggle = footer?.querySelector(`[data-page-chrome-${kind}-toggle]`) ?? null;
+  if (!(toggle instanceof HTMLInputElement)) {
+    return null;
+  }
+
+  const sync = () => document.body.classList.toggle(`pc-hide-measurement-${kind}`, !toggle.checked);
+  toggle.checked = readStoredMeasurement(kind) !== "off";
+  toggle.addEventListener("change", () => {
+    storeMeasurement(kind, toggle.checked);
+    sync();
+  });
+  sync();
+  return toggle;
 }
 
 export function ensureTargetId(target, prefix) {
@@ -254,6 +280,8 @@ export function injectPageChrome(options = {}) {
         <div class="bf-cluster pc-controls">
           ${controls.showTone ? renderSwitch("tone", controls.toneLabel) : ""}
           ${controls.showBaseline ? renderSwitch("baseline", controls.baselineLabel) : ""}
+          ${controls.showBands ? renderSwitch("bands", "Measurement bands") : ""}
+          ${controls.showGuides ? renderSwitch("guides", "Measurement guides") : ""}
           ${controls.versionOptions.length > 0 ? renderSelect("version", controls.versionOptions, controls.selectedVersion, controls.versionAriaLabel) : ""}
           ${controls.tierOptions.length > 0 ? renderSelect("tier", controls.tierOptions, controls.selectedTier, controls.tierAriaLabel) : ""}
         </div>`
@@ -333,6 +361,8 @@ export function injectPageChrome(options = {}) {
 
   const toneToggle = footer?.querySelector("[data-page-chrome-tone-toggle]") ?? null;
   const baselineToggle = footer?.querySelector("[data-page-chrome-baseline-toggle]") ?? null;
+  const bandsToggle = connectMeasurementToggle(footer, "bands");
+  const guidesToggle = connectMeasurementToggle(footer, "guides");
   const tierSelect = footer?.querySelector("[data-page-chrome-tier-select]") ?? null;
   const versionSelect = footer?.querySelector("[data-page-chrome-version-select]") ?? null;
 
@@ -342,8 +372,10 @@ export function injectPageChrome(options = {}) {
 
   return {
     baselineToggle,
+    bandsToggle,
     contentWrapper,
     footer,
+    guidesToggle,
     header,
     nav,
     root: nav,
