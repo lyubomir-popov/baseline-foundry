@@ -78,6 +78,15 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
     // A Large frame is a real 1100px viewport: at 1280px it is wider than
     // the site frame's content column, so only those rows may scroll.
     if (section !== "grid-large") truth(`${section}/${tier} row fits without sideways scrolling`, track.scrollWidth <= track.clientWidth + 1, `scroll width ${track.scrollWidth} > ${track.clientWidth}`);
+    // Current and proposed peers sit side by side at the review width. The
+    // card grids are real Large and Small viewports, each wider than half
+    // the track, so they cannot.
+    if (!section.startsWith("grid-")) {
+      for (const group of row.querySelectorAll<HTMLElement>(".b23-group")) {
+        const tops = [...group.querySelectorAll<HTMLElement>(":scope > .b23-sample")].map(sample => sample.getBoundingClientRect().top);
+        truth(`${section}/${tier} peers share a row (${group.querySelector<HTMLElement>(".b23-sample")!.dataset.caption})`, Math.max(...tops) - Math.min(...tops) < 1, `tops ${tops.map(Math.round).join(", ")}`);
+      }
+    }
     for (const sample of row.querySelectorAll<HTMLElement>(".b23-sample:not([data-kind='reference'])")) {
       const proposed = sample.dataset.variant === "proposed";
       const label = `${section}/${tier}/${sample.dataset.caption}`;
@@ -208,6 +217,8 @@ function mutations(): Mutation[] {
       { name: `section gap between large blocks ${tier}`, selector: row("large-pair", tier), property: "--bf-section-space", value: "0.375rem", expect: [`large-pair/${tier}/Proposed.*block → block`] },
       { name: `overlay inset ${tier}`, selector: proposedProbes("overlays", tier), property: "--b23-overlay-block-inset", value: "0.375rem", expect: [`overlays/${tier}/Proposed · Modal.*bf-modal-header block start`, `overlays/${tier}/Proposed · SidePanel.*block end`] },
       { name: `section start inset after the gap ${tier}`, selector: `${row("overlays", tier)} .b23-sample[data-variant="proposed"] :is(.bf-modal-footer, .bf-panel-content)`, property: "padding-block-start", value: "0.375rem", expect: [`overlays/${tier}/Proposed · Modal.*bf-modal-footer block start`, `overlays/${tier}/Proposed · SidePanel.*bf-panel-content block start`] },
+      { name: `card peers wrap ${tier}`, selector: `${row("card-title", tier)} .b23-card`, property: "inline-size", value: "18rem", expect: [`card-title/${tier} peers share a row`] },
+      { name: `list peers wrap ${tier}`, selector: `${row("large-block", tier)} .b23-tiered`, property: "inline-size", value: "40rem", expect: [`large-block/${tier} peers share a row`] },
       { name: `row scrolls sideways ${tier}`, selector: `${row("card-title", tier)} .b23-sample[data-variant="proposed"]`, property: "min-inline-size", value: "100rem", expect: [`card-title/${tier} row fits without sideways scrolling`] }
     );
     for (const viewport of ["large", "small"] as const) {
@@ -283,7 +294,7 @@ export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> 
       mutated++;
     }
     assert(errors.length === 0, `Expected no browser errors: ${errors.join(" | ")}.`);
-    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row but the Large card grids scrolls at 1280px in the site frame), ${mutated} in-memory mutations each failed every matching check and restored green.`);
+    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row but the Large card grids scrolls at 1280px in the site frame, and every non-grid current/proposed pair shares a row), ${mutated} in-memory mutations each failed every matching check and restored green.`);
   } finally {
     await browser.close();
   }
