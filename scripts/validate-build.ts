@@ -1574,6 +1574,11 @@ function validateCommonCss(css: string): void {
     "vertical-align": "baseline",
     "margin-block": "calc((1em - 1lh) / 2)"
   }, "badges keep the invariant indicator pill, self painter and symmetric half-leading compensation");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-chip.is-single)", {
+    "--bf-ui-chip-padding-inline": "0rem",
+    "inline-size": "calc(1lh + (var(--bf-chip-control-block-inset) * 2))",
+    "min-inline-size": "calc(1lh + (var(--bf-chip-control-block-inset) * 2))"
+  }, "single-character Chips are circles at whichever seat their host gives them");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-chip, .bf-chip.is-positive, .bf-chip.is-caution, .bf-chip.is-negative, .bf-chip.is-information):has(> :where(.bf-badge, .bf-badge.is-negative))", {
     "column-gap": "var(--bf-component-inline-inset-field)"
   }, "Chip parents own the field-sized relationship before direct badges");
