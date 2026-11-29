@@ -7079,7 +7079,7 @@ async function verifyRenewalCompositionContracts(origin: string): Promise<void> 
           return main ? main.scrollWidth - main.clientWidth : Number.POSITIVE_INFINITY;
         })()
       }));
-      assert(tierReferenceState.activeTier === tier && tierReferenceState.selectedTier === tier && tierReferenceState.heading === title && tierReferenceState.section === "Tier references" && tierReferenceState.overflow <= 1, `Expected the distinct ${title} tier-reference route to initialize and identify itself without overflow: ${JSON.stringify(tierReferenceState)}.`);
+      assert(tierReferenceState.activeTier === tier && tierReferenceState.selectedTier === tier && tierReferenceState.heading === title && tierReferenceState.section === "Tiers" && tierReferenceState.overflow <= 1, `Expected the distinct ${title} tier-reference route to initialize and identify itself without overflow: ${JSON.stringify(tierReferenceState)}.`);
     }
 
     await page.setViewportSize({ width: 820, height: 800 });

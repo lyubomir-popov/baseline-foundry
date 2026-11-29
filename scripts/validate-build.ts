@@ -100,7 +100,7 @@ async function validateSpec028ReviewDemo(
   };
   const hashFile = async (filePath: string): Promise<string> => createHash("sha256").update(await fs.readFile(filePath)).digest("hex");
 
-  assert(pageCatalogJs.includes('{ title: "Spec 028 spacing comparison", href: "/demo/spec/spacing-vertical.html" }'), "Expected the catalog to route Spec 028 comparison through the real vertical-spacing page.");
+  assert(pageCatalogJs.includes('{ title: "Vertical spacing audit (Spec 028)", href: "/demo/spec/spacing-vertical.html" }'), "Expected the visual QA catalog to route the Spec 028 comparison through the real vertical-spacing page.");
   assert(redirectHtml.includes('new URL("../spec/spacing-vertical.html", window.location.href)') && redirectHtml.includes("target.search = window.location.search") && redirectHtml.includes("target.hash = window.location.hash") && redirectHtml.includes("window.location.replace(target)"), "Expected the retired bespoke route to preserve query/hash state while redirecting to the real spacing page.");
   for (const retiredFile of ["demo/spec-028/review.css", "demo/spec-028/review.js"]) {
     let missing = false;

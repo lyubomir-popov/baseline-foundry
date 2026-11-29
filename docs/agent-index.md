@@ -54,16 +54,17 @@ condition and the occurrences they cover; a new skip, a moved or changed
 occurrence or a larger failure fails.
 `-- --record` lists every non-passing occurrence for maintaining that list.
 
-Spacing review pages (spec buckets, container ownership, the axis audits and
-the round 5 gallery) sit in the page frame under the temporary "Spacing review
-(temporary)" side-navigation section: one `spacingReviewPages` array in
-`demo/page-catalog.js`. Pages that draw measurement paint declare
+Visual QA pages (spec buckets, container ownership, the axis audits, the
+round 5 gallery, baseline-engine comparisons and stress tests) sit in the page
+frame under the tinted "Visual QA (temporary)" section at the top of the side
+navigation, apart from the end-result site: one `visualQaPages` array and one
+section entry in `demo/page-catalog.js`. Pages that draw measurement paint declare
 `data-page-measurement="bands guides"` on `body` and tag that paint
 `pc-measurement-band` or `pc-measurement-guide`; the frame then shows the
 "Measurement bands" and "Measurement guides" footer switches. Standalone pages
 that load their own bundle use `demo/review-frame.js`. `tsx
 scripts/verify-component-behavior.ts --review-frame` checks the frame on every
-review page and that the switches move no box.
+QA page, the section's separation and that the switches move no box.
 
 Package publication and downstream migration are documented in
 [`publishing.md`](publishing.md). The generated npm tarball, rather than a Git

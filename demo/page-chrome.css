@@ -103,6 +103,17 @@ body.u-baseline-grid::after {
   display: none;
 }
 
+/* The temporary visual-QA group sits apart from the end-result site: a
+ * tinted band with a muted note on the label keyline. */
+.pc-nav-temporary {
+  background: var(--bf-color-background-alt);
+}
+
+.pc-nav-note {
+  color: var(--bf-color-text-muted);
+  padding-inline: var(--bf-side-navigation-label-keyline) var(--bf-side-navigation-gutter);
+}
+
 .pc-bar {
   align-items: flex-start;
   display: flex;

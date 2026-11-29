@@ -63,7 +63,7 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
-const authoredSequenceSections = new Set(["Overview", "Spec chapters", "Tier references"]);
+const authoredSequenceSections = new Set(["Overview", "Specification", "Tiers"]);
 
 function orderedCatalogSections() {
   return pageCatalogSections.map(section => ({
@@ -153,12 +153,16 @@ function renderDrawerSections(currentPath) {
         })
         .join("");
 
+      const groupAttributes = section.temporary
+        ? 'class="bf-side-navigation-group pc-nav-temporary" data-page-chrome-temporary'
+        : 'class="bf-side-navigation-group"';
       return `
-        <section class="bf-side-navigation-group"${section.temporary ? " data-page-chrome-temporary" : ""}>
+        <section ${groupAttributes}>
           <div class="bf-side-navigation-group-header">
             ${index > 0 ? "<hr>" : ""}
             <h3 class="bf-side-navigation-heading">${escapeHtml(section.heading)}</h3>
           </div>
+          ${section.note ? `<p class="pc-nav-note">${escapeHtml(section.note)}</p>` : ""}
           <ul class="bf-side-navigation-list">
             ${items}
           </ul>

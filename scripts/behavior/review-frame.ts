@@ -7,9 +7,10 @@ import { assert, openBrowser } from "./browser-helpers.ts";
 type Kind = "bands" | "guides";
 type ReviewPage = { title: string; href: string; measurement: Kind[] };
 
-// The temporary "Spacing review" side-navigation section, in order. Kept here
+// The temporary "Visual QA" side-navigation section, in order. Kept here
 // independently of demo/page-catalog.js so catalog drift fails this check.
-export const reviewSection = "Spacing review (temporary)";
+export const reviewSection = "Visual QA (temporary)";
+export const reviewNote = "Review pages, removed before release.";
 export const reviewPages: ReviewPage[] = [
   { title: "01 · Control block", href: "/demo/spec/buckets/01-control-block.html", measurement: ["guides"] },
   { title: "02 · Action inline", href: "/demo/spec/buckets/02-action-inline.html", measurement: ["guides"] },
@@ -20,11 +21,18 @@ export const reviewPages: ReviewPage[] = [
   { title: "07 · Keylines", href: "/demo/spec/buckets/07-keylines.html", measurement: ["guides"] },
   { title: "08 · Density", href: "/demo/spec/buckets/08-density.html", measurement: ["guides"] },
   { title: "17 · Surface part gaps", href: "/demo/spec/buckets/17-surface-part-gaps.html", measurement: [] },
-  { title: "18 · Cell context", href: "/demo/spec/buckets/18-cell-provider-context.html", measurement: [] },
-  { title: "Container ownership", href: "/demo/spec/container-ownership.html", measurement: ["bands"] },
-  { title: "Vertical occupied-block audit", href: "/demo/spec/spacing-vertical.html", measurement: ["guides"] },
-  { title: "Horizontal padding audit", href: "/demo/spec/spacing-horizontal.html", measurement: ["guides"] },
-  { title: "Round 5 · Selection marks gallery", href: "/demo/review/round5-selection-marks.html", measurement: [] }
+  { title: "18 · Cell provider context", href: "/demo/spec/buckets/18-cell-provider-context.html", measurement: [] },
+  { title: "Container ownership of gaps", href: "/demo/spec/container-ownership.html", measurement: ["bands"] },
+  { title: "Vertical spacing audit (Spec 028)", href: "/demo/spec/spacing-vertical.html", measurement: ["guides"] },
+  { title: "Horizontal spacing audit", href: "/demo/spec/spacing-horizontal.html", measurement: ["guides"] },
+  { title: "Round 5 · Selection marks, before and after", href: "/demo/review/round5-selection-marks.html", measurement: [] },
+  { title: "Baseline engine · font smoke test", href: "/demo/components/engine-smoke.html", measurement: [] },
+  { title: "Baseline engine · illustrated comparison", href: "/demo/components/engine-illustration.html", measurement: [] },
+  { title: "Stress test · dense panel", href: "/demo/components/panel-pressure.html", measurement: [] },
+  { title: "Stress test · narrow panel", href: "/demo/components/narrow-panel.html", measurement: [] },
+  { title: "Stress test · editorial page", href: "/demo/components/editorial-pressure.html", measurement: [] },
+  { title: "Stress test · control rows", href: "/demo/components/controls.html", measurement: [] },
+  { title: "Stress test · surfaces and navigation", href: "/demo/components/surfaces-navigation.html", measurement: [] }
 ];
 
 const labels: Record<Kind, string> = { bands: "Measurement bands", guides: "Measurement guides" };
@@ -94,9 +102,16 @@ async function checkFrame(page: Page, review: ReviewPage, width: number): Promis
       checked: node.querySelector<HTMLInputElement>("input")?.checked ?? false
     }));
     const main = document.querySelector("body > .pc-content > :not(script)");
+    const groups = [...document.querySelectorAll<HTMLElement>(".pc-nav .bf-side-navigation-group")];
+    const qaHrefs = new Set(links.map(item => item.href));
     return {
       frame: Boolean(nav && document.querySelector("body > .pc-header") && document.querySelector("body > .pc-footer") && main),
       links,
+      first: groups[0] === group,
+      note: group?.querySelector(":scope > .pc-nav-note")?.textContent?.trim() ?? "",
+      tinted: Boolean(group) && getComputedStyle(group!).backgroundColor !== getComputedStyle(groups[1]).backgroundColor,
+      leaked: groups.filter(other => other !== group).flatMap(other => [...other.querySelectorAll<HTMLAnchorElement>(".bf-side-navigation-link")])
+        .map(link => new URL(link.href).pathname).filter(href => qaHrefs.has(href)),
       switches,
       // The frame must fit; specimen rows may overflow on their own (bucket
       // 06's tooltip row is deliberately overflow: visible).
@@ -108,6 +123,8 @@ async function checkFrame(page: Page, review: ReviewPage, width: number): Promis
   const expected = reviewPages.map(item => `${item.title} → ${item.href}`);
   const actual = result.links.map(item => `${item.title} → ${item.href}`);
   if (JSON.stringify(actual) !== JSON.stringify(expected)) failures.push(`${label}: side navigation lists ${actual.join(", ") || "nothing"}`);
+  if (!result.first || result.note !== reviewNote || !result.tinted) failures.push(`${label}: the QA section is not first, noted and tinted (first ${result.first}, note "${result.note}", tinted ${result.tinted})`);
+  if (result.leaked.length) failures.push(`${label}: end-result sections also list QA pages ${result.leaked.join(", ")}`);
   const current = result.links.filter(item => item.current).map(item => item.href);
   if (current.length !== 1 || current[0] !== review.href) failures.push(`${label}: current link is ${current.join(", ") || "missing"}`);
   if (result.frameOverflow > 1) failures.push(`${label}: the frame overflows the viewport by ${result.frameOverflow}px`);

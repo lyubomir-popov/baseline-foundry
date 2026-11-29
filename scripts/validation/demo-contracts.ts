@@ -131,7 +131,7 @@ export function validateDemoContracts(engineSmokeHtml: string, componentShellCss
 export function validateEngineIllustrationPage(pageCatalogJs: string, componentAtlasHtml: string, engineIllustrationHtml: string, componentShellCss: string): void {
   assertNoDuplicateClassAttributes("demo/components/index.html", componentAtlasHtml);
   assertNoDuplicateClassAttributes("demo/components/engine-illustration.html", engineIllustrationHtml);
-  assert(pageCatalogJs.includes('{ title: "Baseline engine illustration", href: "/demo/components/engine-illustration.html" }'), "Expected the page catalog to register the baseline engine illustration page.");
+  assert(pageCatalogJs.includes('{ title: "Baseline engine · illustrated comparison", href: "/demo/components/engine-illustration.html" }'), "Expected the visual QA catalog to register the baseline engine illustration page.");
   assert(componentAtlasHtml.includes('<a href="./engine-illustration.html"'), "Expected demo/components/index.html to link the baseline engine illustration page.");
   assert(engineIllustrationHtml.includes('<body class="bf-theme is-dark" data-page-surface-mode="locked-manifest">'), "Expected engine-illustration.html to pin the generated multi-font manifest while still using the shared component chrome.");
   assert(engineIllustrationHtml.includes('data-component-capture'), "Expected engine-illustration.html to expose a capture root for screenshot tooling.");

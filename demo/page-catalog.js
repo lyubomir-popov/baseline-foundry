@@ -1,6 +1,5 @@
 export const overviewPages = [
   { title: "Living spec", href: "/index.html" },
-  { title: "Spec 028 spacing comparison", href: "/demo/spec/spacing-vertical.html" },
   { title: "Controls gallery", href: "/demo/controls.html" },
   { title: "Component atlas", href: "/demo/components/index.html" },
   { title: "Pattern atlas", href: "/demo/patterns/index.html" }
@@ -80,8 +79,6 @@ export const componentSections = [
       { title: "Accordion", href: "/demo/components/accordion.html" },
       { title: "Side navigation", href: "/demo/components/side-navigation.html" },
       { title: "Top navigation", href: "/demo/components/top-navigation.html" },
-      { title: "Baseline engine smoke", href: "/demo/components/engine-smoke.html" },
-      { title: "Baseline engine illustration", href: "/demo/components/engine-illustration.html" },
       { title: "Segmented control", href: "/demo/components/segmented-control.html" },
       { title: "Breadcrumbs", href: "/demo/components/breadcrumbs.html" },
       { title: "Pagination", href: "/demo/components/pagination.html" },
@@ -99,16 +96,6 @@ export const componentSections = [
       { title: "Cards", href: "/demo/components/cards.html" },
       { title: "Option card", href: "/demo/components/option-card.html" },
       { title: "Notice", href: "/demo/components/notice.html" }
-    ]
-  },
-  {
-    heading: "Pressure tests",
-    items: [
-      { title: "Panel pressure", href: "/demo/components/panel-pressure.html" },
-      { title: "Narrow panel", href: "/demo/components/narrow-panel.html" },
-      { title: "Editorial pressure", href: "/demo/components/editorial-pressure.html" },
-      { title: "Controls overview", href: "/demo/components/controls.html" },
-      { title: "Surfaces overview", href: "/demo/components/surfaces-navigation.html" }
     ]
   }
 ];
@@ -172,9 +159,10 @@ export const gridExamplePages = [
   { title: "Column span rule", href: "/examples/grid/column-span-rule.html" }
 ];
 
-// TEMPORARY, debugging only: the owner's spacing review pages. Remove this
-// array and its one entry in pageCatalogSections when the review ends.
-export const spacingReviewPages = [
+// TEMPORARY visual QA: review, comparison and stress-test pages, kept apart
+// from the end-result site. Remove this array and its one entry in
+// pageCatalogSections to drop the whole section.
+export const visualQaPages = [
   { title: "01 · Control block", href: "/demo/spec/buckets/01-control-block.html" },
   { title: "02 · Action inline", href: "/demo/spec/buckets/02-action-inline.html" },
   { title: "03 · Field inline", href: "/demo/spec/buckets/03-field-inline.html" },
@@ -184,19 +172,26 @@ export const spacingReviewPages = [
   { title: "07 · Keylines", href: "/demo/spec/buckets/07-keylines.html" },
   { title: "08 · Density", href: "/demo/spec/buckets/08-density.html" },
   { title: "17 · Surface part gaps", href: "/demo/spec/buckets/17-surface-part-gaps.html" },
-  { title: "18 · Cell context", href: "/demo/spec/buckets/18-cell-provider-context.html" },
-  { title: "Container ownership", href: "/demo/spec/container-ownership.html" },
-  { title: "Vertical occupied-block audit", href: "/demo/spec/spacing-vertical.html" },
-  { title: "Horizontal padding audit", href: "/demo/spec/spacing-horizontal.html" },
-  { title: "Round 5 · Selection marks gallery", href: "/demo/review/round5-selection-marks.html" }
+  { title: "18 · Cell provider context", href: "/demo/spec/buckets/18-cell-provider-context.html" },
+  { title: "Container ownership of gaps", href: "/demo/spec/container-ownership.html" },
+  { title: "Vertical spacing audit (Spec 028)", href: "/demo/spec/spacing-vertical.html" },
+  { title: "Horizontal spacing audit", href: "/demo/spec/spacing-horizontal.html" },
+  { title: "Round 5 · Selection marks, before and after", href: "/demo/review/round5-selection-marks.html" },
+  { title: "Baseline engine · font smoke test", href: "/demo/components/engine-smoke.html" },
+  { title: "Baseline engine · illustrated comparison", href: "/demo/components/engine-illustration.html" },
+  { title: "Stress test · dense panel", href: "/demo/components/panel-pressure.html" },
+  { title: "Stress test · narrow panel", href: "/demo/components/narrow-panel.html" },
+  { title: "Stress test · editorial page", href: "/demo/components/editorial-pressure.html" },
+  { title: "Stress test · control rows", href: "/demo/components/controls.html" },
+  { title: "Stress test · surfaces and navigation", href: "/demo/components/surfaces-navigation.html" }
 ];
 
 export const pageCatalogSections = [
   // Navigation only: kept out of Previous/Next and breadcrumb lookups.
-  { heading: "Spacing review (temporary)", items: spacingReviewPages, temporary: true },
+  { heading: "Visual QA (temporary)", note: "Review pages, removed before release.", items: visualQaPages, temporary: true },
   { heading: "Overview", items: overviewPages },
-  { heading: "Spec chapters", items: specChapterPages },
-  { heading: "Tier references", items: tierPages },
+  { heading: "Specification", items: specChapterPages },
+  { heading: "Tiers", items: tierPages },
   ...componentSections,
   ...patternSections,
   { heading: "Grid examples", items: gridExamplePages }
