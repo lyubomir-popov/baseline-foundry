@@ -2200,10 +2200,11 @@ function validateCommonCss(css: string): void {
   }, "equal-width tabs keep the canonical auto-fit grid contract");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-choice-row)", {
     "display": "grid",
-    "grid-template-columns": "auto minmax(0, 1fr) auto",
+    "grid-template-columns": "minmax(0, 1fr) auto",
     "gap": "var(--bf-leading-mark-gap)",
+    "padding-block": "0",
     "padding-inline": "var(--bf-component-inline-inset-field)"
-  }, "choice rows keep the canonical selection-row layout while tightening with the field padding token");
+  }, "choice rows reuse the official radio (its label carries the block inset) and keep the field padding token");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-inline-options)", {
     "border": "0",
     "display": "grid",

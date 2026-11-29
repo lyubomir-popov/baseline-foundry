@@ -152,11 +152,27 @@ ${bodyTypeStyles}  align-items: center;
   cursor: pointer;
   display: grid;
   gap: var(--bf-leading-mark-gap);
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin: 0 0 ${buttonMarginBottom};
   min-inline-size: 0;
-  padding-block: var(--bf-interface-row-padding-block);
+  padding-block: 0;
   padding-inline: var(--bf-component-inline-inset-field);
+}
+
+/* The row reuses the official radio, so one mark serves both. The radio
+   label carries the row's block inset; the row keeps its own end
+   compensation and stays the one visible focus owner. */
+:where(.bf-theme) :where(.bf-choice-row) > :where(.bf-radio) {
+  min-inline-size: 0;
+  padding-inline-start: 0;
+}
+
+:where(.bf-theme) :where(.bf-choice-row) :where(.bf-radio-label) {
+  margin-block-end: 0;
+}
+
+:where(.bf-theme) :where(.bf-choice-row) :where(.bf-radio-input:focus-visible + .bf-radio-label)::before {
+  outline: none;
 }
 
 :where(.bf-theme) :where(.bf-choice-row:hover) {
@@ -165,15 +181,6 @@ ${bodyTypeStyles}  align-items: center;
 
 :where(.bf-theme) :where(.bf-choice-row:has(:focus-visible)) {
   --bf-overlay-focus-layer: inset 0 0 0 0.125rem var(--bf-color-focus);
-  outline: none;
-}
-
-:where(.bf-theme) :where(.bf-choice-row input[type='radio']) {
-  margin: 0;
-}
-
-/* The row is the keyboard stop's visible owner and carries the one ring. */
-:where(.bf-theme) :where(.bf-choice-row input[type='radio']):focus-visible {
   outline: none;
 }
 
