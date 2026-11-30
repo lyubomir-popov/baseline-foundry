@@ -116,17 +116,19 @@ ${bodyTypeStyles}  align-items: baseline;
 }
 
 /* One character or icon: a circle at the Chip's own seat, whichever seat its
-   host gives it (standalone, dense or nested). Width is the seat height, so
-   there is no inline padding; longer Chips keep the Action keyline. Both
-   sides come from one length, so layout rounding cannot make it oval. */
+   host gives it (standalone, dense or nested). It drops the two Action
+   insets: one 1lh column, padded inline by the same block inset that pads
+   its line, so width and height are built, and rounded, identically and the
+   diameter is the seat's own height. Longer Chips keep the Action keyline. */
 :where(.bf-theme) :where(.bf-chip.is-single) {
-  --bf-ui-chip-padding-inline: 0rem;
-  block-size: calc(1lh + (var(--bf-chip-control-block-inset) * 2));
+  --bf-ui-chip-padding-inline: var(--bf-chip-control-block-inset);
+  display: inline-grid;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  inline-size: calc(1lh + (var(--bf-chip-control-block-inset) * 2));
+  grid-template-columns: 1lh;
+  justify-items: center;
   max-inline-size: none;
-  min-inline-size: calc(1lh + (var(--bf-chip-control-block-inset) * 2));
+  min-inline-size: 0;
 }
 
 :where(.bf-theme) :where(.bf-chip, .bf-chip.is-positive, .bf-chip.is-caution, .bf-chip.is-negative, .bf-chip.is-information):has(> :where(.bf-badge, .bf-badge.is-negative)) {
