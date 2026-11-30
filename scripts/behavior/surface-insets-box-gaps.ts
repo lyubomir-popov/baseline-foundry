@@ -80,11 +80,18 @@ function checkPage(expect: Expectations): { checks: number; failures: string[] }
     if (section !== "grid-large") truth(`${section}/${tier} row fits without sideways scrolling`, track.scrollWidth <= track.clientWidth + 1, `scroll width ${track.scrollWidth} > ${track.clientWidth}`);
     // Current and proposed peers sit side by side at the review width. The
     // card grids are real Large and Small viewports, each wider than half
-    // the track, so they cannot.
+    // the track, so they cannot. Peers are found by member across the whole
+    // tier row, whatever wrapper holds them, and both variants must exist.
     if (!section.startsWith("grid-")) {
-      for (const group of row.querySelectorAll<HTMLElement>(".b23-group")) {
-        const tops = [...group.querySelectorAll<HTMLElement>(":scope > .b23-sample")].map(sample => sample.getBoundingClientRect().top);
-        truth(`${section}/${tier} peers share a row (${group.querySelector<HTMLElement>(".b23-sample")!.dataset.caption})`, Math.max(...tops) - Math.min(...tops) < 1, `tops ${tops.map(Math.round).join(", ")}`);
+      const members = new Map<string, HTMLElement[]>();
+      for (const sample of row.querySelectorAll<HTMLElement>(".b23-sample:not([data-kind='reference'])")) {
+        const member = sample.querySelector<HTMLElement>("[data-overlay]")?.dataset.overlay ?? sample.dataset.kind!;
+        members.set(member, [...(members.get(member) ?? []), sample]);
+      }
+      for (const [member, peers] of members) {
+        const variants = new Set(peers.map(peer => peer.dataset.variant));
+        const tops = peers.map(peer => peer.getBoundingClientRect().top);
+        truth(`${section}/${tier} peers share a row (${member})`, variants.has("current") && variants.has("proposed") && Math.max(...tops) - Math.min(...tops) < 1, `variants ${[...variants].join("/")}, tops ${tops.map(Math.round).join(", ")}`);
       }
     }
     for (const sample of row.querySelectorAll<HTMLElement>(".b23-sample:not([data-kind='reference'])")) {
@@ -293,8 +300,31 @@ export async function verifySurfaceInsetsBoxGaps(origin: string): Promise<void> 
       assert(restored.failures.length === 0, `Restoring "${mutation.name}" did not return to green: ${restored.failures.join(" | ")}.`);
       mutated++;
     }
+    // Codex round 2 negative: Current and Proposed in separate wrappers must
+    // still be compared, so a wrap between them fails.
+    const split = await browser.newContext({ viewport: { width: 1280, height: 1100 } });
+    try {
+      await split.addInitScript("globalThis.__name = value => value;");
+      const from = 'const key = kind === "overlay" ? (markup === modal ? "modal" : "panel") : kind;';
+      await split.route("**/demo/spec/buckets/23-surface-insets-box-gaps.js", async route => {
+        const response = await route.fetch();
+        const body = await response.text();
+        assert(body.includes(from), "The split-group negative no longer matches the bucket 23 script.");
+        await route.fulfill({ response, body: body.replace(from, 'const key = (kind === "overlay" ? (markup === modal ? "modal" : "panel") : kind) + (kind === "large-pair" ? `-${scope}` : "");') });
+      });
+      const splitPage = await split.newPage();
+      await splitPage.goto(`${origin}${pagePath}`);
+      await splitPage.waitForSelector('html[data-b23-ready="true"]');
+      await waitForFonts(splitPage);
+      const result = await splitPage.evaluate(checkPage, surfaceInsetExpectations);
+      const missing = tiers.filter(tier => !result.failures.some(failure => failure.startsWith(`large-pair/${tier} peers share a row`)));
+      assert(missing.length === 0, `The split-group negative did not fail in ${missing.join(", ")}: ${result.failures.join(" | ") || "no failures"}.`);
+      mutated++;
+    } finally {
+      await split.close();
+    }
     assert(errors.length === 0, `Expected no browser errors: ${errors.join(" | ")}.`);
-    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row but the Large card grids scrolls at 1280px in the site frame, and every non-grid current/proposed pair shares a row), ${mutated} in-memory mutations each failed every matching check and restored green.`);
+    console.log(`Surface insets and box gaps passed: ${checks} specimen checks across four tiers (current equals main or the November 28 overlays, proposed equals the November 29 decisions, no row but the Large card grids scrolls at 1280px in the site frame, and every non-grid current/proposed pair shares a row, found across the whole tier row), ${mutated} in-memory mutations each failed every matching check and restored green.`);
   } finally {
     await browser.close();
   }
