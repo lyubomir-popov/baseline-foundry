@@ -38,7 +38,7 @@ export const reviewPages: ReviewPage[] = [
 const labels: Record<Kind, string> = { bands: "Measurement bands", guides: "Measurement guides" };
 const widths = [1280, 390];
 
-type Snapshot = { boxes: string[]; bands: number; guides: number; checked: Record<Kind, boolean | null> };
+type Snapshot = { boxes: string[]; document: string; bands: number; guides: number; checked: Record<Kind, boolean | null> };
 
 // Runs in the page: every content box except measurement paint, in document
 // coordinates and rounded to 0.01px, including boxes inside iframes.
@@ -54,6 +54,9 @@ function snapshot(): Snapshot {
       boxes.push(`${prefix}${index++} ${element.tagName.toLowerCase()}.${[...element.classList].join(".")}: ${round(box.left + dx)},${round(box.top + dy)} ${round(box.width)}×${round(box.height)}`);
     }
   };
+  // The content wrapper itself, so a wrapper-only change shows.
+  const wrapper = document.querySelector(".pc-content")!.getBoundingClientRect();
+  boxes.push(`wrapper: ${round(wrapper.left + scrollX)},${round(wrapper.top + scrollY)} ${round(wrapper.width)}×${round(wrapper.height)}`);
   collect(document, ".pc-content *", "", scrollX, scrollY);
   document.querySelectorAll<HTMLIFrameElement>(".pc-content iframe").forEach((frame, index) => {
     if (frame.contentDocument) collect(frame.contentDocument, "body *", `frame ${index} › `, 0, 0);
@@ -64,7 +67,9 @@ function snapshot(): Snapshot {
     const input = document.querySelector<HTMLInputElement>(`.pc-footer [data-page-chrome-${kind}-toggle]`);
     return input ? input.checked : null;
   };
-  return { boxes, bands: visible(".pc-measurement-band"), guides: visible(".pc-measurement-guide") + pseudoGuides, checked: { bands: checked("bands"), guides: checked("guides") } };
+  // Measurement paint can extend the scrollable document (bucket 06's guides
+  // do at 390px), so this is compared only between states with equal paint.
+  return { boxes, document: `${document.documentElement.scrollWidth}×${document.documentElement.scrollHeight}`, bands: visible(".pc-measurement-band"), guides: visible(".pc-measurement-guide") + pseudoGuides, checked: { bands: checked("bands"), guides: checked("guides") } };
 }
 
 const settle = (page: Page) => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -192,15 +197,17 @@ async function checkToggle(page: Page, origin: string, review: ReviewPage, kind:
   truth("persists off", reloaded.checked[kind] === false && reloaded[kind] === 0, `checked ${reloaded.checked[kind]}, ${reloaded[kind]} visible after reload`);
   truth(`persisted off leaves ${other}`, reloaded[other] === on[other], `${on[other]} → ${reloaded[other]} visible after reload`);
   same("persisted off", on, reloaded);
+  truth("persisted off keeps the document size", reloaded.document === off.document, `${off.document} → ${reloaded.document} after reload`);
   await flip();
   const back = await page.evaluate(snapshot);
   truth("returns when on", back.checked[kind] === true && back[kind] === on[kind], `${back[kind]} of ${on[kind]} visible`);
   same("back on", on, back);
+  truth("back on keeps the document size", back.document === on.document, `${on.document} → ${back.document}`);
   return { checks, failures };
 }
 
 // Previous/Next walks the end-result site only, in its rendered navigation
-// order: the first, second, middle and last permanent pages.
+// order. Every permanent page is checked.
 async function checkPermanentChain(page: Page, origin: string): Promise<string[]> {
   const ready = async (href: string) => {
     await page.goto(`${origin}${href}`, { waitUntil: "networkidle" });
@@ -209,7 +216,7 @@ async function checkPermanentChain(page: Page, origin: string): Promise<string[]
   await ready("/demo/components/button.html");
   const order = await page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLAnchorElement>(".pc-nav .bf-side-navigation-group:not([data-page-chrome-temporary]) .bf-side-navigation-link")].map(link => link.pathname))]);
   const failures: string[] = [];
-  for (const index of [0, 1, Math.floor(order.length / 2), order.length - 1]) {
+  for (let index = 0; index < order.length; index++) {
     await ready(order[index]);
     const actual = await page.evaluate(() => ({
       previous: document.querySelector<HTMLAnchorElement>("a.pc-sequence-link.is-previous")?.pathname ?? null,
@@ -313,6 +320,22 @@ export async function verifyReviewFrame(origin: string): Promise<void> {
     ]);
     assert(persisted.failures.some(failure => failure.includes("persisted off box changed")), `The persisted-off geometry negative did not fail: ${persisted.failures.join(" | ") || "no failures"}.`);
     mutated++;
+    const wrapper = await toggleRun(ownership, "bands", undefined, [
+      "  sync();\n  return toggle;\n}",
+      "  if (!toggle.checked && kind === \"bands\") document.head.insertAdjacentHTML(\"beforeend\", \"<style>.pc-hide-measurement-bands .pc-content { padding-block-end: 1px; }</style>\");\n  sync();\n  return toggle;\n}"
+    ]);
+    assert(wrapper.failures.some(failure => failure.includes("persisted off")), `The persisted-off wrapper negative did not fail: ${wrapper.failures.join(" | ") || "no failures"}.`);
+    mutated++;
+    const buttonContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      await buttonContext.addInitScript("globalThis.__name = value => value;");
+      await editChrome(buttonContext, "next: pages[index + 1] ?? null", "next: pages[index + (currentPath.endsWith(\"/components/button.html\") ? 2 : 1)] ?? null");
+      const chain = await checkPermanentChain(await buttonContext.newPage(), origin);
+      assert(chain.some(failure => failure.includes("permanent Previous/Next at /demo/components/button.html")), `The Button-only Next negative did not fail: ${chain.join(" | ") || "no failures"}.`);
+      mutated++;
+    } finally {
+      await buttonContext.close();
+    }
     const sequenceContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     try {
       await sequenceContext.addInitScript("globalThis.__name = value => value;");
@@ -342,7 +365,7 @@ export async function verifyReviewFrame(origin: string): Promise<void> {
   } finally {
     await browser.close();
   }
-  console.log(`Review frame passed: ${reviewPages.length} review pages in the frame at ${widths.join(" and ")}px (${loads} loads, side navigation, native measurement Switches, mobile Pages drawer), ${checks} toggle checks at both widths with no content box moved in-session or after a persisted-off reload, Previous/Next limited to the end-result site, ${mutated} mutations failed and restored green.`);
+  console.log(`Review frame passed: ${reviewPages.length} review pages in the frame at ${widths.join(" and ")}px (${loads} loads, side navigation, native measurement Switches, mobile Pages drawer), ${checks} toggle checks at both widths with no content box moved in-session or after a persisted-off reload, Previous/Next on every end-result page and none on QA pages, ${mutated} mutations failed and restored green.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
