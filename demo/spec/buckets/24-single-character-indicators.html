@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>24 · Single-character indicators · Baseline Foundry</title>
+    <link rel="stylesheet" href="../../page-chrome.css" />
+    <link rel="stylesheet" href="../../../dist/styles.css" />
+    <style>
+      body { margin: 0; }
+      .b24-intro { max-inline-size: 72ch; }
+      .b24-tier { padding-block: 0.5rem; }
+      .b24-tier-name { display: block; margin: 0 0 0.25rem; font: 700 0.75rem/1.25 ui-monospace, monospace; }
+      .b24-track { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; padding: 0.5rem; background: var(--bf-color-background-alt); }
+      .b24-group { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 1rem; }
+      .b24-sample { position: relative; inline-size: max-content; }
+      .b24-caption { display: block; max-inline-size: 12rem; margin-block-start: 0.5rem; font: 400 0.75rem/1.25 system-ui, sans-serif; }
+      .b24-caption.is-proposed { font-weight: 700; }
+      .b24-guide { position: absolute; inset-inline: 0; block-size: 0.0625rem; background: #116bb8; pointer-events: none; }
+      .b24-key { font: 0.8rem/1.4 ui-monospace, monospace; }
+      .b24-key i { color: #116bb8; font-style: normal; }
+    </style>
+  </head>
+  <body data-page-measurement="guides">
+    <main class="bf-theme bf-tier-editorial b24-page" id="b24-page">
+      <header class="bf-stack is-dense b24-intro">
+        <h1>24 · Single-character indicators</h1>
+        <p>A Badge or Chip holding one character is a circle: its painted width equals its painted height. Longer values grow into pills with half-circle ends. Each row is one tier and starts with a reference paragraph, Chip and icon-only Button; every item then appears Current (the frame-base build, pinned) beside Proposed (this branch).</p>
+        <p>Badges paint the approved 1em band on their 1rem indicator line, so one character is a 1em circle: 12px on Site, Docs and App, 10px on OS. The line box, host baseline and clearance inside Chips, tabs and cells are unchanged.</p>
+        <p>A one-character Chip is marked <code>is-single</code>. It drops the two Action insets to make a circle at its seat height: one character plus two Action insets is wider than the seat in every tier, so this is a construction exception to the Chip's Action keyline. Longer Chips keep it.</p>
+        <p>Also fixed here: the native search clear button no longer paints beside BF's own; the radio dot is the circle's own centre, so it is centred by construction; the Choice Row (the Choice Card) uses the official radio; a StatusLabel in a side-navigation text row shares the row's baseline; and the side-navigation Chip is no longer clipped.</p>
+        <p class="b24-key"><i>Blue</i> = the host's text baseline, which every nested indicator shares.</p>
+      </header>
+      <div id="b24-tiers"></div>
+    </main>
+    <script type="module" src="./24-single-character-indicators.js"></script>
+  </body>
+</html>

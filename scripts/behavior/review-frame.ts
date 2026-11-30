@@ -22,6 +22,7 @@ export const reviewPages: ReviewPage[] = [
   { title: "08 · Density", href: "/demo/spec/buckets/08-density.html", measurement: ["guides"] },
   { title: "17 · Surface part gaps", href: "/demo/spec/buckets/17-surface-part-gaps.html", measurement: [] },
   { title: "18 · Cell provider context", href: "/demo/spec/buckets/18-cell-provider-context.html", measurement: [] },
+  { title: "24 · Single-character indicators", href: "/demo/spec/buckets/24-single-character-indicators.html", measurement: ["guides"] },
   { title: "Container ownership of gaps", href: "/demo/spec/container-ownership.html", measurement: ["bands"] },
   { title: "Vertical spacing audit (Spec 028)", href: "/demo/spec/spacing-vertical.html", measurement: ["guides"] },
   { title: "Horizontal spacing audit", href: "/demo/spec/spacing-horizontal.html", measurement: ["guides"] },

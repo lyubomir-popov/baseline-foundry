@@ -3,6 +3,7 @@ import { verifyCompactSurfaceContext } from "./behavior/compact-surface-context.
 import { verifySurfacePartGaps } from "./behavior/surface-part-gaps.ts";
 import { verifyCellProviderContext } from "./behavior/cell-provider-context.ts";
 import { verifyReviewFrame } from "./behavior/review-frame.ts";
+import { verifySingleCharacterIndicators } from "./behavior/single-character-indicators.ts";
 import { verifyDrawerElevation } from "./behavior/drawer-elevation.ts";
 import { verifyProseLinkAlignment } from "./behavior/prose-link-alignment.ts";
 import fs from "node:fs/promises";
@@ -8908,6 +8909,10 @@ async function main(): Promise<void> {
       await verifyReviewFrame(origin);
       return;
     }
+    if (process.argv.includes("--single-character")) {
+      await verifySingleCharacterIndicators(origin);
+      return;
+    }
     if (process.argv.includes("--range-surfaces")) {
       await verifyRangeAndSurfaceRepair(origin);
       console.log("Range and surface repair behavior verification passed.");
@@ -8924,6 +8929,7 @@ async function main(): Promise<void> {
     await verifySurfacePartGaps(origin);
     await verifyCellProviderContext(origin);
     await verifyReviewFrame(origin);
+    await verifySingleCharacterIndicators(origin);
     await verifyNativeNumberStepper(origin);
     await verifySideNavigationAccordionGeometry(origin);
     await verifySideNavigationPanelGeometry(origin);

@@ -1,0 +1,8 @@
+{
+  "description": "Bucket 24 Current: the shared BF bundle (dist/styles.css) built from the frame base, before any brief 24 change. Generated output, pinned as evidence; never edit it.",
+  "sourceBranch": "feat/028-review-frame",
+  "sourceCommit": "65a94bf067fab845fdc7e61b3d06e7df1fdcff6f",
+  "command": "npm run build",
+  "file": "dist/styles.css",
+  "sha256": "373453fd7b96072a62eee3f2f076660d61986d4a01ce4f1f5e20ea9c631db736"
+}
