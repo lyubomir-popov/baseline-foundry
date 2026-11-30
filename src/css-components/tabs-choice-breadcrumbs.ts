@@ -175,6 +175,21 @@ ${bodyTypeStyles}  align-items: center;
   outline: none;
 }
 
+/* Rows written with the original anatomy (a native radio, then name and
+   meta) keep their original layout. */
+:where(.bf-theme) :where(.bf-choice-row:not(:has(> .bf-radio))) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-block: var(--bf-interface-row-padding-block);
+}
+
+:where(.bf-theme) :where(.bf-choice-row:not(:has(> .bf-radio)) input[type='radio']) {
+  margin: 0;
+}
+
+:where(.bf-theme) :where(.bf-choice-row:not(:has(> .bf-radio)) input[type='radio']):focus-visible {
+  outline: none;
+}
+
 :where(.bf-theme) :where(.bf-choice-row:hover) {
   background: var(--bf-color-background-hover);
 }

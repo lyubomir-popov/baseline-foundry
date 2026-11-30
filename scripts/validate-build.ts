@@ -2209,6 +2209,10 @@ function validateCommonCss(css: string): void {
     "padding-block": "0",
     "padding-inline": "var(--bf-component-inline-inset-field)"
   }, "choice rows reuse the official radio (its label carries the block inset) and keep the field padding token");
+  assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-choice-row:not(:has(> .bf-radio)))", {
+    "grid-template-columns": "auto minmax(0, 1fr) auto",
+    "padding-block": "var(--bf-interface-row-padding-block)"
+  }, "choice rows written with the original native-radio anatomy keep their original layout");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-inline-options)", {
     "border": "0",
     "display": "grid",
