@@ -117,9 +117,11 @@ ${bodyTypeStyles}  align-items: baseline;
 
 /* One character or icon: a circle at the Chip's own seat, whichever seat its
    host gives it (standalone, dense or nested). Width is the seat height, so
-   there is no inline padding; longer Chips keep the Action keyline. */
+   there is no inline padding; longer Chips keep the Action keyline. Both
+   sides come from one length, so layout rounding cannot make it oval. */
 :where(.bf-theme) :where(.bf-chip.is-single) {
   --bf-ui-chip-padding-inline: 0rem;
+  block-size: calc(1lh + (var(--bf-chip-control-block-inset) * 2));
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   inline-size: calc(1lh + (var(--bf-chip-control-block-inset) * 2));

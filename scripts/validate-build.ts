@@ -1577,6 +1577,7 @@ function validateCommonCss(css: string): void {
   }, "badges keep the invariant 1em indicator paint: one character is a 1em circle, longer values a pill, with symmetric half-leading compensation");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-chip.is-single)", {
     "--bf-ui-chip-padding-inline": "0rem",
+    "block-size": "calc(1lh + (var(--bf-chip-control-block-inset) * 2))",
     "inline-size": "calc(1lh + (var(--bf-chip-control-block-inset) * 2))",
     "min-inline-size": "calc(1lh + (var(--bf-chip-control-block-inset) * 2))"
   }, "single-character Chips are circles at whichever seat their host gives them");
@@ -2649,7 +2650,8 @@ async function collectFiles(rootDir: string, extensions: ReadonlySet<string>): P
 async function validateScalableAuthoredLengths(): Promise<void> {
   const sourceFiles = [
     ...await collectFiles(path.resolve("src"), new Set([".ts"])),
-    ...(await collectFiles(path.resolve("demo"), new Set([".css"]))).filter(filePath => !filePath.startsWith(path.resolve("demo/spec-028/before"))),
+    // Pinned generated bundles are evidence, not authored styles.
+    ...(await collectFiles(path.resolve("demo"), new Set([".css"]))).filter(filePath => !filePath.startsWith(path.resolve("demo/spec-028/before")) && !filePath.startsWith(path.resolve("demo/spec/buckets/24-current"))),
     ...await collectFiles(path.resolve("examples"), new Set([".css"])),
     path.resolve("demo/page-chrome.js"),
     path.resolve("demo/spec-runtime.js"),
