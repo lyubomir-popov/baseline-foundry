@@ -233,6 +233,7 @@ ${indicatorTypeStyles}  --bf-square-block-size: ${indicatorLineHeight};
   border-radius: 1rem;
   color: var(--bf-color-background-default);
   display: inline-block;
+  font-variant-numeric: tabular-nums;
   inline-size: fit-content;
   justify-self: start;
   /* Native baseline alignment is retained. Removing the symmetric half-leading
@@ -240,7 +241,9 @@ ${indicatorTypeStyles}  --bf-square-block-size: ${indicatorLineHeight};
      increasing the host's ascent/descent envelope at any root font size. */
   margin-block: calc((1em - 1lh) / 2);
   margin-inline: 0;
-  min-inline-size: var(--bf-square-block-size);
+  /* The paint is the approved 1em band on the 1rem indicator line, so one
+     character is a 1em circle; longer values grow into a pill. */
+  min-inline-size: 1em;
   padding-block: 0;
   padding-inline: var(--bf-ui-badge-padding-inline);
   text-align: center;

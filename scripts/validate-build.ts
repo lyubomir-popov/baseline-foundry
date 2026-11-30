@@ -1564,16 +1564,17 @@ function validateCommonCss(css: string): void {
     "background-repeat": "no-repeat",
     "background-size": "1em 1em, 1em 1em, calc(100% - 1em) 1em",
     "display": "inline-block",
+    "font-variant-numeric": "tabular-nums",
     "inline-size": "fit-content",
     "justify-self": "start",
-    "min-inline-size": "var(--bf-square-block-size)",
+    "min-inline-size": "1em",
     "padding-inline": "var(--bf-ui-badge-padding-inline)",
     "text-align": "center",
     "text-indent": "0",
     "white-space": "nowrap",
     "vertical-align": "baseline",
     "margin-block": "calc((1em - 1lh) / 2)"
-  }, "badges keep the invariant indicator pill, self painter and symmetric half-leading compensation");
+  }, "badges keep the invariant 1em indicator paint: one character is a 1em circle, longer values a pill, with symmetric half-leading compensation");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-chip.is-single)", {
     "--bf-ui-chip-padding-inline": "0rem",
     "inline-size": "calc(1lh + (var(--bf-chip-control-block-inset) * 2))",
@@ -1697,7 +1698,6 @@ function validateCommonCss(css: string): void {
   }
   assert(!css.includes(":where(.bf-theme) :where(.bf-button.is-link.is-icon:not(:has(.bf-button-label)))"), "Expected the link-style alias to exclude the unsupported nested icon-only state at the production match boundary.");
   const expectedSquareConsumers = [
-    ":where(.bf-theme) :where(.bf-badge, .bf-badge.is-negative)",
     ":where(.bf-theme) :where(.bf-button.is-icon:not(.is-nested):not(:has(.bf-button-label)))",
     ":where(.bf-theme) :where(.bf-pagination-link:not(.is-previous):not(.is-next))"
   ].sort();
