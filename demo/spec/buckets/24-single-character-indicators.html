@@ -11,7 +11,7 @@
       .b24-intro { max-inline-size: 72ch; }
       .b24-tier { padding-block: 0.5rem; }
       .b24-tier-name { display: block; margin: 0 0 0.25rem; font: 700 0.75rem/1.25 ui-monospace, monospace; }
-      .b24-track { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; padding: 0.5rem; background: var(--bf-color-background-alt); }
+      .b24-track { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; padding: 0.5rem; background: var(--bf-color-background-alt); overflow-x: auto; }
       .b24-group { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 1rem; }
       .b24-sample { position: relative; inline-size: max-content; }
       .b24-caption { display: block; max-inline-size: 12rem; margin-block-start: 0.5rem; font: 400 0.75rem/1.25 system-ui, sans-serif; }
@@ -25,10 +25,11 @@
     <main class="bf-theme bf-tier-editorial b24-page" id="b24-page">
       <header class="bf-stack is-dense b24-intro">
         <h1>24 · Single-character indicators</h1>
-        <p>A Badge or Chip holding one character is a circle: its painted width equals its painted height. Longer values grow into pills with half-circle ends. Each row is one tier and starts with a reference paragraph, Chip and icon-only Button; every item then appears Current (the frame-base build, pinned) beside Proposed (this branch).</p>
-        <p>Badges paint the approved 1em band on their 1rem indicator line, so one character is a 1em circle: 12px on Site, Docs and App, 10px on OS. The line box, host baseline and clearance inside Chips, tabs and cells are unchanged.</p>
-        <p>A one-character Chip is marked <code>is-single</code>. It drops the two Action insets to make a circle at its seat height: one character plus two Action insets is wider than the seat in every tier, so this is a construction exception to the Chip's Action keyline. Longer Chips keep it.</p>
-        <p>Also fixed here: the native search clear button no longer paints beside BF's own; the radio dot is the circle's own centre, so it is centred by construction; the Choice Row (the Choice Card) uses the official radio; a StatusLabel in a side-navigation text row shares the row's baseline; and the side-navigation Chip is no longer clipped.</p>
+        <p>A Badge holding a digit, and a Chip marked <code>is-single</code>, is a circle: its painted width equals its painted height. Longer values grow into pills with half-circle ends. Each row is one tier and starts with a reference paragraph, Chip and icon-only Button; every item then appears Current (the frame-base build, pinned) beside Proposed (this branch). On narrow screens each row scrolls sideways.</p>
+        <p>Badges paint the approved 1em band on their 1rem indicator line, so a digit is a 1em circle: 12px on Site, Docs and App, 10px on OS (Current paints a 16px-wide pill). Its construction is a circle while one character plus its two 1px insets fits the band, which every digit does; a wide glyph such as W grows a little past it into a short pill (13.09 by 12px on Site). The line box, host baseline and clearance inside Chips, tabs and cells are unchanged.</p>
+        <p>A one-character Chip is marked <code>is-single</code>. As a construction exception to the Chip's Action keyline, it drops its two Action insets: one line-height column, padded inline by the same block inset as its line, so its diameter is the seat's own height (37.09px on Site, 30.47 on Docs and App, 23.81 on OS; 32, 28 and 16 in dense rows). Longer Chips keep the keyline. Without it, one character plus two Action insets is wider than the seat in every case shown here but one: 41.03 against 37.09 on Site, 31.91 against 30.47 on Docs and App, and 41.03, 31.91 and 22.78 against dense seats of 32, 28 and 16. The standalone OS Chip already fits (22.78 against 23.81) and becomes a circle at its seat too.</p>
+        <p>The side-navigation Chip appears in two rows. At the audit's original 5rem width the row's label keyline and end gutter still cut the circle (Current 17.03px, Proposed 8px on Site; 7.91 then 4px on Docs and App; OS fits); a 10rem row holds it whole. The width, not the shape, fixes the clipping.</p>
+        <p>Also fixed here: the native search clear button no longer paints beside BF's own clear action, while a bare search field keeps it; the radio dot is the circle's own centre, so it is centred by construction; a StatusLabel in a side-navigation text row shares the row's baseline. The Choice Row (the Choice Card) adopts the official radio, so its text moves onto the official radio's keyline: 29 to 32px on Site, 29 to 30 on Docs and App, 21 to 20 on OS. A Choice Row written with the original markup is unchanged.</p>
         <p class="b24-key"><i>Blue</i> = the host's text baseline, which every nested indicator shares.</p>
       </header>
       <div id="b24-tiers"></div>
