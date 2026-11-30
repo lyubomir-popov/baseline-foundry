@@ -2024,7 +2024,7 @@ function validateCommonCss(css: string): void {
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-search-box-input)", {
     "padding-inline-end": "calc(var(--bf-search-box-trailing-inline-size) + var(--bf-component-inline-inset-field))"
   }, "search boxes keep the field edge outside their separate trailing action slots");
-  assert(css.includes(":where(.bf-theme) :where(input[type='search'])::-webkit-search-cancel-button,\n:where(.bf-theme) :where(input[type='search'])::-webkit-search-decoration {\n  appearance: none;\n  display: none;\n}"), "Expected native search clear and decoration controls never to paint beside BF's own clear action.");
+  assert(css.includes(":where(.bf-theme) :where(:is(.bf-search-box, .bf-search-and-filter-search-container):has(.bf-search-box-reset, .bf-search-and-filter-clear) input[type='search'])::-webkit-search-cancel-button,\n:where(.bf-theme) :where(:is(.bf-search-box, .bf-search-and-filter-search-container):has(.bf-search-box-reset, .bf-search-and-filter-clear) input[type='search'])::-webkit-search-decoration {\n  appearance: none;\n  display: none;\n}") && !css.includes(":where(.bf-theme) :where(input[type='search'])::-webkit-search-cancel-button"), "Expected native search controls to be hidden only beside BF's own clear action; a bare search field keeps the native clear.");
   assertRuleHasDecl(ast, ":where(.bf-theme) :where(.bf-search-and-filter)", {
     "display": "grid"
   }, "search-and-filter keeps the canonical outer grid shell");

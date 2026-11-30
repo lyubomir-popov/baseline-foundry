@@ -40,10 +40,10 @@ ${searchActionStroke.owner}
   padding-inline-end: calc(var(--bf-search-box-trailing-inline-size) + var(--bf-component-inline-inset-field));
 }
 
-/* BF draws its own clear action; the browser's search controls never paint,
-   in any state. */
-:where(.bf-theme) :where(input[type='search'])::-webkit-search-cancel-button,
-:where(.bf-theme) :where(input[type='search'])::-webkit-search-decoration {
+/* Where BF draws its own clear action, the browser's search controls never
+   paint, in any state. A bare search field keeps the native clear. */
+:where(.bf-theme) :where(:is(.bf-search-box, .bf-search-and-filter-search-container):has(.bf-search-box-reset, .bf-search-and-filter-clear) input[type='search'])::-webkit-search-cancel-button,
+:where(.bf-theme) :where(:is(.bf-search-box, .bf-search-and-filter-search-container):has(.bf-search-box-reset, .bf-search-and-filter-clear) input[type='search'])::-webkit-search-decoration {
   appearance: none;
   display: none;
 }
