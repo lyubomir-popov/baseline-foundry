@@ -4625,6 +4625,8 @@ async function verifyBlockDerivedInlineGeometry(origin: string): Promise<void> {
       minInlineSize: style.minInlineSize,
       paddingInlineStart: Number.parseFloat(style.paddingInlineStart),
       paddingInlineEnd: Number.parseFloat(style.paddingInlineEnd),
+      // Self-painted indicators (Badge) paint a band inside their line box.
+      paintBlock: style.backgroundImage.includes("radial-gradient") ? Number.parseFloat(style.backgroundSize.split(",")[0].trim().split(" ")[1]) : null,
       contentCenterDelta: contentRect.width > 0
         ? (contentRect.left + (contentRect.width / 2)) - (rect.left + (rect.width / 2))
         : null
@@ -4911,7 +4913,8 @@ async function verifyBlockDerivedInlineGeometry(origin: string): Promise<void> {
     for (const tone of tones) {
       for (const tier of tiers) {
         await setSurface(tier, tone);
-        const badges = await readBoxes("[data-block-derived-badge]");
+        // A Badge paints the approved 1em band on its 1rem line: compare paint.
+        const badges = (await readBoxes("[data-block-derived-badge]")).map(box => ({ ...box, height: box.paintBlock ?? box.height }));
         assert(badges.length === 10, `Expected standalone and nested one-through-five-character badge fixtures in ${tier}/${tone}.`);
         assertSquare(badges[0], `${tier}/${tone} one-character badge`);
         assertSquare(badges[5], `${tier}/${tone} nested one-character badge`);

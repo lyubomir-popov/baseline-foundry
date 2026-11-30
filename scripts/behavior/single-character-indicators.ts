@@ -233,7 +233,9 @@ export async function verifySingleCharacterIndicators(origin: string): Promise<v
           mutated++;
         }
         await proposedStyle(page, nativeCancel);
-        const caught = await Promise.all(tiers.map(tier => nativeSearchPaints(page, tier, "proposed")));
+        // One hover and focus at a time.
+        const caught: boolean[] = [];
+        for (const tier of tiers) caught.push(await nativeSearchPaints(page, tier, "proposed"));
         await proposedStyle(page, null);
         assert(caught.every(Boolean), `Restoring the native search cancel button was not detected in ${tiers.filter((_, index) => !caught[index]).join(", ")}.`);
         mutated++;
